@@ -33,15 +33,15 @@ def fetch(row):
         if m['currency']!='NOK' or m['symbol']!=sym or m['exchangeName']!='OSL':raise ValueError('instrument')
         q=r['indicators']['quote'][0]; adj=r['indicators']['adjclose'][0]['adjclose']
         bars={}
-        for ts,h,l,c,v,a in zip(r['timestamp'],q['high'],q['low'],q['close'],q['volume'],adj):
+        for ts,h,l,c,v,a,o in zip(r['timestamp'],q['high'],q['low'],q['close'],q['volume'],adj,q['open']):
             d=dt.datetime.fromtimestamp(ts,oslo).date()
             if d>now.date() or (d==now.date() and (now.hour,now.minute)<(16,45)) or (row['date'] and str(d)>row['date']):continue
             if None in (h,l,c,v,a) or min(l,c,a)<=0 or h<l or v<0:continue
-            bars[str(d)]=[h*a/c,l*a/c,a,v,c]
-        last=sorted(bars)[-1]; h,l,a,v,c=bars[last]
+            bars[str(d)]=[h*a/c,l*a/c,a,v,c,o*a/c if o and l<=o<=h else None]
+        last=sorted(bars)[-1]; h,l,a,v,c,o=bars[last]
         if row['date']==last and row['p'] and abs(c-row['p'])>max(.0051,c*.001):raise ValueError('close mismatch')
         scale=c/a
-        row['bars']=[[d,round(h*scale,6),round(l*scale,6),round(a*scale,6),int(v)] for d,(h,l,a,v,c) in sorted(bars.items())]
+        row['bars']=[[d,round(h*scale,6),round(l*scale,6),round(a*scale,6),int(v),round(o*scale,6) if o else None] for d,(h,l,a,v,c,o) in sorted(bars.items())]
     except Exception as ex:
         print(t, str(ex)[:70],file=sys.stderr)
         row['bars']=[]
