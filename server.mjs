@@ -43,6 +43,9 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('X-Frame-Options','DENY')
+ res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
+ res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
+ if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains')
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  const fail=(error='Kontroller e-post og passord.')=>send(400,{error})
  try{
@@ -66,6 +69,7 @@ export default async function handler(req,res){
  if(action==='logout'){await run('DELETE FROM sessions WHERE token=?',token);cookie('',0);return send(200,{})}
  if(action==='session'&&!user)return send(200,{selling})
  const ip=process.env.VERCEL?req.headers['x-real-ip']:req.socket.remoteAddress
+ if(!attempts.has(ip)&&attempts.size>=10000)attempts.delete(attempts.keys().next().value)
  attempts.set(ip,(attempts.get(ip)||0)+1)
  if(attempts.get(ip)>40)return send(429,{error:'Vent ett minutt.'})
  if(['login','signup','password'].includes(action)){
