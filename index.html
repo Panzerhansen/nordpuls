@@ -1,4 +1,4 @@
-<!doctype html><html lang=no><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nordpuls · Oslo Børs</title><style>
+<!doctype html><html lang=no><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Trendfyr · Teknisk analyse av Oslo Børs</title><meta name="description" content="Utforsk Oslo Børs med TradingView, følg favoritter og analyser trend, støtte og motstand med Trendfyr."><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#14283c;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102537;color:white}nav,main{max-width:1380px;margin:auto;padding:0 4%}nav,.row,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{min-height:72px;gap:22px}.row{justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}nav strong{margin-right:22px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dde5ea;border-radius:8px;padding:10px 13px;cursor:pointer}button:hover,select:hover{border-color:#079783}nav button{background:none;border:none;color:#bdcbd5;padding:11px 0;border-radius:0}nav .active{color:white;box-shadow:0 2px #5fe2bf}small,.muted{color:#66798a;font-size:13px}nav small{margin-left:auto;color:#8af1d3;border:1px solid #36625e;padding:6px 10px;border-radius:20px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:18px;margin:0;letter-spacing:-.4px}main{padding-top:28px;padding-bottom:60px}.grid{display:grid;grid-template-columns:2.25fr 1fr;gap:18px;margin:22px 0}article,dialog{background:white;border:1px solid #dfe6ec;border-radius:15px;padding:21px;min-width:0;box-shadow:0 3px 6px #16355004}article b{font-size:26px;letter-spacing:-.7px}.up{color:#008268}.down{color:#c64152}.seg{display:flex;background:#f1f4f7;border-radius:8px;padding:3px}.seg button{padding:6px 10px;background:none;font-size:13px;border:0;color:#5c7080}.seg .on{background:white;color:#102537;box-shadow:0 1px 4px #15375222}.plot{width:100%;height:228px;display:block;cursor:crosshair}.pill{background:#e3f7f0;padding:5px 9px;border-radius:6px;font-size:13px;font-weight:bold}.down.pill{background:#ffecef}.gauge{display:block;width:210px;max-width:100%;margin:12px auto 0}hr{border:none;border-top:1px solid #edf0f3;margin:16px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:12px 9px;border-bottom:1px solid #edf1f4}th{color:#67798b;font-size:12px;cursor:pointer;font-weight:500;background:#f7f9fb}td:nth-child(2),th:nth-child(2){text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#f3faf8}.star{padding:2px;border:none;background:none;font-size:21px;color:#95a5b2}.gold{color:#d99617}.badge{display:inline-grid;place-items:center;height:34px;width:34px;border-radius:50%;font-size:12px;color:white;font-weight:bold}.primary{background:#087d6b;color:white;border-color:transparent}dialog{width:min(780px,95%);color:inherit}dialog::backdrop{background:#061e34a1}p{line-height:1.6}input{max-width:100%;cursor:text}form{background:#f4f7f9;padding:14px;border-radius:10px;margin-top:15px}form input{width:105px}label{display:inline-grid;gap:5px}#filters{margin:16px 0}svg text{font:11px Arial;fill:#73869a}button:disabled{opacity:.5}footer{margin-top:20px;color:#65778a;font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}nav{gap:14px;padding-block:12px}nav strong{width:100%}nav small{position:absolute;right:4%;top:14px}article{padding:14px}.plot{height:190px}#filters>*{flex:1;min-width:120px}nav button{font-size:13px}h1{font-size:25px}}
 </style><style>
 td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{cursor:pointer;background:#096e60;color:white;padding:11px 15px;border-radius:8px}#load:focus-within{outline:3px solid #83bbf0}#file{position:absolute;opacity:0;width:1px;height:1px}a{color:#087568}section{margin:20px 0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}#metrics b{display:block;margin:8px 0}#metrics article{padding:16px}#metrics small{display:block}summary{cursor:pointer;color:#087568;padding:10px 0}dialog{width:min(880px,96vw)}#msg{color:#ad3636}.bar{height:6px;background:#cf5f68;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#0aa283}.action{border:0;padding:0;background:none;font-weight:bold;text-align:left}.plot{height:auto}.scroll{max-height:72vh}th{position:sticky;top:0;z-index:1}iframe{width:100%;height:625px;border:none}#hint{line-height:1.65}#cards{display:flex;gap:20px;flex-wrap:wrap}#cards b{display:block;font-size:18px}#charts{margin-top:15px}@media(max-width:750px){#metrics{grid-template-columns:1fr 1fr}#metrics b{font-size:20px}main{padding:14px 3%}nav strong{width:auto}nav small{display:none}nav{gap:10px}h1{font-size:24px}#load{margin:6px 0}td:nth-child(2){max-width:138px;white-space:normal}#charts{overflow:auto}}
@@ -31,9 +31,13 @@ td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{c
 #chartbox{height:100%}.split{display:grid;grid-template-columns:1fr 1fr}.split>div{min-width:0;min-height:0}
 #desk .hint{padding:25px;line-height:1.7}.plus{color:#008268}.minus{color:#b33b52}
 @media(max-width:950px){#layout{grid-template-columns:minmax(0,1fr)}#rail{display:none}#canvasArea{height:62dvh;min-height:440px}#tvLink{font-size:12px}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#canvasArea.split{height:950px}#desk button{padding:8px}#symForm{width:calc(100% - 86px)}#instrument strong{font-size:18px}#desk{padding:10px}#modules button{padding:11px 9px}}
-</style></head><body><header><nav><strong tabindex="0" role="button" onclick="front()" onkeydown="if(event.key==='Enter')front()"><svg width="33" height="22" viewBox="0 0 33 22"><path d="M1 19L10 5L16 15L25 2M16 21L26 7L32 17" stroke="#58dfbd" stroke-width="3.5" fill="none"/></svg> Nordpuls</strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><button onclick="terminal()">TradingView ↗</button><button id=login onclick="accountUI()">Logg inn</button></nav><div id=sync role=status style="padding:0 4%;font-size:13px;color:#9ef7df"></div></header>
+</style></head><body><header><nav><strong tabindex="0" role="button" onclick="front()" onkeydown="if(event.key==='Enter')front()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+<path d="M24 2 14 10h20Z" fill="#ffb184"/>
+<path d="M18 13h12v7H18zM4 11l11 4v3L4 21zm40 0-11 4v3l11 3z" fill="#a4ecd9"/>
+<path d="M16 23h16l1 6-19 9zm-2 19 20-9 2 9z" fill="#86e5cd"/>
+<path d="M10 45h28" stroke="#a4ecd9" stroke-width="2.5" stroke-linecap="round"/></svg><span>Trend<span style="color:#a4ecd9">fyr</span></span></strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><button onclick="terminal()">TradingView ↗</button><button id=login onclick="accountUI()">Logg inn</button></nav><div id=sync role=status style="padding:0 4%;font-size:13px;color:#9ef7df"></div></header>
 <style>
-header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:pointer}nav #login,nav button:nth-of-type(6){color:#97f4dd;font-weight:bold}#login{margin-left:auto}
+header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:pointer;display:inline-flex;align-items:center;gap:7px;font:bold 27px/1 Arial;letter-spacing:-1.25px;color:white}header{border-bottom:1px solid #ffffff18}nav strong:focus-visible{outline:2px solid #a4ecd9;outline-offset:4px}nav #login,nav button:nth-of-type(6){color:#97f4dd;font-weight:bold}#login{margin-left:auto}
 #landing{min-height:96vh;background:radial-gradient(ellipse at 75% 25%,#333967 0,transparent 52%),#11132c;padding:0 5% 65px}
 #hero{max-width:1390px;margin:auto;display:grid;grid-template-columns:41% 59%;align-items:center;padding:6vh 0;gap:0}
 #landing h1,#landing h2{font:normal clamp(48px,5.1vw,84px)/1.03 Georgia;letter-spacing:-.045em;margin:24px 0}
@@ -54,14 +58,14 @@ header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:
 </style>
 <section id=landing hidden>
 <div id=hero><div style="padding-right:5%">
-<span class=tag>OSLO BØRS &nbsp; / &nbsp; NORDPULS</span>
+<span class=tag>TEKNISK ANALYSE &nbsp; / &nbsp; OSLO BØRS</span>
 <h1>Se trenden.<br><i style="color:#a4ecd9">Finn nivåene.</i></h1>
-<p>Fra markedsoversikt til enkeltaksje. Utforsk grafen i TradingView og se hvor kursen møter støtte og motstand i Nordpuls.</p>
+<p>Utforsk aksjer på Oslo Børs i TradingView. Åpne en kursfil i Trendfyr for å se støtte, motstand og trend på tre tidshorisonter.</p>
 <div style="margin:24px 0 16px"><b id=quote>199 kr</b> / måned</div>
 <div class=flex><button class=buy onclick="accountUI('buy')">Kjøp i dag ↗</button><button onclick="page(0)">Utforsk gratis</button></div>
 <small id=saleNote>Forhåndsvisning · Salget har ikke åpnet</small>
 </div>
-<div id=stage><div class=row><b>TradingView</b><div class=flex id=pick></div></div><div id=heroTV></div><div class=row><small>Data kan være forsinket</small><button onclick="terminal(featured,'TradingView')">Åpne full graf ↗</button></div></div></div>
+<div id=stage><div class=row><b>TradingView</b><div class=flex id=pick></div></div><div id=heroTV></div><div class=row><small>Data kan være forsinket</small><button onclick="terminal(featured,'TradingView')">Åpne grafverktøy ↗</button></div></div></div>
 <div id=features><article><span class=tag>01 / UTVALG</span><h2>Hvilke aksjer leder?</h2><p>Ranger aksjene på kort, mellomlang og lang sikt med en lokal kursfil.</p><button onclick="page(0);if(db.length)ranking()">Se markedet →</button></article>
 <article><span class=tag>02 / TEKNISK ANALYSE</span><h2>Følg et kursbrudd</h2><p>Finn brudd og tester av tidligere nivåer. Sjekk volum og trend i grafen.</p><button onclick="page(4)">Se signaler →</button></article>
 <article><span class=tag>03 / PORTEFØLJE</span><h2>Test en idé</h2><p>Følg favorittene dine og prøv et kjøp med virtuelle penger i denne nettleseren.</p><button onclick="page(3)">Prøv porteføljen →</button></article></div>
@@ -162,7 +166,7 @@ function noteUI(){
  d.showModal()
 }
 function exportData(){
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='nordpuls-profil.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='trendfyr-profil.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function load(data){
  if(!Array.isArray(data.stocks)||!data.stocks.length||data.stocks.length>1000)throw Error();
@@ -255,7 +259,7 @@ function directoryRows(){
 function favorite(t){fav=fav.includes(t)?fav.filter(a=>a!==t):fav.concat(t);save();directoryRows()}
 function previewStock(t){
  let name=symbols.find(x=>x[0]===t)[1],v=hold[t];
- m.innerHTML='<div class=row><h2>'+name+' · '+t+'</h2>'+closeBtn+'</div><p><a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/">Åpne '+t+' hos TradingView ↗</a> · <a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/technicals/">Tekniske indikatorer ↗</a></p><div id=widget></div><small>Ekstern graf · dekning og forsinkelse kan variere. Nordpuls beregner nivåer fra en lokal kursfil.</small><form id=trade class=flex><label>Antall<input id=amount required type=number min=1 max=1000000 value=1></label><label>Pris i NOK<input id=cost required type=number step=any min=.000001 max=1000000></label><button class=primary>Simuler kjøp</button>'+(v?'<button type=button onclick="delete hold[\''+t+'\'];done()">Fjern posisjon</button>':'')+'</form>';
+ m.innerHTML='<div class=row><h2>'+name+' · '+t+'</h2>'+closeBtn+'</div><p><a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/">Åpne '+t+' hos TradingView ↗</a> · <a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/technicals/">Tekniske indikatorer ↗</a></p><div id=widget></div><small>Ekstern graf · dekning og forsinkelse kan variere. Trendfyr beregner nivåer fra en lokal kursfil.</small><form id=trade class=flex><label>Antall<input id=amount required type=number min=1 max=1000000 value=1></label><label>Pris i NOK<input id=cost required type=number step=any min=.000001 max=1000000></label><button class=primary>Simuler kjøp</button>'+(v?'<button type=button onclick="delete hold[\''+t+'\'];done()">Fjern posisjon</button>':'')+'</form>';
  m.showModal();
  $('trade').onsubmit=e=>{e.preventDefault();let k=+$('amount').value;hold[t]=[(v?.[0]||0)+k,(v?.[1]||0)+k*$('cost').value];done()}
 }
@@ -270,7 +274,7 @@ function terminal(sym,view){hideFront();
  $('desk').hidden=false;$('home').hidden=true;$('choices').hidden=true;$('sym').value='';
  $('sym').placeholder=active+' · Søk aksje eller BØRS:TICKER';
  let t=ticker(),os=active.startsWith('OSL:')&&listed(t),row=localRow();
- $('instrument').innerHTML='<strong>'+(os?os[1]:active)+'</strong><small>'+active+'</small>'+(row?'<b>'+fmt(row.p)+' NOK</b> '+(row.d!=null?pct(row.d):'')+'<small>Nordpuls · '+date(row.day)+'</small>':'');
+ $('instrument').innerHTML='<strong>'+(os?os[1]:active)+'</strong><small>'+active+'</small>'+(row?'<b>'+fmt(row.p)+' NOK</b> '+(row.d!=null?pct(row.d):'')+'<small>Trendfyr · '+date(row.day)+'</small>':'');
  $('noteBtn').hidden=$('watch').hidden=$('tradeBtn').hidden=!os;
  $('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';
  $('watch').onclick=()=>{fav=fav.includes(t)?fav.filter(x=>x!==t):fav.concat(t);save();$('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';rail()};
@@ -304,10 +308,10 @@ function advanced(root,symbol){embed(root,'advanced-chart',{symbol,interval,time
 function showModule(view){
  dispose();$('canvasArea').style.overflow='';moduleName=view;
  if(location.protocol.startsWith('http'))history.replaceState(null,'','#graf/'+encodeURIComponent(active)+'/'+encodeURIComponent(view));let tabs=$('modules'),root=$('canvasArea'),bar=$('bar'),x=localRow();
- tabs.replaceChildren();for(let key of ['TradingView','Nordpuls','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'])btn(tabs,key,()=>showModule(key),view===key);
+ tabs.replaceChildren();for(let key of ['TradingView','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'])btn(tabs,key,()=>showModule(key),view===key);
  $('caption').innerHTML='TradingView leverer disse visningene. Tilgang og forsinkelse varierer med marked og symbol. <a href="'+$('tvLink').href+'" target="_blank" rel="noopener">Åpne full graf hos TradingView ↗</a>';
- if(view==='Nordpuls'){
- if(!x||!x.bars.length){root.innerHTML='<div class=hint><h2>Egne nivåer og signaler</h2><p>Nordpuls trenger historikk fra Oslo Børs. Åpne Oslo.json i menyen Marked, eller bruk Mac-versjonen med kurser inkludert. TradingView deler ikke data fra grafen med denne beregningen.</p><button onclick="page(0)">Gå til markedet</button></div>';$('caption').textContent='';return}
+ if(view==='Trendfyr'){
+ if(!x||!x.bars.length){root.innerHTML='<div class=hint><h2>Egne nivåer og signaler</h2><p>Trendfyr trenger historikk fra Oslo Børs. Åpne Oslo.json i menyen Marked, eller bruk Mac-versjonen med kurser inkludert. TradingView deler ikke data fra grafen med denne beregningen.</p><button onclick="page(0)">Gå til markedet</button></div>';$('caption').textContent='';return}
  return localChart(x)}
  if(view==='TradingView'||view==='Sammenlign'){
  for(let [k,n] of [['15','15 min'],['60','1 t'],['D','Dag'],['W','Uke'],['M','Måned']])btn(bar,n,()=>{interval=k;showModule(view)},interval===k);
@@ -337,21 +341,21 @@ function showModule(view){
  root.querySelectorAll('[data-ticker]').forEach(el=>el.onclick=()=>terminal(el.dataset.ticker));root.scrollTop=0
  };
  input.oninput=filter.onchange=ranking.onchange=redraw;redraw();
- $('caption').innerHTML='Nordpuls · '+(db.length?'Siste dato '+date(latest):'Åpne en lokal kursfil under Marked for å filtrere på trend, RSI og signal.')+' · <a target="_blank" rel="noopener" href="https://www.tradingview.com/markets/stocks-norway/market-movers-all-stocks/">Norske kurser på TradingView ↗</a>';
+ $('caption').innerHTML='Trendfyr · '+(db.length?'Siste dato '+date(latest):'Åpne en lokal kursfil under Marked for å filtrere på trend, RSI og signal.')+' · <a target="_blank" rel="noopener" href="https://www.tradingview.com/markets/stocks-norway/market-movers-all-stocks/">Norske kurser på TradingView ↗</a>';
  }
  else if(view==='Markedskart')embed(root,'stock-heatmap',{dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',hasTopBar:true,hasSymbolTooltip:true,isZoomEnabled:true});
  if(view==='Markedskart')bar.textContent='Internasjonalt markedskart · starter med S&P 500';
  if(view==='Kalender')bar.textContent='Økonomisk kalender · utvalgte land og euroområdet';
- if(x&&!['Screener','Kalender','Markedskart'].includes(view))$('bottom').innerHTML='<article><h2>Nordpuls · '+date(x.day)+'</h2><p>'+x.trend+' · '+x.sig+' · Støtte '+fmt(x.sup)+' · Motstand '+fmt(x.res)+'</p><button onclick="showModule(\'Nordpuls\')">Vis nivåer på grafen</button></article>'
+ if(x&&!['Screener','Kalender','Markedskart'].includes(view))$('bottom').innerHTML='<article><h2>Trendfyr · '+date(x.day)+'</h2><p>'+x.trend+' · '+x.sig+' · Støtte '+fmt(x.sup)+' · Motstand '+fmt(x.res)+'</p><button onclick="showModule(\'Trendfyr\')">Vis nivåer på grafen</button></article>'
 }
 function localChart(row){
  let L=window.LightweightCharts,root=$('canvasArea'),bar=$('bar'),w=period===120?40:period===378?120:250,b=row.bars.slice(-period),x={...analyse(b,w),windowSize:w},n=b.length;
  if(x.day!==latest){x.sig='Eldre kurs';x.c=x.total=null}
- $('caption').innerHTML='Nordpuls · justerte dagskurser · '+date(b[0][0])+' – '+date(x.day)+' · <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™ by TradingView</a>';
+ $('caption').innerHTML='Trendfyr · justerte dagskurser · '+date(b[0][0])+' – '+date(x.day)+' · <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™ by TradingView</a>';
  if(!L){root.innerHTML='<div class=hint>Grafbiblioteket ble ikke lastet. <button onclick="openStock('+row.i+')">Åpne enkel graf og analyse</button></div>';return}
  let candles=b.every(v=>v[5]>0);
- for(let [k,l] of [[120,'6 mnd'],[378,'18 mnd'],[756,'3 år']])btn(bar,l,()=>{period=k;showModule('Nordpuls')},k===period);
- for(let key of ['Linje','Volum','Nivåer','Trend','SMA 50','SMA 200','RSI'])btn(bar,key,()=>{if(overlays.has(key))overlays.delete(key);else overlays.add(key);showModule('Nordpuls')},overlays.has(key)||(!candles&&key==='Linje')).disabled=!candles&&key==='Linje';
+ for(let [k,l] of [[120,'6 mnd'],[378,'18 mnd'],[756,'3 år']])btn(bar,l,()=>{period=k;showModule('Trendfyr')},k===period);
+ for(let key of ['Linje','Volum','Nivåer','Trend','SMA 50','SMA 200','RSI'])btn(bar,key,()=>{if(overlays.has(key))overlays.delete(key);else overlays.add(key);showModule('Trendfyr')},overlays.has(key)||(!candles&&key==='Linje')).disabled=!candles&&key==='Linje';
  root.innerHTML='<div id=legend></div><div id=chartbox></div>';
  const chart=chartObj=L.createChart($('chartbox'),{autoSize:true,layout:{textColor:'#506377',background:{color:'#ffffff'},panes:{separatorColor:'#d3dce6',enableResize:true}},grid:{vertLines:{color:'#f3f5f8'},horzLines:{color:'#e9eef4'}},localization:{locale:'nb-NO'},rightPriceScale:{borderVisible:false,scaleMargins:{top:.14,bottom:.12}},timeScale:{borderColor:'#e6edf3',rightOffset:4,minBarSpacing:.4},crosshair:{mode:L.CrosshairMode.Normal}});
  const line=overlays.has('Linje')||!candles,prec=x.p<10?4:2,main=chart.addSeries(line?L.LineSeries:L.CandlestickSeries,{color:'#087d6b',upColor:'#069678',downColor:'#d04a54',wickUpColor:'#068d72',wickDownColor:'#c73b50',borderVisible:false,lineWidth:2,priceFormat:{type:'price',precision:prec,minMove:10**(-prec)}});
@@ -383,7 +387,7 @@ if(typeof window!=='undefined')window.addEventListener('load',()=>{
  const link=location.hash.split('/');
  if(link[0]!=='#graf')return;
  try{let name=decodeURIComponent(link[1]),view=decodeURIComponent(link[2]||'TradingView');
- terminal(name,['TradingView','Nordpuls','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'].includes(view)?view:'TradingView')}catch{}
+ if(view==='Nordpuls')view='Trendfyr';terminal(name,['TradingView','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'].includes(view)?view:'TradingView')}catch{}
 });
 
 if($('snapshot').textContent)load(JSON.parse($('snapshot').textContent));
@@ -399,7 +403,7 @@ function front(t='EQNR'){
 }
 function ranking(reverse=false){
  let rows=db.filter(x=>x.total!=null).sort((a,b)=>(reverse?1:-1)*(a.total-b.total)).slice(0,50);
- m.innerHTML='<div class=row><h2>Oslo · '+date(latest)+'</h2>'+closeBtn+'</div><button onclick="ranking()">Topp 50</button> <button onclick="ranking(true)">Bunn 50</button><p>Kort 25 % · mellomlang 50 % · lang 25 %. Krever tre gyldige scorer. Nordpuls bruker egne vekter uten innsidehandler.</p><div style="overflow:auto"><table><tr><th>Aksje</th><th>Kort</th><th>Mellom</th><th>Lang</th><th>Samlet</th><th>Vurdering</th><th>RSI 21</th></tr>'+rows.map(x=>'<tr><td><button onclick="m.close();terminal('+x.i+')">'+x.t+'</button></td>'+[...x.horizons,x.total,x.total>50?'Positiv':x.total>25?'Svakt positiv':x.total< -50?'Negativ':x.total< -25?'Svakt negativ':'Nøytral',Math.round(x.rs)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>';if(!m.open)m.showModal()
+ m.innerHTML='<div class=row><h2>Oslo · '+date(latest)+'</h2>'+closeBtn+'</div><button onclick="ranking()">Topp 50</button> <button onclick="ranking(true)">Bunn 50</button><p>Kort 25 % · mellomlang 50 % · lang 25 %. Krever tre gyldige scorer. Trendfyr bruker egne vekter uten innsidehandler.</p><div style="overflow:auto"><table><tr><th>Aksje</th><th>Kort</th><th>Mellom</th><th>Lang</th><th>Samlet</th><th>Vurdering</th><th>RSI 21</th></tr>'+rows.map(x=>'<tr><td><button onclick="m.close();terminal('+x.i+')">'+x.t+'</button></td>'+[...x.horizons,x.total,x.total>50?'Positiv':x.total>25?'Svakt positiv':x.total< -50?'Negativ':x.total< -25?'Svakt negativ':'Nøytral',Math.round(x.rs)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>';if(!m.open)m.showModal()
 }
 async function api(action,fields={}){
  const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
@@ -417,7 +421,7 @@ async function session(){
 }
 function accountUI(action='login'){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
- d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Nordpuls · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
+ d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Trendfyr · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
  if(!d.open)d.showModal();
  if(!enabled||buy&&!selling){$('info').textContent=buy?'Salget har ikke åpnet. Ingen betaling blir trukket. Prøv grafene gratis i mellomtiden.':'Kontoer er ikke aktivert på denne forhåndsvisningen. Favoritter og prøveportefølje lagres i nettleseren.';btn($('controls'),'Eksporter lokale data',exportData);btn($('controls'),'Åpne TradingView',()=>{d.close();terminal(featured)});return}
  const controls=$('controls');
