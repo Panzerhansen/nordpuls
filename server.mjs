@@ -4,11 +4,14 @@ import {randomBytes,createHash,timingSafeEqual,scrypt} from 'node:crypto'
 import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
 process.umask(0o077)
-const {PORT=8713,STRIPE_TEST_KEY:key,STRIPE_TEST_PRICE:price}=process.env
+const {PORT=8713}=process.env
+const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
+const price=process.env.STRIPE_PRICE_ID||process.env.STRIPE_TEST_PRICE||'price_1Un3Ns1dUUf2xfAhOMGGbw4A'
 const origin=process.env.ORIGIN||'http://127.0.0.1:'+PORT
 const secure=origin.startsWith('https://')
 if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
-const selling=!!(key?.startsWith('sk_test_')&&price?.startsWith('price_'))
+const selling=!!((key?.startsWith('sk_test_')||key?.startsWith('sk_live_')||key?.startsWith('rk_test_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
+const stripeMode=key?.includes('_live_')?'live':'test'
 let pending
 async function storage(){
  const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL)'
@@ -50,7 +53,7 @@ export default async function handler(req,res){
  if(req.method==='GET'&&url.pathname==='/'){
  const html=readFileSync('index.html','utf8')
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
- return res.end(selling?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):html)
+ return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):html.replace('Testbetaling · Ingen ekte trekk','Betaling med Stripe · 199 kr/mnd'))
  }
  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return send(403,{error:'Avvist'})
  if(process.env.VERCEL&&!process.env.ORIGIN)return fail('Mangler konfigurasjon')
