@@ -46,16 +46,31 @@ def fetch(row):
         print(t, str(ex)[:70],file=sys.stderr)
         row['bars']=[]
     return row
+def save_atomic(name, content):
+    dest=Path(name)
+    temp=dest.with_suffix('.tmp')
+    temp.write_text(content,encoding='utf8')
+    temp.replace(dest)
+
 if __name__=='__main__':
     stocks=exchange()
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
         rows=list(pool.map(fetch,stocks))
     ok=sum(bool(r['bars']) for r in rows)
     if ok<len(rows)*.85:raise SystemExit('Too few verified histories. Previous output retained.')
+    sessions=[r['bars'][-1][0] for r in rows if r['bars']]
+    latest=max(sessions)
+    if sessions.count(latest)<.85*len(rows):
+        raise SystemExit('Insufficient same-day coverage')
+    if Path('Oslo.json').exists():
+        prev=json.loads(Path('Oslo.json').read_text())
+        if latest<max(r['bars'][-1][0] for r in prev['stocks'] if r['bars']):
+            raise SystemExit('Older data rejected')
+    print('Latest session:', latest, sessions.count(latest))
     data=dict(asof=now.isoformat(timespec='minutes'),stocks=rows)
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
-    Path('Oslo.json').write_text(raw,encoding='utf8')
+    save_atomic('Oslo.json',raw)
     template=Path(__file__).with_name('index.html')
     if template.exists():
-        Path('Nordpuls-Oslo.html').write_text(template.read_text(encoding='utf8').replace('id="snapshot"></script>','id="snapshot">'+raw+'</script>'),encoding='utf8')
+        save_atomic('Nordpuls-Oslo.html',template.read_text(encoding='utf8').replace('id="snapshot"></script>','id="snapshot">'+raw+'</script>'))
     print('XOSL:',len(rows),'Histories:',ok)
