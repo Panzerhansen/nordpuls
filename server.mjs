@@ -45,7 +45,7 @@ export default async function handler(req,res){
  res.setHeader('X-Frame-Options','DENY')
  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
- if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains')
+ if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000')
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  const fail=(error='Kontroller e-post og passord.')=>send(400,{error})
  try{
