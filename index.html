@@ -432,7 +432,7 @@ else{page(0);storeDB(s=>s.get(cacheKey)).then(data=>{if(data&&!db.length){let la
 
 
 function hideFront(){if(!$('landing').hidden){$('landing').hidden=true;$('heroTV').replaceChildren()}}
-function lockScreen(message){closeDesk();$('landing').hidden=false;$('home').hidden=true;$('app').hidden=true;$('hero').innerHTML='<div><span class="tag">TRENDFYR · MEDLEMSOMRÅDE</span><h1>Trendfyr</h1><p>'+message+'</p><div class="flex"><button class="buy" onclick="accountUI(\'login\')">Logg inn</button><button onclick="accountUI(\'signup\')">Opprett konto</button><a href="https://trendfyr.no/">Til forsiden</a></div></div><div></div>';$('features').hidden=true;$('stage').hidden=true;}
+function lockScreen(message){closeDesk();$('landing').hidden=false;$('home').hidden=true;$('app').hidden=true;$('hero').innerHTML='<div><span class="tag">TRENDFYR · MEDLEMSOMRÅDE</span><h1>Trendfyr</h1><p>'+message+'</p><div class="flex"><button class="buy" onclick="accountUI(\'login\')">Logg inn</button><button onclick="accountUI(\'signup\')">Opprett konto</button><a href="https://trendfyr.no/">Til forsiden</a></div></div><div></div>';$('features').hidden=true;}
 function front(t=market.examples[0]){
  closeDesk();$('home').hidden=true;$('landing').hidden=false;featured=t;
  const demo=location.hostname==='demo.trendfyr.no',examples=demo?['EQNR','DNB','NHY']:market.examples;
