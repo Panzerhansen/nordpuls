@@ -1,0 +1,31 @@
+# Stripe setup for Trendfyr
+
+The application uses Stripe Checkout for the monthly subscription and Stripe Billing Portal for self-service subscription management.
+
+## Price
+
+The live Stripe product is Trendfyr Premium, NOK 199 per month.
+
+- Product: `prod_Vogl51k8hDqKGD`
+- Price: `price_1Un3Ns1dUUf2xfAhOMGGbw4A`
+
+The application uses that price ID by default. Override it with `STRIPE_PRICE_ID` if the catalog price changes.
+
+## Vercel environment variables
+
+Set these only in Vercel Project Settings → Environment Variables. Do not commit values to Git.
+
+- `STRIPE_SECRET_KEY`: live restricted key for production, test restricted key for previews
+- `STRIPE_PRICE_ID`: optional override; the current live price is the application default
+- `DATABASE_URL`: managed PostgreSQL connection string
+- `ORIGIN`: the exact public app origin, such as `https://app.trendfyr.no`
+
+Use matching key and price modes. The server accepts restricted keys (`rk_live_` / `rk_test_`) as well as secret keys (`sk_live_` / `sk_test_`). Existing `STRIPE_TEST_KEY` and `STRIPE_TEST_PRICE` variables remain supported for test environments.
+
+For a restricted key, grant only the endpoints used by this app: create customers, create Checkout Sessions, create Billing Portal sessions, read prices, and read subscriptions. Never use a publishable key in the server.
+
+## Current integration boundary
+
+Checkout validates that the chosen price is active, monthly, NOK 199, and recurring. Subscription status is checked against Stripe when the account session is loaded.
+
+Production billing still needs a verified webhook endpoint for subscription lifecycle and payment-risk events before launch, plus a final full checkout/cancellation review. Do not infer successful payment from a return to the app.
