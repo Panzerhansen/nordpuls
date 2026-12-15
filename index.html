@@ -31,7 +31,7 @@ td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{c
 #chartbox{height:100%}.split{display:grid;grid-template-columns:1fr 1fr}.split>div{min-width:0;min-height:0}
 #desk .hint{padding:25px;line-height:1.7}.plus{color:#008268}.minus{color:#b33b52}
 @media(max-width:950px){#layout{grid-template-columns:minmax(0,1fr)}#rail{display:none}#canvasArea{height:62dvh;min-height:440px}#tvLink{font-size:12px}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#canvasArea.split{height:950px}#desk button{padding:8px}#symForm{width:calc(100% - 86px)}#instrument strong{font-size:18px}#desk{padding:10px}#modules button{padding:11px 9px}}
-</style></head><body><header><nav><strong tabindex="0" role="button" onclick="front()" onkeydown="if(event.key==='Enter')front()"><svg width="33" height="22" viewBox="0 0 33 22"><path d="M1 19L10 5L16 15L25 2M16 21L26 7L32 17" stroke="#58dfbd" stroke-width="3.5" fill="none"/></svg> Nordpuls</strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><button onclick="terminal()">TradingView ↗</button><button id=login onclick="accountUI()">Logg inn</button></nav></header>
+</style></head><body><header><nav><strong tabindex="0" role="button" onclick="front()" onkeydown="if(event.key==='Enter')front()"><svg width="33" height="22" viewBox="0 0 33 22"><path d="M1 19L10 5L16 15L25 2M16 21L26 7L32 17" stroke="#58dfbd" stroke-width="3.5" fill="none"/></svg> Nordpuls</strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><button onclick="terminal()">TradingView ↗</button><button id=login onclick="accountUI()">Logg inn</button></nav><div id=sync role=status style="padding:0 4%;font-size:13px;color:#9ef7df"></div></header>
 <style>
 header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:pointer}nav #login,nav button:nth-of-type(6){color:#97f4dd;font-weight:bold}#login{margin-left:auto}
 #landing{min-height:96vh;background:radial-gradient(ellipse at 75% 25%,#333967 0,transparent 52%),#11132c;padding:0 5% 65px}
@@ -66,7 +66,7 @@ header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:
 <article><span class=tag>02 / TEKNISK ANALYSE</span><h2>Følg et kursbrudd</h2><p>Finn brudd og tester av tidligere nivåer. Sjekk volum og trend i grafen.</p><button onclick="page(4)">Se signaler →</button></article>
 <article><span class=tag>03 / PORTEFØLJE</span><h2>Test en idé</h2><p>Følg favorittene dine og prøv et kjøp med virtuelle penger i denne nettleseren.</p><button onclick="page(3)">Prøv porteføljen →</button></article></div>
 </section>
-<dialog id=account></dialog>
+<dialog id=journal style="width:min(440px,94%);border:none;border-radius:16px;padding:24px"><h2 id=noteTitle></h2><textarea id=noteBody aria-label="Notat" maxlength=1500 rows=8 style="font:16px Arial;width:100%;padding:10px"></textarea><p id=noteHint></p><button id=noteSave class=primary>Lagre notat</button> <button onclick="this.closest('dialog').close()">Avbryt</button></dialog><dialog id=account></dialog>
 <main id=home><div class=row><div><h1 id=title>Oslo Børs</h1><small id=stamp>Hovedmarkedet · NOK</small></div><div class=flex><button class=primary onclick="terminal()">Åpne grafer ↗</button><button onclick="info()">Metode</button><label id=load>Åpne kursfil<input type=file id=file accept=".json"></label></div></div>
 <div id=msg role=alert></div>
 <section id=welcome><article><h2>Oslo Børs i TradingView</h2><p id=hint>Velg en aksje for å åpne graf, indikatorer, selskapsdata og nyheter. Børsens datatilgang kan begrense enkelte grafer. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg Oslo.json her. Bruk kun data du har rett til å behandle.</p></details></article></section>
@@ -76,7 +76,7 @@ header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:
 <div class=deskhead>
 <button onclick="page(mode)" title="Tilbake til listen">← Liste</button>
 <form id=symForm><input id=sym type=search autocomplete=off placeholder="Søk aksje eller BØRS:TICKER" aria-label="Søk etter instrument"><div id=choices hidden></div></form>
-<button id=watch></button><button id=tradeBtn>Prøvekjøp</button><button id=wide>Utvid</button>
+<button id=noteBtn onclick="noteUI()">Mitt notat</button><button id=watch></button><button id=tradeBtn>Prøvekjøp</button><button id=wide>Utvid</button>
 <a id=tvLink target="_blank" rel="noopener">TradingView ↗</a>
 </div>
 <div id=instrument></div>
@@ -136,8 +136,34 @@ if(typeof module!=='undefined')module.exports=analyse;
 const $=id=>document.getElementById(id),money=n=>n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=n=>'<span class="'+(n>=0?'up':'down')+'">'+(n>=0?'+':'')+money(n)+' %</span>' ;
 let db=[],mode=0,sort='c',dir=-1,selected,days=378,levels=true,fav=[],hold={},latest='';
 const m=$('modal'),closeBtn='<button onclick="m.close()">Lukk ×</button>',fmt=n=>n==null?'—':n<10?n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:4}):money(n),date=d=>d?d.split('-').reverse().join('.'):'—',distance=(v,p)=>v==null?'—':fmt(v)+'<small>'+pct((v/p-1)*100)+'</small>';
-try{[fav,hold]=JSON.parse(localStorage.nordpulsReal)}catch{}
-function save(){try{localStorage.nordpulsReal=JSON.stringify([fav,hold])}catch{}}
+let featured='EQNR',me=null,enabled=false,selling=false;let notes={},syncQueue=Promise.resolve(),syncIssue=false
+function guest(){
+ fav=[];hold={};notes={}
+ try{[fav,hold,notes={}]=JSON.parse(localStorage.nordpulsReal)}catch{}
+}
+guest()
+function save(){
+ let data=JSON.parse(JSON.stringify([fav,hold,notes]))
+ if(!me?.email){try{localStorage.nordpulsReal=JSON.stringify(data)}catch{$('sync').textContent='Kunne ikke lagre lokalt'}return}
+ const owner=me.email
+ $('sync').textContent='Lagrer …'
+ syncQueue=syncQueue.then(async()=>{
+ if(me?.email!==owner||syncIssue)return
+ try{let r=await api('profile',{owner,data,rev:me.rev});me.rev=r.rev;$('sync').textContent='Lagret'}
+ catch(e){syncIssue=true;$('sync').textContent='Ikke lagret · '+e.message}
+ })
+}
+function noteUI(){
+ const t=ticker(),d=$('journal')
+ $('noteTitle').textContent='Mitt notat · '+t
+ $('noteBody').value=notes[t]||''
+ $('noteHint').textContent=me?.email?'Lagres på kontoen din':'Lagres i denne nettleseren'
+ $('noteSave').onclick=()=>{let val=$('noteBody').value.trim();if(val)notes[t]=val;else delete notes[t];save();d.close()}
+ d.showModal()
+}
+function exportData(){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='nordpuls-profil.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
 function load(data){
  if(!Array.isArray(data.stocks)||!data.stocks.length||data.stocks.length>1000)throw Error();
  let valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -205,7 +231,7 @@ function dashboard(){
  $('breadth').innerHTML='<article><div class=row><h2>Trendfordeling</h2><small>'+fresh.length+' aksjer med 120 handelsdager · '+date(latest)+'</small></div><div class=line>'+counts.map((v,i)=>'<div style="background:'+['#049576','#bdcad5','#ce5260'][i]+';width:'+100*v/(fresh.length||1)+'%"></div>').join('')+'</div><div class=mini>'+groups.map((t,i)=>'<button onclick="reset();$(\'trend\').value=\''+t+'\';list()">'+t+' · <strong>'+counts[i]+'</strong><small>Vis aksjer →</small></button>').join('')+'</div></article>';
  $('quick').innerHTML=['Brudd opp','Brudd ned','Test av støtte','Test av motstand'].map(t=>'<button onclick="reset();$(\'sig\').value=\''+t+'\';list()" '+(!db.some(x=>x.sig===t)?'disabled':'')+'>'+t+' · '+db.filter(x=>x.sig===t).length+'</button>').join('');
  $('stored').textContent='Lokal analyse · kursene er et datert øyeblikksbilde';
- $('tools').querySelector('button')?.toggleAttribute('hidden',!!$('snapshot').textContent);
+ $('tools').querySelector('button[onclick="forget()"]')?.toggleAttribute('hidden',!!$('snapshot').textContent);
 }
 function storeDB(action){
  return new Promise((resolve,reject)=>{let req=indexedDB.open('nordpuls-xosl',1);req.onupgradeneeded=()=>req.result.createObjectStore('files');req.onerror=()=>reject(req.error);req.onsuccess=()=>{let con=req.result,tx=con.transaction('files','readwrite'),op=action(tx.objectStore('files'));tx.oncomplete=()=>{con.close();resolve(op.result)};tx.onabort=()=>reject(tx.error)}})
@@ -245,7 +271,7 @@ function terminal(sym,view){hideFront();
  $('sym').placeholder=active+' · Søk aksje eller BØRS:TICKER';
  let t=ticker(),os=active.startsWith('OSL:')&&listed(t),row=localRow();
  $('instrument').innerHTML='<strong>'+(os?os[1]:active)+'</strong><small>'+active+'</small>'+(row?'<b>'+fmt(row.p)+' NOK</b> '+(row.d!=null?pct(row.d):'')+'<small>Nordpuls · '+date(row.day)+'</small>':'');
- $('watch').hidden=$('tradeBtn').hidden=!os;
+ $('noteBtn').hidden=$('watch').hidden=$('tradeBtn').hidden=!os;
  $('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';
  $('watch').onclick=()=>{fav=fav.includes(t)?fav.filter(x=>x!==t):fav.concat(t);save();$('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';rail()};
  $('tradeBtn').onclick=()=>row?openStock(row.i):previewStock(t);
@@ -363,7 +389,7 @@ if(typeof window!=='undefined')window.addEventListener('load',()=>{
 if($('snapshot').textContent)load(JSON.parse($('snapshot').textContent));
 else{page(0);storeDB(s=>s.get('oslo')).then(data=>{if(data&&!db.length){let landingOpen=!$('landing').hidden,reopen=!$('desk').hidden,view=moduleName;load(data);if(landingOpen)front(featured);if(reopen)terminal(active,view);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'})}
 
-let featured='EQNR',me=null,enabled=false,selling=false;
+
 function hideFront(){if(!$('landing').hidden){$('landing').hidden=true;$('heroTV').replaceChildren()}}
 function front(t='EQNR'){
  closeDesk();$('home').hidden=true;$('landing').hidden=false;featured=t;
@@ -381,22 +407,33 @@ async function api(action,fields={}){
  const data=await res.json();if(!res.ok)throw Error(data.error);return data
 }
 async function session(){
- try{me=await api('session');enabled=true;selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent='Månedlig abonnement · administrer på Min side'}catch{enabled=false}
+ try{let before=me?.email;me=await api('session');enabled=true;
+ if(before!==me.email){
+ syncIssue=false;$('sync').textContent=''
+ if(me.email)[fav,hold,notes]=me.data;else guest()
+ if(!$('desk').hidden)terminal(active,moduleName);else if($('landing').hidden)page(mode)
+ }
+ selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent='Testbetaling · Ingen ekte trekk'}catch{enabled=false}
 }
 function accountUI(action='login'){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
  d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Nordpuls · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
  if(!d.open)d.showModal();
- if(!enabled||buy&&!selling){$('info').textContent=buy?'Salget har ikke åpnet. Ingen betaling blir trukket. Prøv grafene gratis i mellomtiden.':'Kontoer er ikke aktivert på denne forhåndsvisningen. Favoritter og prøveportefølje lagres i nettleseren.';btn($('controls'),'Åpne TradingView',()=>{d.close();terminal(featured)});return}
+ if(!enabled||buy&&!selling){$('info').textContent=buy?'Salget har ikke åpnet. Ingen betaling blir trukket. Prøv grafene gratis i mellomtiden.':'Kontoer er ikke aktivert på denne forhåndsvisningen. Favoritter og prøveportefølje lagres i nettleseren.';btn($('controls'),'Eksporter lokale data',exportData);btn($('controls'),'Åpne TradingView',()=>{d.close();terminal(featured)});return}
  const controls=$('controls');
  async function submit(a,payload={}){
- try{let result=await api(a,payload);if(result.url){location.assign(result.url);return}
+ try{await syncQueue;let result=await api(a,payload);if(result.url){location.assign(result.url);return}
  await session();if(a==='logout'){d.close();return}accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
  }
  if(signed){
- $('info').textContent=me.email+' · '+(me.active?'Aktivt abonnement':'Ingen aktiv betaling')+'. Favoritter og prøveportefølje lagres på enheten.';
+ $('info').textContent=me.email+' · '+(me.active?'Aktivt abonnement':'Ingen aktiv betaling')+'. '+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater'
+ btn(controls,'Eksporter mine data',exportData)
+ btn(controls,'Mine favoritter',()=>{d.close();page(2)})
+ btn(controls,'Min portefølje',()=>{d.close();page(3)})
+ for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})
+ 
  if(me.customer)btn(controls,'Administrer abonnement',()=>submit('portal'));
- if(!me.active&&selling)btn(controls,'Til betaling · 199 kr/mnd',()=>submit('checkout'));
+ if(!me.active&&selling)btn(controls,'Til testbetaling · 199 kr/mnd',()=>submit('checkout'));
  btn(controls,'Logg ut',()=>submit('logout'));
  }
  let form=document.createElement('form');form.innerHTML=(signed?'<label>Nåværende passord<input required type=password autocomplete=current-password name=current></label>':'<label>E-post<input required type=email name=email autocomplete=username></label>')+'<label>'+(signed?'Nytt passord':'Passord')+'<input required minlength=12 maxlength=128 type=password name=password autocomplete='+(signed||action==='signup'?'new-password':'current-password')+'></label><button class=buy>'+(signed?'Endre passord':action==='signup'?'Registrer':'Logg inn')+'</button>';
