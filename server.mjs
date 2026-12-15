@@ -54,7 +54,7 @@ export default async function handler(req,res){
  if(req.method==='GET'&&url.pathname==='/'){
  const html=readFileSync('index.html','utf8')
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
- return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):html.replace('Testbetaling · Ingen ekte trekk','Betaling med Stripe · 199 kr/mnd'))
+ return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):selling?html.replace('Forhåndsvisning · Salget har ikke åpnet','Betaling med Stripe · 199 kr/mnd'):html)
  }
  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return send(403,{error:'Avvist'})
  if(process.env.VERCEL&&!process.env.ORIGIN)return fail('Mangler konfigurasjon')
@@ -68,7 +68,7 @@ export default async function handler(req,res){
  const user=await get('SELECT users.* FROM users JOIN sessions USING(email) WHERE token=?',token)
  function cookie(value,age){res.setHeader('Set-Cookie','np='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age+(secure?'; Secure':''))}
  if(action==='logout'){await run('DELETE FROM sessions WHERE token=?',token);cookie('',0);return send(200,{})}
- if(action==='session'&&!user)return send(200,{selling})
+ if(action==='session'&&!user)return send(200,{selling,live:stripeMode==='live'})
  const ip=process.env.VERCEL?req.headers['x-real-ip']:req.socket.remoteAddress
  attempts.set(ip,(attempts.get(ip)||0)+1)
  if(attempts.get(ip)>40)return send(429,{error:'Vent ett minutt.'})
@@ -106,7 +106,7 @@ export default async function handler(req,res){
  }
  const profile=await get('SELECT rev,data FROM profiles WHERE email=?',email)
  const active=!!(selling&&customer&&(await stripe('subscriptions?customer='+customer+'&status=active&price='+price)).data.length)
- if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,customer:!!customer&&selling})
+ if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
  const result=await stripe('billing_portal/sessions',{customer,return_url:origin})
