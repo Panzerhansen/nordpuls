@@ -10,8 +10,8 @@ const price=process.env.STRIPE_PRICE_ID||process.env.STRIPE_TEST_PRICE||'price_1
 const origin=process.env.ORIGIN||'http://127.0.0.1:'+PORT
 const secure=origin.startsWith('https://')
 if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
-const selling=!!((key?.startsWith('sk_test_')||key?.startsWith('sk_live_')||key?.startsWith('rk_test_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
 const stripeMode=key?.includes('_live_')?'live':'test'
+const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
 let pending
 const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
@@ -98,14 +98,15 @@ export default async function handler(req,res){
  }
  if(!user)return fail('Logg inn først.')
  const {email,customer}=user
+ const active=!!(selling&&customer&&(await stripe('subscriptions?customer='+customer+'&status=active&price='+price)).data.length)
  if(action==='profile'){
+ if(!active)return fail('Aktivt abonnement kreves.')
  if(owner!==email||!validProfile(data)||!Number.isSafeInteger(rev)||rev<0)return fail('Ugyldig profil')
  const saved=rev===0?await run('INSERT INTO profiles VALUES(?,1,?) ON CONFLICT(email) DO NOTHING',email,JSON.stringify(data)):await run('UPDATE profiles SET rev=rev+1,data=? WHERE email=? AND rev=?',JSON.stringify(data),email,rev)
  if(!saved)return send(409,{error:'Endret på en annen enhet. Last siden på nytt før du fortsetter.'})
  return send(200,{rev:rev+1})
  }
  const profile=await get('SELECT rev,data FROM profiles WHERE email=?',email)
- const active=!!(selling&&customer&&(await stripe('subscriptions?customer='+customer+'&status=active&price='+price)).data.length)
  if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
