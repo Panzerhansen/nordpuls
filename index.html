@@ -68,7 +68,7 @@ header,#landing{background:#11132c;color:#f6f5ff}nav{gap:17px}nav strong{cursor:
 <h1>Se trenden.<br><i style="color:#a4ecd9">Finn nivåene.</i></h1>
 <p>Utforsk nordiske aksjer i TradingView. Åpne en kursfil i Trendfyr for å se støtte, motstand og trend på tre tidshorisonter.</p>
 <div style="margin:24px 0 16px"><b id=quote>199 kr</b> / måned</div>
-<div class=flex><button class=buy onclick="accountUI('login')">Logg inn</button><a class="btn alt" href="https://trendfyr.no/">Kjøp på trendfyr.no</a><a class="btn alt" href="https://demo.trendfyr.no/">Se demo</a></div>
+<div class=flex><button class=buy onclick="accountUI('login')">Logg inn</button><a class="btn alt" href="https://demo.trendfyr.no/">Se gratis demo</a></div>
 <small id=saleNote>Full tilgang krever aktivt abonnement</small>
 </div>
 <div id=stage><div class=row><b>TradingView</b><div class=flex id=pick></div></div><div id=heroTV></div><div class=row><small>Data kan være forsinket</small><button onclick="terminal(featured,'TradingView')">Åpne grafverktøy ↗</button></div></div></div>
@@ -437,7 +437,7 @@ function front(t=market.examples[0]){
  closeDesk();$('home').hidden=true;$('landing').hidden=false;featured=t;
  const demo=location.hostname==='demo.trendfyr.no',examples=demo?['EQNR','DNB','NHY']:market.examples;
  $('pick').replaceChildren();for(let s of examples)btn($('pick'),s,()=>front(s),s===t);
- if(demo){$('place').textContent='DEMO';$('hero').querySelector('h1').innerHTML='Se hvordan<br><i style="color:#a4ecd9">Trendfyr fungerer.</i>';$('hero').querySelector('p').textContent='Gratis demo med et lite utvalg nordiske selskaper.';$('quote').parentElement.hidden=true;$('features').hidden=true;$('login').hidden=true;document.querySelector('#countries').hidden=true;}
+ if(demo){$('place').textContent='DEMO';$('hero').querySelector('h1').innerHTML='Se hvordan<br><i style="color:#a4ecd9">Trendfyr fungerer.</i>';$('hero').querySelector('p').textContent='Gratis demo med et lite utvalg nordiske selskaper.';$('quote').parentElement.hidden=true;$('hero').querySelector('.flex').innerHTML='<a class="btn alt" href="https://trendfyr.no/">Til forsiden</a>';$('features').hidden=true;$('login').hidden=true;document.querySelector('#countries').hidden=true;}
  $('heroTV').replaceChildren();embed($('heroTV'),'advanced-chart',{symbol:pre+t,interval:'D',timezone:'Europe/Oslo',autosize:true,theme:'dark',colorTheme:'dark',hide_side_toolbar:true,allow_symbol_change:false,style:'1',withdateranges:true});
  document.querySelectorAll('nav button').forEach(b=>b.className='');window.scrollTo(0,0)
 }
@@ -468,17 +468,17 @@ function accountUI(action='login'){
  const controls=$('controls');
  async function submit(a,payload={}){
  try{await syncQueue;let result=await api(a,payload);if(result.url){location.assign(result.url);return}
- await session();if(a==='logout'){d.close();return}if((a==='signup'||a==='login')&&params.get('checkout')==='1'&&!me.active){let checkout=await api('checkout');if(checkout.url){location.assign(checkout.url);return}}accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
+ await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&me.email&&!me.active)return;accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
  }
  if(signed){
- $('info').textContent=me.active?me.email+' · Aktivt abonnement · '+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Gå til trendfyr.no for å starte abonnementet.';
- if(!me.active){let home=document.createElement('a');home.href='https://trendfyr.no/#pris';home.textContent='Se abonnement på trendfyr.no';home.style.cssText='display:block;margin:8px 0 14px;font-weight:bold';$('controls').append(home)}
- btn(controls,'Eksporter mine data',exportData)
- btn(controls,'Mine favoritter',()=>{d.close();page(2)})
- btn(controls,'Min portefølje',()=>{d.close();page(3)})
- for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})
- 
- if(me.customer)btn(controls,'Administrer abonnement',()=>submit('portal'));
+ $('info').textContent=me.active?me.email+' · Aktivt abonnement · '+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Trendfyr er låst for denne kontoen.';
+ if(me.active){
+  btn(controls,'Eksporter mine data',exportData)
+  btn(controls,'Mine favoritter',()=>{d.close();page(2)})
+  btn(controls,'Min portefølje',()=>{d.close();page(3)})
+  for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})
+  if(me.customer)btn(controls,'Administrer abonnement',()=>submit('portal'));
+ }
  btn(controls,'Logg ut',()=>submit('logout'));
  }
  let form=document.createElement('form');form.innerHTML=(signed?'<label>Nåværende passord<input required type=password autocomplete=current-password name=current></label>':'<label>E-post<input required type=email name=email autocomplete=username></label>')+'<label>'+(signed?'Nytt passord':'Passord')+'<input required minlength=12 maxlength=128 type=password name=password autocomplete='+(signed||action==='signup'?'new-password':'current-password')+'></label><button class=buy>'+(signed?'Endre passord':action==='signup'?'Registrer':'Logg inn')+'</button>';
