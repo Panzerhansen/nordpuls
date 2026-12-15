@@ -2,13 +2,56 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#14283c;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102537;color:white}nav,main{max-width:1380px;margin:auto;padding:0 4%}nav,.row,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{min-height:72px;gap:22px}.row{justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}nav strong{margin-right:22px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dde5ea;border-radius:8px;padding:10px 13px;cursor:pointer}button:hover,select:hover{border-color:#079783}nav button{background:none;border:none;color:#bdcbd5;padding:11px 0;border-radius:0}nav .active{color:white;box-shadow:0 2px #5fe2bf}small,.muted{color:#66798a;font-size:13px}nav small{margin-left:auto;color:#8af1d3;border:1px solid #36625e;padding:6px 10px;border-radius:20px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:18px;margin:0;letter-spacing:-.4px}main{padding-top:28px;padding-bottom:60px}.grid{display:grid;grid-template-columns:2.25fr 1fr;gap:18px;margin:22px 0}article,dialog{background:white;border:1px solid #dfe6ec;border-radius:15px;padding:21px;min-width:0;box-shadow:0 3px 6px #16355004}article b{font-size:26px;letter-spacing:-.7px}.up{color:#008268}.down{color:#c64152}.seg{display:flex;background:#f1f4f7;border-radius:8px;padding:3px}.seg button{padding:6px 10px;background:none;font-size:13px;border:0;color:#5c7080}.seg .on{background:white;color:#102537;box-shadow:0 1px 4px #15375222}.plot{width:100%;height:228px;display:block;cursor:crosshair}.pill{background:#e3f7f0;padding:5px 9px;border-radius:6px;font-size:13px;font-weight:bold}.down.pill{background:#ffecef}.gauge{display:block;width:210px;max-width:100%;margin:12px auto 0}hr{border:none;border-top:1px solid #edf0f3;margin:16px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:12px 9px;border-bottom:1px solid #edf1f4}th{color:#67798b;font-size:12px;cursor:pointer;font-weight:500;background:#f7f9fb}td:nth-child(2),th:nth-child(2){text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#f3faf8}.star{padding:2px;border:none;background:none;font-size:21px;color:#95a5b2}.gold{color:#d99617}.badge{display:inline-grid;place-items:center;height:34px;width:34px;border-radius:50%;font-size:12px;color:white;font-weight:bold}.primary{background:#087d6b;color:white;border-color:transparent}dialog{width:min(780px,95%);color:inherit}dialog::backdrop{background:#061e34a1}p{line-height:1.6}input{max-width:100%;cursor:text}form{background:#f4f7f9;padding:14px;border-radius:10px;margin-top:15px}form input{width:105px}label{display:inline-grid;gap:5px}#filters{margin:16px 0}svg text{font:11px Arial;fill:#73869a}button:disabled{opacity:.5}footer{margin-top:20px;color:#65778a;font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}nav{gap:14px;padding-block:12px}nav strong{width:100%}nav small{position:absolute;right:4%;top:14px}article{padding:14px}.plot{height:190px}#filters>*{flex:1;min-width:120px}nav button{font-size:13px}h1{font-size:25px}}
 </style><style>
 td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{cursor:pointer;background:#096e60;color:white;padding:11px 15px;border-radius:8px}#load:focus-within{outline:3px solid #83bbf0}#file{position:absolute;opacity:0;width:1px;height:1px}a{color:#087568}section{margin:20px 0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}#metrics b{display:block;margin:8px 0}#metrics article{padding:16px}#metrics small{display:block}summary{cursor:pointer;color:#087568;padding:10px 0}dialog{width:min(880px,96vw)}#msg{color:#ad3636}.bar{height:6px;background:#cf5f68;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#0aa283}.action{border:0;padding:0;background:none;font-weight:bold;text-align:left}.plot{height:auto}.scroll{max-height:72vh}th{position:sticky;top:0;z-index:1}iframe{width:100%;height:625px;border:none}#hint{line-height:1.65}#cards{display:flex;gap:20px;flex-wrap:wrap}#cards b{display:block;font-size:18px}#charts{margin-top:15px}@media(max-width:750px){#metrics{grid-template-columns:1fr 1fr}#metrics b{font-size:20px}main{padding:14px 3%}nav strong{width:auto}nav small{display:none}nav{gap:10px}h1{font-size:24px}#load{margin:6px 0}td:nth-child(2){max-width:138px;white-space:normal}#charts{overflow:auto}}
-#breadth,#quick{margin-bottom:18px} [hidden]{display:none!important}.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.mini button{text-align:left;padding:16px}#tools{margin-top:14px}.mini small{display:block;margin-top:6px}.mini strong{font-size:19px}.focus{color:#087568;background:#effbf7;padding:12px;border-radius:8px}#cards small{font-size:13px}.line{display:flex;overflow:hidden;height:9px;border-radius:8px;margin:15px 0}#catalog input{width:360px}#catalog article{margin:16px 0}#catalog a{font-size:13px}#quick button{font-size:13px}dialog iframe{height:425px}nav{gap:16px}@media(max-width:600px){nav{gap:10px}nav strong{width:100%}nav button{font-size:12px}#filters{display:grid;grid-template-columns:1fr 1fr}#filters>*{width:100%}table td{padding:9px 6px}#catalog td:nth-child(3){white-space:normal}.mini{grid-template-columns:1fr 1fr}.mini button{padding:10px}}</style></head><body><header><nav><strong><svg width="33" height="22" viewBox="0 0 33 22"><path d="M1 19L10 5L16 15L25 2M16 21L26 7L32 17" stroke="#58dfbd" stroke-width="3.5" fill="none"/></svg> Nordpuls</strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><small>XOSL · NOK</small></nav></header>
-<main><div class=row><div><h1 id=title>Oslo Børs</h1><small id=stamp>Hovedmarkedet · NOK</small></div><div class=flex><button onclick="info()">Metode</button><label id=load>Åpne kursfil<input type=file id=file accept=".json"></label></div></div>
+#breadth,#quick{margin-bottom:18px} [hidden]{display:none!important}.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.mini button{text-align:left;padding:16px}#tools{margin-top:14px}.mini small{display:block;margin-top:6px}.mini strong{font-size:19px}.focus{color:#087568;background:#effbf7;padding:12px;border-radius:8px}#cards small{font-size:13px}.line{display:flex;overflow:hidden;height:9px;border-radius:8px;margin:15px 0}#catalog input{width:360px}#catalog article{margin:16px 0}#catalog a{font-size:13px}#quick button{font-size:13px}dialog iframe{height:425px}nav{gap:16px}@media(max-width:600px){nav{gap:10px}nav strong{width:100%}nav button{font-size:12px}#filters{display:grid;grid-template-columns:1fr 1fr}#filters>*{width:100%}table td{padding:9px 6px}#catalog td:nth-child(3){white-space:normal}.mini{grid-template-columns:1fr 1fr}.mini button{padding:10px}}#desk{margin:0 auto;padding:16px 2.2% 40px;max-width:2000px}
+.deskhead,#bar,.tabs,#instrument,#legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#desk button,#desk select{font:500 13px Arial;padding:9px 12px;border-radius:6px}
+#desk button.chosen,#desk button:hover{background:#e3f6ef;color:#006350;border-color:#99daca}
+#symForm{position:relative;background:none;margin:0;padding:0;width:min(330px,95%);z-index:5}
+#sym{width:100%;background:white}
+#choices{position:absolute;width:100%;background:white;box-shadow:0 12px 30px #10253725;max-height:45vh;overflow:auto;border-radius:8px}
+#choices button,#tickers button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #eef2f5;gap:10px}
+#choices small,#tickers small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0;font-size:11px}
+#tvLink{margin-left:auto}#instrument{margin:17px 0 14px;gap:14px}#instrument strong{font-size:23px}
+#modules{border-bottom:1px solid #dae3e9;flex-wrap:nowrap;overflow:auto;gap:3px}
+#modules button{border:0;border-radius:0;white-space:nowrap;background:none;padding:13px;color:#516678}
+#modules button.chosen{background:none;box-shadow:inset 0 -3px #009474;color:#00614f;font-weight:bold}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:12px;margin-top:12px}
+#workbench,#rail{background:white;border:1px solid #dbe3e9;border-radius:11px;overflow:hidden}
+#bar{padding:10px;border-bottom:1px solid #e1e9ee}
+#bar:empty{display:none}
+#canvasArea{position:relative;height:clamp(510px,66vh,950px);isolation:isolate}
+#canvasArea iframe,.tvhost{height:100%;width:100%;display:block;border:none}
+#caption{padding:10px 14px;color:#587084;font-size:12px;line-height:1.6}
+#rail>.row{padding:10px}#tickers{max-height:clamp(520px,69vh,960px);overflow:auto}
+#tickers button{padding:13px 10px}#tickers b{min-width:50px}
+#bottom{margin-top:12px;line-height:1.5}#bottom button{margin-top:10px}
+#desk.big{padding:6px;max-width:none}#desk.big #layout{grid-template-columns:1fr}
+#desk.big #rail,body.expanded header{display:none}#desk.big #canvasArea{height:calc(100dvh - 270px);min-height:420px}
+#legend{font-size:12px;position:absolute;top:6px;left:9px;z-index:3;background:#ffffffed;padding:6px;pointer-events:none}
+#chartbox{height:100%}.split{display:grid;grid-template-columns:1fr 1fr}.split>div{min-width:0;min-height:0}
+#desk .hint{padding:25px;line-height:1.7}.plus{color:#008268}.minus{color:#b33b52}
+@media(max-width:950px){#layout{grid-template-columns:minmax(0,1fr)}#rail{display:none}#canvasArea{height:62dvh;min-height:440px}#tvLink{font-size:12px}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#canvasArea.split{height:950px}#desk button{padding:8px}#symForm{width:calc(100% - 86px)}#instrument strong{font-size:18px}#desk{padding:10px}#modules button{padding:11px 9px}}
+</style></head><body><header><nav><strong><svg width="33" height="22" viewBox="0 0 33 22"><path d="M1 19L10 5L16 15L25 2M16 21L26 7L32 17" stroke="#58dfbd" stroke-width="3.5" fill="none"/></svg> Nordpuls</strong><button onclick="page(0)">Marked</button><button onclick="page(1)">Aksjesøk</button><button onclick="page(2)">Favoritter</button><button onclick="page(3)">Portefølje</button><button onclick="page(4)">Signaler</button><button onclick="terminal()">Grafer</button><small>XOSL · NOK</small></nav></header>
+<main id=home><div class=row><div><h1 id=title>Oslo Børs</h1><small id=stamp>Hovedmarkedet · NOK</small></div><div class=flex><button class=primary onclick="terminal()">Åpne grafer ↗</button><button onclick="info()">Metode</button><label id=load>Åpne kursfil<input type=file id=file accept=".json"></label></div></div>
 <div id=msg role=alert></div>
-<section id=welcome><article><h2>Fra kursgraf til egne signaler</h2><p id=hint>Søk i aksjelisten og åpne grafene direkte. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg Oslo.json her. Bruk kun data du har rett til å behandle.</p></details></article></section>
+<section id=welcome><article><h2>Oslo Børs i TradingView</h2><p id=hint>Velg en aksje for å åpne graf, indikatorer, selskapsdata og nyheter. Børsens datatilgang kan begrense enkelte grafer. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg Oslo.json her. Bruk kun data du har rett til å behandle.</p></details></article></section>
 <div id=catalog hidden></div><div id=app hidden><div id=tools hidden class=row><small id=stored></small><button onclick="forget()">Glem kursfil</button></div><div id=metrics></div><div id=breadth></div><div id=quick class=flex></div><article><div class=row><h2 id=label></h2><button onclick="reset()">Nullstill filtre</button></div><div class=flex id=filters><input type=search placeholder="Selskap eller ticker" aria-label="Søk" oninput="list()" id=q><select id=trend aria-label=Trend onchange="list()"><option value="">Alle trender</option><option>Stigende</option><option>Fallende</option><option>Sideveis</option></select><select id=sig aria-label=Signal onchange="list()"><option value="">Alle signaler</option></select><select id=minscore aria-label=Score onchange="list()"><option value="-100">Alle scorer</option><option value="50">Score ≥ 50</option><option value="0">Score ≥ 0</option></select></div><div class=scroll><table><thead id=head></thead><tbody id=rows></tbody></table></div></article></div>
 <section id=market hidden><h2>Norske aksjer</h2><p class=muted>Markedsoversikt fra TradingView · Separat datakilde med egen dekning og forsinkelse.</p></section>
-<footer>Kilder for kursfilen · <a href="https://live.euronext.com/en/markets/oslo/equities/euronext/list">Euronext Oslo</a> og Yahoo Finance. Teknisk analyse til informasjon. Ingen ordre sendes. Prøveporteføljen og favoritter lagres lokalt.</footer></main><dialog id=modal></dialog>
+<footer>Kilder for kursfilen · <a href="https://live.euronext.com/en/markets/oslo/equities/euronext/list">Euronext Oslo</a> og Yahoo Finance. Teknisk analyse til informasjon. Ingen ordre sendes. Prøveporteføljen og favoritter lagres lokalt.</footer></main><section id=desk hidden>
+<div class=deskhead>
+<button onclick="page(mode)" title="Tilbake til listen">← Liste</button>
+<form id=symForm><input id=sym type=search autocomplete=off placeholder="Søk aksje eller BØRS:TICKER" aria-label="Søk etter instrument"><div id=choices hidden></div></form>
+<button id=watch></button><button id=tradeBtn>Prøvekjøp</button><button id=wide>Utvid</button>
+<a id=tvLink target="_blank" rel="noopener">TradingView ↗</a>
+</div>
+<div id=instrument></div>
+<div class=tabs id=modules></div>
+<div id=layout><div id=workbench>
+<div id=bar></div><div id=canvasArea></div><div id=caption></div>
+</div><aside id=rail><div class=row><b>Instrumenter</b><button id=only>★ Mine</button></div><div id=tickers></div></aside></div>
+<div id=bottom></div>
+</section>
+<dialog id=modal></dialog>
 <script type="application/json" id="snapshot"></script><script>'use strict';
 // Dates are exchange sessions. Last bar never contributes to its own breakout threshold.
 function analyse(b,windowSize=120){
@@ -65,7 +108,7 @@ function load(data){
  let valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
  let rows=data.stocks.map(({t,n,bars,date:dt,p},i)=>{
  if(typeof t!=='string'||!/^[A-Z0-9.-]{1,18}$/.test(t)||typeof n!=='string'||/[<>]/.test(n)||!Array.isArray(bars)||bars.length>5000||dt&&!valid(dt)||p!=null&&(!Number.isFinite(p)||p<=0))throw Error();
- for(let [j,r] of bars.entries())if(r.length!==5||!valid(r[0])||j&&r[0]<=bars[j-1][0]||!r.slice(1).every(Number.isFinite)||Math.min(...r.slice(1,4))<=0||r[1]<r[2]||r[4]<0)throw Error();
+ for(let [j,r] of bars.entries())if(![5,6].includes(r.length)||!valid(r[0])||j&&r[0]<=bars[j-1][0]||!r.slice(1,5).every(Number.isFinite)||r[5]!=null&&(!Number.isFinite(r[5])||r[5]<=0)||Math.min(...r.slice(1,4))<=0||r[1]<r[2]||r[4]<0)throw Error();
  let x=analyse(bars.slice(-378));
  if(!bars.length)Object.assign(x,{p,day:dt,sig:'Mangler historikk'});
  return {...x,i,t,n,bars}
@@ -78,7 +121,7 @@ function load(data){
  $('welcome').hidden=$('market').hidden=true;$('app').hidden=false;$('msg').textContent='';page(mode)
 }
 $('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());load(data);cache(data)}catch{$('msg').textContent='Kunne ikke lese kursfilen. Velg en gyldig Oslo.json.'}e.target.value=''}
-function page(i){mode=i;document.querySelectorAll('nav button').forEach((b,j)=>b.className=i==j?'active':'');$('title').textContent=['Oslo Børs','Aksjesøk','Favoritter','Prøveportefølje','Signaler'][i];if(!db.length){directory(i);return} $('catalog').hidden=true;$('tools').hidden=false;$('breadth').hidden=i!==0;$('quick').hidden=i!==4;
+function page(i){if(typeof closeDesk==='function')closeDesk();mode=i;document.querySelectorAll('nav button').forEach((b,j)=>b.className=i==j?'active':'');$('title').textContent=['Oslo Børs','Aksjesøk','Favoritter','Prøveportefølje','Signaler'][i];if(!db.length){directory(i);return} $('catalog').hidden=true;$('tools').hidden=false;$('breadth').hidden=i!==0;$('quick').hidden=i!==4;
 let up=0,dn=0,cost=0,value=0;
 for(let x of db){if(x.day===latest){if(x.d>0)up++;if(x.d<0)dn++}if(hold[x.t]&&x.p){cost+=hold[x.t][1];value+=hold[x.t][0]*x.p}}
 let metrics=i===3?[['Verdi',money(value)],['Kostpris',money(cost)],['Resultat',money(value-cost)],['Avkastning',cost?pct(100*(value/cost-1)):'—']]:[['Siste dato',db.filter(x=>x.day===latest&&x.p).length+' / '+db.length],['Opp / ned','<span class=up>'+up+'</span> / <span class=down>'+dn+'</span><div class=bar><div style="width:'+100*up/(up+dn||1)+'%"></div></div>'],['Brudd opp',db.filter(x=>x.sig==='Brudd opp').length],['Brudd ned',db.filter(x=>x.sig==='Brudd ned').length]];
@@ -89,7 +132,7 @@ function list(){
  let a=db.filter(x=>(mode!==4||/^(Brudd|Test av)/.test(x.sig))&&(mode!==2||fav.includes(x.t))&&(mode!==3||hold[x.t])&&(x.n+' '+x.t).toLowerCase().includes($('q').value.trim().toLowerCase())&&['trend','sig'].every(k=>!$(k).value||x[k]===$(k).value)&&($('minscore').value==-100||x.c!=null&&x.c>=+$('minscore').value)).sort((x,y)=>x[sort]==null?y[sort]==null?0:1:y[sort]==null?-1:dir*(typeof x[sort]=='string'?x[sort].localeCompare(y[sort]):x[sort]-y[sort]));
  $('label').textContent='Aksjer ('+a.length+')';
  $('head').innerHTML='<tr><th></th>'+Object.entries({n:'Selskap',p:'Kurs',d:'Endring',c:'Score',sup:'Støtte',res:'Motstand',trend:'Trend',sig:'Signal',day:'Dato'}).map(([k,v])=>'<th onclick="dir=sort==\''+k+'\'?-dir:-1;sort=\''+k+'\';list()">'+v+(sort===k?dir===1?' ↑':' ↓':'')+'</th>').join('')+(mode===3?'<th>Verdi</th><th>Resultat</th>':'')+'</tr>';
- $('rows').innerHTML=a.map(x=>{let f=fav.includes(x.t),v=hold[x.t];return '<tr onclick="openStock('+x.i+')"><td><button aria-label="Favoritt '+x.t+'" class="star '+(f?'gold':'')+'" onclick="event.stopPropagation();star('+x.i+')">'+(f?'★':'☆')+'</button></td><td><button class=action>'+x.n+'<small>'+x.t+'</small></button></td><td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.c==null?'—':'<span class="pill '+(x.c>=0?'up':'down')+'">'+x.c+'</span>')+'</td><td>'+distance(x.sup,x.p)+'</td><td>'+distance(x.res,x.p)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>'+(mode===3?'<td>'+money(v[0]*x.p)+'</td><td>'+pct((v[0]*x.p/v[1]-1)*100)+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan=11 style="text-align:center;padding:30px">'+(mode===2?'Trykk på stjernen ved en aksje i Marked for å følge den.':mode===3?'Åpne en aksje fra Marked og velg Simuler kjøp.':'Ingen treff. Prøv andre filtre.')+'</td></tr>'
+ $('rows').innerHTML=a.map(x=>{let f=fav.includes(x.t),v=hold[x.t];return '<tr onclick="terminal(' + x.i + ')"><td><button aria-label="Favoritt '+x.t+'" class="star '+(f?'gold':'')+'" onclick="event.stopPropagation();star('+x.i+')">'+(f?'★':'☆')+'</button></td><td><button class=action>'+x.n+'<small>'+x.t+'</small></button></td><td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.c==null?'—':'<span class="pill '+(x.c>=0?'up':'down')+'">'+x.c+'</span>')+'</td><td>'+distance(x.sup,x.p)+'</td><td>'+distance(x.res,x.p)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>'+(mode===3?'<td>'+money(v[0]*x.p)+'</td><td>'+pct((v[0]*x.p/v[1]-1)*100)+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan=11 style="text-align:center;padding:30px">'+(mode===2?'Trykk på stjernen ved en aksje i Marked for å følge den.':mode===3?'Åpne en aksje fra Marked og velg Simuler kjøp.':'Ingen treff. Prøv andre filtre.')+'</td></tr>'
 }
 function openStock(i){selected=db[i];detail(378)}
 function plot(x){
@@ -144,18 +187,143 @@ function directory(i){
 function directoryRows(){
  let q=$('search').value.trim().toUpperCase(),hits=symbols.filter(([t,n])=>(t+' '+n).toUpperCase().includes(q)&&(mode!==2||fav.includes(t))&&(mode!==3||hold[t]));
  $('count').textContent='Aksjer ('+hits.length+')';
- $('directoryRows').innerHTML=hits.map(([t,n])=>'<tr onclick="previewStock(\''+t+'\')"><td><button aria-label="Favoritt '+t+'" class="star '+(fav.includes(t)?'gold':'')+'" onclick="event.stopPropagation();favorite(\''+t+'\')">'+(fav.includes(t)?'★':'☆')+'</button></td><td><button class=action>'+n+'</button></td><td>'+t+'</td><td>'+(mode===3?hold[t][0]+' · '+money(hold[t][1]):'Vis graf ↗')+'</td></tr>').join('')||'<tr><td colspan=4 style="text-align:center">Ingen treff · <button onclick="page(1)">Finn aksjer</button></td></tr>'
+ $('directoryRows').innerHTML=hits.map(([t,n])=>'<tr onclick="terminal(\''+t+'\')"><td><button aria-label="Favoritt '+t+'" class="star '+(fav.includes(t)?'gold':'')+'" onclick="event.stopPropagation();favorite(\''+t+'\')">'+(fav.includes(t)?'★':'☆')+'</button></td><td><button class=action>'+n+'</button></td><td>'+t+'</td><td>'+(mode===3?hold[t][0]+' · '+money(hold[t][1]):'Åpne graf →')+'</td></tr>').join('')||'<tr><td colspan=4 style="text-align:center">Ingen treff · <button onclick="page(1)">Finn aksjer</button></td></tr>'
 }
 function favorite(t){fav=fav.includes(t)?fav.filter(a=>a!==t):fav.concat(t);save();directoryRows()}
 function previewStock(t){
  let name=symbols.find(x=>x[0]===t)[1],v=hold[t];
  m.innerHTML='<div class=row><h2>'+name+' · '+t+'</h2>'+closeBtn+'</div><p><a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/">Åpne '+t+' hos TradingView ↗</a> · <a target="_blank" rel="noopener" href="https://www.tradingview.com/symbols/OSL-'+t+'/technicals/">Tekniske indikatorer ↗</a></p><div id=widget></div><small>Ekstern graf · dekning og forsinkelse kan variere. Nordpuls beregner nivåer fra en lokal kursfil.</small><form id=trade class=flex><label>Antall<input id=amount required type=number min=1 max=1000000 value=1></label><label>Pris i NOK<input id=cost required type=number step=any min=.000001 max=1000000></label><button class=primary>Simuler kjøp</button>'+(v?'<button type=button onclick="delete hold[\''+t+'\'];done()">Fjern posisjon</button>':'')+'</form>';
- let f=document.createElement('iframe');f.title='TradingView '+t;f.sandbox='allow-scripts allow-popups allow-popups-to-escape-sandbox';
- f.srcdoc='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/symbols/OSL-'+t+'/" target="_blank">'+t+' by TradingView</a></div><script async src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js">'+JSON.stringify({symbol:'OSL:'+t,width:'100%',height:390,interval:'D',timezone:'Europe/Oslo',theme:'light',style:'1',locale:'en',allow_symbol_change:false,hide_side_toolbar:true})+'<\/script></div>';
- $('widget').append(f);m.showModal();m.onclose=()=>f.remove();
+ m.showModal();
  $('trade').onsubmit=e=>{e.preventDefault();let k=+$('amount').value;hold[t]=[(v?.[0]||0)+k,(v?.[1]||0)+k*$('cost').value];done()}
 }
-if($('snapshot').textContent)load(JSON.parse($('snapshot').textContent));
-else{page(0);storeDB(s=>s.get('oslo')).then(data=>{if(data&&!db.length){load(data);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'})}
+let active='OSL:EQNR',moduleName='',onlyFav=false,chartObj=null,period=378,interval='D',preset='Standard',compare='NASDAQ:MSFT',drawMode=false;
+let overlays=new Set(['Volum','Nivåer','Trend','SMA 50']);
+const listed=t=>symbols.find(r=>r[0]===t),ticker=()=>active.split(':')[1],localRow=()=>active.startsWith('OSL:')&&db.find(x=>x.t===ticker());
+function dispose(){if(chartObj){chartObj.remove();chartObj=null}$('canvasArea').replaceChildren();$('canvasArea').className='';$('bottom').replaceChildren();$('bar').replaceChildren();drawMode=false}
+function closeDesk(){if(!$('desk').hidden&&typeof location!=='undefined'&&location.hash.startsWith('#graf/'))history.replaceState(null,'',location.pathname+location.search);if(!$('desk').hidden)dispose();$('desk').hidden=true;$('home').hidden=false;document.body.classList.remove('expanded');$('desk').classList.remove('big');$('wide').textContent='Utvid'}
+function terminal(sym,view){
+ if(typeof sym==='number')sym=db[sym].t;
+ if(sym){sym=sym.trim().toUpperCase();if(!sym.includes(':'))sym='OSL:'+sym;if(!/^[A-Z0-9_]{1,20}:[A-Z0-9._!-]{1,32}$/.test(sym))return;active=sym}
+ $('desk').hidden=false;$('home').hidden=true;$('choices').hidden=true;$('sym').value='';
+ $('sym').placeholder=active+' · Søk aksje eller BØRS:TICKER';
+ let t=ticker(),os=active.startsWith('OSL:')&&listed(t),row=localRow();
+ $('instrument').innerHTML='<strong>'+(os?os[1]:active)+'</strong><small>'+active+'</small>'+(row?'<b>'+fmt(row.p)+' NOK</b> '+(row.d!=null?pct(row.d):'')+'<small>Nordpuls · '+date(row.day)+'</small>':'');
+ $('watch').hidden=$('tradeBtn').hidden=!os;
+ $('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';
+ $('watch').onclick=()=>{fav=fav.includes(t)?fav.filter(x=>x!==t):fav.concat(t);save();$('watch').textContent=fav.includes(t)?'★ Følger':'☆ Følg';rail()};
+ $('tradeBtn').onclick=()=>row?openStock(row.i):previewStock(t);
+ $('tvLink').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(active);
+ document.querySelectorAll('nav button').forEach((b,j)=>b.className=j===5?'active':'');
+ rail();showModule(view||(row?'Nordpuls':'TradingView'));window.scrollTo(0,0)
+}
+function btn(target,label,fn,on=false){let el=document.createElement('button');el.textContent=label;el.onclick=fn;if(on)el.className='chosen';target.append(el);return el}
+function rail(){
+ let rail=$('tickers');rail.replaceChildren();
+ for(let [t,n] of symbols.filter(([t])=>!onlyFav||fav.includes(t))){
+ let x=db.find(v=>v.t===t),b=btn(rail,t,()=>terminal(t,moduleName),'OSL:'+t===active);
+ b.innerHTML='<b>'+t+'</b>'+(x&&x.d!=null?pct(x.d):'<small>'+n+'</small>');b.title=n}
+ if(!rail.children.length)rail.textContent='Velg ☆ Følg på en aksje.'
+}
+$('only').onclick=()=>{onlyFav=!onlyFav;$('only').textContent=onlyFav?'Alle':'★ Mine';rail()};
+$('wide').onclick=()=>{let on=$('desk').classList.toggle('big');document.body.classList.toggle('expanded',on);$('wide').textContent=on?'Tilbake':'Utvid';window.scrollTo(0,0)};
+const matches=()=>symbols.filter(([t,n])=>(t+' '+n).toUpperCase().includes($('sym').value.trim().toUpperCase())).slice(0,12);
+$('sym').oninput=$('sym').onfocus=()=>{let box=$('choices');box.hidden=false;box.replaceChildren();for(let [t,n] of matches())btn(box,t,()=>terminal(t)).innerHTML='<b>'+t+'</b><small>'+n+'</small>';if(!box.children.length)box.textContent='Skriv for eksempel NASDAQ:AAPL og trykk Enter'};
+$('symForm').onsubmit=e=>{e.preventDefault();let v=$('sym').value.trim().toUpperCase();if(v.includes(':')||listed(v))terminal(v);else if(matches().length)terminal(matches()[0][0])};
+document.addEventListener('click',e=>{if(!$('symForm').contains(e.target))$('choices').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.open&&!$('desk').hidden){if(!$('choices').hidden)$('choices').hidden=true;else if($('desk').classList.contains('big'))$('wide').click();else page(mode)}});
+function embed(root,type,opts){
+ let f=document.createElement('iframe');f.title='TradingView '+type+' '+(opts.symbol||'');f.allowFullscreen=true;
+ let cfg=JSON.stringify({width:'100%',height:'100%',locale:'en',colorTheme:'light',isTransparent:false,...opts}).replaceAll('<','\\u003c');
+ f.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body,html{margin:0;height:100%;font:12px Arial}.tradingview-widget-container{height:100%;width:100%}.tradingview-widget-container__widget{height:calc(100% - 28px);width:100%}.tradingview-widget-copyright{text-align:center;height:28px;line-height:28px}a{color:#1767bd}</style></head><body><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">TradingView</a></div><script async src="https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js">'+cfg+'<\/script></div></body></html>';
+ root.append(f)
+}
+function advanced(root,symbol){embed(root,'advanced-chart',{symbol,interval,timezone:'Europe/Oslo',theme:'light',autosize:true,style:preset==='Linje'?'2':'1',withdateranges:true,hide_top_toolbar:false,hide_side_toolbar:false,allow_symbol_change:false,save_image:true,hide_volume:false,calendar:false,studies:preset==='Momentum'?['RSI@tv-basicstudies','MACD@tv-basicstudies']:preset==='Trend'?['MASimple@tv-basicstudies','MAExp@tv-basicstudies','BB@tv-basicstudies']:[],support_host:'https://www.tradingview.com'})}
+function showModule(view){
+ dispose();$('canvasArea').style.overflow='';moduleName=view;
+ if(location.protocol.startsWith('http'))history.replaceState(null,'','#graf/'+encodeURIComponent(active)+'/'+encodeURIComponent(view));let tabs=$('modules'),root=$('canvasArea'),bar=$('bar'),x=localRow();
+ tabs.replaceChildren();for(let key of ['TradingView','Nordpuls','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'])btn(tabs,key,()=>showModule(key),view===key);
+ $('caption').innerHTML='TradingView leverer disse visningene. Tilgang og forsinkelse varierer med marked og symbol. <a href="'+$('tvLink').href+'" target="_blank" rel="noopener">Åpne full graf hos TradingView ↗</a>';
+ if(view==='Nordpuls'){
+ if(!x||!x.bars.length){root.innerHTML='<div class=hint><h2>Egne nivåer og signaler</h2><p>Nordpuls trenger historikk fra Oslo Børs. Åpne Oslo.json i menyen Marked, eller bruk Mac-versjonen med kurser inkludert. TradingView deler ikke data fra grafen med denne beregningen.</p><button onclick="page(0)">Gå til markedet</button></div>';$('caption').textContent='';return}
+ return localChart(x)}
+ if(view==='TradingView'||view==='Sammenlign'){
+ for(let [k,n] of [['15','15 min'],['60','1 t'],['D','Dag'],['W','Uke'],['M','Måned']])btn(bar,n,()=>{interval=k;showModule(view)},interval===k);
+ for(let key of ['Standard','Linje','Trend','Momentum'])btn(bar,key,()=>{preset=key;showModule(view)},key===preset);
+ if(view==='TradingView')advanced(root,active);
+ else{
+ let input=document.createElement('input');input.value=compare;input.setAttribute('aria-label','Andre symbol');input.style.width='155px';bar.append(input);
+ let update=()=>{let v=input.value.toUpperCase().trim();if(listed(v))v='OSL:'+v;if(!/^[A-Z0-9_]{1,20}:[A-Z0-9._!-]{1,32}$/.test(v)){input.setCustomValidity('Bruk BØRS:TICKER');input.reportValidity();return}compare=v;showModule(view)};
+ btn(bar,'Sammenlign',update);input.onkeydown=e=>{if(e.key==='Enter')update()};input.oninput=()=>input.setCustomValidity('');
+ root.className='split';for(let sym of [active,compare]){let pane=document.createElement('div');pane.className='tvhost';root.append(pane);advanced(pane,sym)}
+ }}else if(view==='Teknisk analyse')embed(root,'technical-analysis',{symbol:active,interval:'1D',showIntervalTabs:true,displayMode:'multiple'});
+ else if(view==='Nøkkeltall')embed(root,'financials',{symbol:active,displayMode:'regular',largeChartUrl:''});
+ else if(view==='Selskap')embed(root,'symbol-profile',{symbol:active});
+ else if(view==='Nyheter')embed(root,'timeline',{feedMode:'symbol',symbol:active,displayMode:'regular'});
+ else if(view==='Kalender')embed(root,'events',{importanceFilter:'-1,0,1',countryFilter:'no,se,dk,us,eu,gb'});
+ else if(view==='Screener'){
+ let input=document.createElement('input');input.type='search';input.placeholder='Søk navn eller ticker';bar.append(input);
+ let filter=document.createElement('select');filter.setAttribute('aria-label','Utvalg');filter.innerHTML=(db.length?['Alle','Favoritter','Stigende','Fallende','Brudd opp','Brudd ned','RSI over 70','RSI under 30']:['Alle','Favoritter']).map(v=>'<option>'+v+'</option>').join('');bar.append(filter);
+ let ranking=document.createElement('select');ranking.setAttribute('aria-label','Sortering');ranking.innerHTML=(db.length?['Høyest score','Lavest score','Størst oppgang','Størst fall','Navn']:['Navn']).map(v=>'<option>'+v+'</option>').join('');bar.append(ranking);
+ let count=document.createElement('small');bar.append(count);
+ let redraw=()=>{
+ const items=db.length?db.slice():symbols.map(([t,n])=>({t,n}));
+ const rows=items.filter(x=>(x.t+' '+x.n).toUpperCase().includes(input.value.toUpperCase().trim())&&(filter.value==='Alle'||filter.value==='Favoritter'&&fav.includes(x.t)||x.trend===filter.value||x.sig===filter.value||filter.value==='RSI over 70'&&x.rs>70||filter.value==='RSI under 30'&&x.rs!=null&&x.rs<30));
+ let idx=ranking.selectedIndex,key=idx<2?'c':'d';rows.sort((a,b)=>ranking.value==='Navn'?a.n.localeCompare(b.n):a[key]==null?b[key]==null?0:1:b[key]==null?-1:(idx%2?1:-1)*(a[key]-b[key]));
+ count.textContent=rows.length+' av '+items.length;
+ root.style.overflow='auto';root.innerHTML='<table><thead><tr><th>Ticker</th><th>Selskap</th>'+(db.length?'<th>Kurs</th><th>Endring</th><th>Score</th><th>RSI</th><th>Trend</th><th>Signal</th><th>Dato</th>':'<th>Visning</th>')+'</tr></thead><tbody>'+rows.map(x=>'<tr data-ticker="'+x.t+'"><td>'+x.t+'</td><td><button class=action>'+x.n+'</button></td>'+(db.length?'<td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.c??'—')+'</td><td>'+fmt(x.rs)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>':'<td>Åpne graf →</td>')+'</tr>').join('')+'</tbody></table>';
+ root.querySelectorAll('[data-ticker]').forEach(el=>el.onclick=()=>terminal(el.dataset.ticker));root.scrollTop=0
+ };
+ input.oninput=filter.onchange=ranking.onchange=redraw;redraw();
+ $('caption').innerHTML='Nordpuls · '+(db.length?'Siste dato '+date(latest):'Åpne en lokal kursfil under Marked for å filtrere på trend, RSI og signal.')+' · <a target="_blank" rel="noopener" href="https://www.tradingview.com/markets/stocks-norway/market-movers-all-stocks/">Norske kurser på TradingView ↗</a>';
+ }
+ else if(view==='Markedskart')embed(root,'stock-heatmap',{dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',hasTopBar:true,hasSymbolTooltip:true,isZoomEnabled:true});
+ if(view==='Markedskart')bar.textContent='Internasjonalt markedskart · starter med S&P 500';
+ if(view==='Kalender')bar.textContent='Økonomisk kalender · utvalgte land og euroområdet';
+ if(x&&!['Screener','Kalender','Markedskart'].includes(view))$('bottom').innerHTML='<article><h2>Nordpuls · '+date(x.day)+'</h2><p>'+x.trend+' · '+x.sig+' · Støtte '+fmt(x.sup)+' · Motstand '+fmt(x.res)+'</p><button onclick="showModule(\'Nordpuls\')">Vis nivåer på grafen</button></article>'
+}
+function localChart(row){
+ let L=window.LightweightCharts,root=$('canvasArea'),bar=$('bar'),w=period===120?40:period===378?120:250,b=row.bars.slice(-period),x={...analyse(b,w),windowSize:w},n=b.length;
+ if(x.day!==latest){x.sig='Eldre kurs';x.c=null}
+ $('caption').innerHTML='Nordpuls · justerte dagskurser · '+date(b[0][0])+' – '+date(x.day)+' · <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Lightweight Charts™ by TradingView</a>';
+ if(!L){root.innerHTML='<div class=hint>Grafbiblioteket ble ikke lastet. <button onclick="openStock('+row.i+')">Åpne enkel graf og analyse</button></div>';return}
+ let candles=b.every(v=>v[5]>0);
+ for(let [k,l] of [[120,'6 mnd'],[378,'18 mnd'],[756,'3 år']])btn(bar,l,()=>{period=k;showModule('Nordpuls')},k===period);
+ for(let key of ['Linje','Volum','Nivåer','Trend','SMA 50','SMA 200','RSI'])btn(bar,key,()=>{if(overlays.has(key))overlays.delete(key);else overlays.add(key);showModule('Nordpuls')},overlays.has(key)||(!candles&&key==='Linje')).disabled=!candles&&key==='Linje';
+ root.innerHTML='<div id=legend></div><div id=chartbox></div>';
+ const chart=chartObj=L.createChart($('chartbox'),{autoSize:true,layout:{textColor:'#506377',background:{color:'#ffffff'},panes:{separatorColor:'#d3dce6',enableResize:true}},grid:{vertLines:{color:'#f3f5f8'},horzLines:{color:'#e9eef4'}},localization:{locale:'nb-NO'},rightPriceScale:{borderVisible:false,scaleMargins:{top:.14,bottom:.12}},timeScale:{borderColor:'#e6edf3',rightOffset:4,minBarSpacing:.4},crosshair:{mode:L.CrosshairMode.Normal}});
+ const line=overlays.has('Linje')||!candles,prec=x.p<10?4:2,main=chart.addSeries(line?L.LineSeries:L.CandlestickSeries,{color:'#087d6b',upColor:'#069678',downColor:'#d04a54',wickUpColor:'#068d72',wickDownColor:'#c73b50',borderVisible:false,lineWidth:2,priceFormat:{type:'price',precision:prec,minMove:10**(-prec)}});
+ main.setData(b.map(([time,high,low,close,v,open])=>line?{time,value:close}:{time,open,high:Math.max(high,close,open),low:Math.min(low,open,close),close}));
+ let path=(data,color,width=1,style=0,pane=0)=>{let s=chart.addSeries(L.LineSeries,{color,lineWidth:width,lineStyle:style,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},pane);s.setData(data);return s};
+ if(overlays.has('Nivåer'))for(let [price,title,color] of [[x.sup,'Støtte','#186ab8'],[x.res,'Motstand','#bf591b']])if(price)main.createPriceLine({price,title,color,lineWidth:2,lineStyle:2});
+ if(overlays.has('Trend')&&x.fit){
+ let dev=Math.sqrt(b.slice(-w).reduce((sum,v,i)=>sum+(Math.log(v[3]/x.fit[0])-i/(w-1)*Math.log(x.fit[1]/x.fit[0]))**2,0)/w);
+ for(let off of [-2,0,2])path(b.slice(-w).map((r,i)=>({time:r[0],value:x.fit[0]*Math.exp(off*dev)*(x.fit[1]/x.fit[0])**(i/(w-1))})),'#9053bf',off?1:2,off?2:0)
+ }
+ for(let len of [50,200])if(overlays.has('SMA '+len)){let full=row.bars;path(b.flatMap(([time],i)=>{let end=full.length-n+i+1;return end<len?[]:[{time,value:full.slice(end-len,end).reduce((s,v)=>s+v[3],0)/len}]}),len===50?'#d49b18':'#2763b9',2)}
+ let pane=0;
+ if(overlays.has('Volum')){let v=chart.addSeries(L.HistogramSeries,{priceFormat:{type:'volume'},priceLineVisible:false,lastValueVisible:false},++pane);v.setData(b.map(([time,h,l,c,value,o],i)=>({time,value,color:c>=(o||b[i-1]?.[3]||c)?'#54bca7':'#e17d86'})));chart.panes()[pane].setHeight(92)}
+ if(overlays.has('RSI')&&n>14){let up=0,dn=0,rsi=path(b.flatMap(([time,h,l,c],i)=>{if(!i)return [];let d=c-b[i-1][3];up=(13*up+Math.max(d,0))/14;dn=(13*dn+Math.max(-d,0))/14;return i<14?[]:[{time,value:up+dn?100*up/(up+dn):50}]}),'#7a46ae',2,0,++pane);for(let price of [30,70])rsi.createPriceLine({price,color:'#9381b5',lineStyle:2,title:'RSI'});chart.panes()[pane].setHeight(110)}
+ let marks=[],key='nordpuls:marks:'+row.t;
+ function mark(price){marks.push(main.createPriceLine({price,title:'Eget nivå',color:'#475269',lineStyle:1,lineWidth:2}))}
+ let prices=[];try{prices=JSON.parse(localStorage.getItem(key)||'[]').filter(Number.isFinite);prices.forEach(mark)}catch{}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(prices))}catch{}}
+ let tool=btn(bar,'+ Eget nivå',()=>{drawMode=!drawMode;tool.textContent=drawMode?'Klikk i grafen':'+ Eget nivå';tool.classList.toggle('chosen',drawMode)});
+ chart.subscribeClick(e=>{if(!drawMode||!e.point||e.paneIndex>0)return;let p=main.coordinateToPrice(e.point.y);if(p>0){prices.push(p);mark(p);persist();tool.click()}});
+ btn(bar,'Angre nivå',()=>{if(marks.length){main.removePriceLine(marks.pop());prices.pop();persist()}});
+ btn(bar,'Tilpass',()=>chart.timeScale().fitContent());
+ let map=new Map(b.map(v=>[v[0],v]));function legend(r){$('legend').textContent=date(r[0])+'  ·  '+(r[5]?'Å '+fmt(r[5])+'   ':'')+'H '+fmt(r[1])+'   L '+fmt(r[2])+'   S '+fmt(r[3])+'   Vol '+r[4].toLocaleString('nb-NO')}
+ legend(b.at(-1));chart.subscribeCrosshairMove(e=>legend(map.get(e.time)||b.at(-1)));chart.timeScale().fitContent();
+ $('bottom').innerHTML='<article><div class=row><h2>'+x.sig+' · '+x.trend+'</h2><b>Score '+(x.c??'—')+'</b></div><p>'+explain(x)+'</p><div id=cards><div style="color:#186ab8">Støtte<b>'+distance(x.sup,x.p)+'</b></div><div style="color:#bf591b">Motstand<b>'+distance(x.res,x.p)+'</b></div><div>RSI 14<b>'+fmt(x.rs)+'</b></div><div>ATR 14<b>'+fmt(x.a)+'</b></div><div>Trendkanal<b>'+w+' dager</b></div></div><p class=muted>Lilla kanal viser ±2 standardavvik fra trenden. Gult viser SMA 50 og blått SMA 200 når de er valgt og nok historikk finnes. Egne nivåer lagres i nettleseren.'+(!candles?' Åpningskurs mangler for minst én dag. Viser linje.':'')+'</p></article>'
+}
 
-</script></body></html>
+if(typeof window!=='undefined')window.addEventListener('load',()=>{
+ const link=location.hash.split('/');
+ if(link[0]!=='#graf')return;
+ try{let name=decodeURIComponent(link[1]),view=decodeURIComponent(link[2]||'TradingView');
+ terminal(name,['TradingView','Nordpuls','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'].includes(view)?view:'TradingView')}catch{}
+});
+
+if($('snapshot').textContent)load(JSON.parse($('snapshot').textContent));
+else{page(0);storeDB(s=>s.get('oslo')).then(data=>{if(data&&!db.length){let reopen=!$('desk').hidden,view=moduleName;load(data);if(reopen)terminal(active,view);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'})}
+
+</script><script defer crossorigin="anonymous" integrity="sha384-6/iv/tWhS2LqjhNmDWcisQfhsuS0IqxtaOo1ZnA8dzgpK1sYsn8Al1icSvt0qirp" src="https://unpkg.com/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script></body></html>
