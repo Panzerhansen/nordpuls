@@ -452,7 +452,7 @@ async function session(){
  if(me.email)[fav,hold,notes]=me.data;else guest()
  if(!$('desk').hidden)terminal(active,moduleName);else if($('landing').hidden)page(mode)
  }
- selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent='Testbetaling · Ingen ekte trekk'}catch{enabled=false}
+ selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent=me.live?'Betaling med Stripe · 199 kr/mnd':'Testbetaling · Ingen ekte trekk'}catch{enabled=false}
 }
 function accountUI(action='login'){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
