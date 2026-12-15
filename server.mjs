@@ -13,11 +13,12 @@ if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
 const selling=!!((key?.startsWith('sk_test_')||key?.startsWith('sk_live_')||key?.startsWith('rk_test_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
 const stripeMode=key?.includes('_live_')?'live':'test'
 let pending
+const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
  const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL)'
- if(process.env.DATABASE_URL){
+ if(databaseUrl){
  const {Pool}=await import('pg')
- const pool=new Pool({connectionString:process.env.DATABASE_URL,max:3,connectionTimeoutMillis:5000})
+ const pool=new Pool({connectionString:databaseUrl,max:3,connectionTimeoutMillis:5000})
  await pool.query(schema)
  const query=(q,args)=>{let n=0;return pool.query(q.replaceAll('?',()=>'$'+(++n)),args)}
  return {run:async(q,...args)=>(await query(q,args)).rowCount,get:async(q,...args)=>(await query(q,args)).rows[0]}
