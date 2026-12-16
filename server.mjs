@@ -3,6 +3,7 @@ import {pathToFileURL} from 'node:url'
 import {randomBytes,createHash,timingSafeEqual,scrypt} from 'node:crypto'
 import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
+import {schema as marketSchema,knownMarket,refreshMarket,readPrices} from './market-data.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
@@ -23,7 +24,7 @@ async function hasAccess(user){
 }
 const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
- const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market))'
+ const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market)); '+marketSchema
  if(databaseUrl){
  const {Pool}=await import('pg')
  const pool=new Pool({connectionString:databaseUrl,max:3,connectionTimeoutMillis:5000})
@@ -59,6 +60,16 @@ export default async function handler(req,res){
  const fail=(error='Kontroller e-post og passord.')=>send(400,{error})
  try{
  const url=new URL(req.url,origin)
+ if(req.method==='GET'&&url.pathname==='/api/prices-cron'){
+  const secret=process.env.CRON_SECRET
+  if(!secret||!timingSafeEqual(Buffer.from(digest(req.headers.authorization||'')),Buffer.from(digest('Bearer '+secret))))return send(403,{error:'Avvist'})
+  const market=url.searchParams.get('market')||'no'
+  if(!knownMarket(market))return fail('Ukjent marked.')
+  if(!process.env.TRENDFYR_EOD_URL)return send(503,{configured:false})
+  const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
+  const current=await refreshMarket(db,market,true)
+  return send(current?.failed?503:200,{market,asof:current?.asof,count:current?.count,refreshFailed:!!current?.failed})
+ }
  if(req.method==='GET'&&url.pathname==='/api/member'){
  const redirect=()=>{res.writeHead(303,{Location:'/'});res.end()}
  const id=req.headers.cookie?.match(/(?:^|; *)np=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -121,22 +132,9 @@ export default async function handler(req,res){
  const active=await hasAccess(user)
  if(action==='prices'){
  if(!active)return fail('Aktivt abonnement kreves.')
- const config=process.env.TRENDFYR_EOD_URL
- if(!config)return send(200,{configured:false})
- const {market,offset=0,asof}=JSON.parse(body)
- if(!['no','se','dk','fi','is','ngm','senok','seeur','ngmeur'].includes(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!asof||!/^\d{4}-\d{2}-\d{2}$/.test(asof)))return fail('Ugyldig marked eller side')
- const target=new URL(config)
- if(target.protocol!=='https:')throw Error('HTTPS required')
- target.searchParams.set('market',market)
- target.searchParams.set('offset',String(offset))
- target.searchParams.set('limit','50')
- if(offset)target.searchParams.set('asof',asof)
- const key=process.env.TRENDFYR_EOD_TOKEN
- const response=await fetch(target,{headers:key?{Authorization:'Bearer '+key}:{},redirect:'error',signal:AbortSignal.timeout(13000)})
- if(!response.ok)throw Error('Prices')
- const file=await response.json()
- if(file.market!==market||typeof file.currency!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.asof)||offset&&file.asof!==asof||!Array.isArray(file.stocks)||file.stocks.length>50||!file.stocks.length||typeof file.more!=='boolean'||file.more&&file.stocks.length!==50||Buffer.byteLength(JSON.stringify(file.stocks))>3900000)throw Error('Price batch')
- return send(200,{configured:true,market,currency:file.currency,asof:file.asof,stocks:file.stocks,more:file.more})
+ const {market,offset=0,asof,snapshot}=JSON.parse(body)
+ if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0)return fail('Ugyldig marked eller side')
+ return send(200,await readPrices({run,get},{market,offset,asof,snapshot}))
  }
  if(action==='profile'){
  if(!active)return fail('Aktivt abonnement kreves.')
