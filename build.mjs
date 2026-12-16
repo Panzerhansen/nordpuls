@@ -1,0 +1,45 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+const s=readFileSync('index.html','utf8')
+function part(start,end){
+ const i=s.indexOf(start),j=s.indexOf(end,i+1)
+ if(i<0||j<0)throw Error('Missing public template '+start)
+ return s.slice(i,j)
+}
+const html=part('<!doctype html>','<div id=features>')+'<div hidden id=features></div></section><dialog id=account></dialog>'
+const js=[
+`const $=id=>document.getElementById(id),params=new URLSearchParams(location.search)
+const demoHost=location.hostname==='demo.trendfyr.no',memberHost=!demoHost
+const market={examples:['EQNR','DNB','NHY']},pre='OSL:',syncQueue=Promise.resolve()
+let me=null,enabled=false,featured='EQNR'
+function closeDesk(){}`,
+part('function btn(target','\n'),
+part('function embed(root','function advanced('),
+part('function lockScreen','function ranking(').replaceAll("$('home').hidden=true;","").replace("if(me?.active)page(0);",""),
+part('async function api(','async function session('),
+`async function session(){
+ try{
+ me=await api('session');enabled=true
+ if(me.active){location.replace('/api/member'+location.search+location.hash);return}
+ $('login').textContent=me.email?'Min side':'Logg inn'
+ if(params.get('checkout')==='1'&&me.email){
+ $('account').close();lockScreen('Du sendes videre til sikker betaling.')
+ try{const result=await api('checkout');if(!result.url)throw Error();location.assign(result.url)}
+ catch(e){lockScreen('Kunne ikke åpne Stripe. Prøv igjen eller gå tilbake til forsiden.',true)}
+ }else lockScreen(me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
+ }catch{enabled=false;me=null;lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
+}`,
+part('function accountUI(','function openRoute(').replace(/ if\(me.active\)\{[\s\S]*? btn\(controls,'Logg ut'/," btn(controls,'Logg ut'").replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
+`if(demoHost){document.body.classList.add('demo');front()}
+else{
+ lockScreen('Henter kontoen din …')
+ session().then(()=>{
+ if(!enabled||me.active)return
+ if(params.get('checkout')==='1'&&!me.email)accountUI('signup')
+ else if(params.has('account'))accountUI()
+ })
+}`
+].join('\n')
+new Function(js)
+if(js.includes('function ranking')||js.includes('function terminal')||js.includes('function page(')||!js.includes('demoBuy'))throw Error('Check public bundle')
+mkdirSync('public',{recursive:true})
+writeFileSync('public/index.html',html+'<script>'+js+'</script></body></html>')

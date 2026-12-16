@@ -51,7 +51,18 @@ export default async function handler(req,res){
  const fail=(error='Kontroller e-post og passord.')=>send(400,{error})
  try{
  const url=new URL(req.url,origin)
- if(req.method==='GET'&&url.pathname==='/'){
+ if(req.method==='GET'&&url.pathname==='/api/member'){
+ const redirect=()=>{res.writeHead(303,{Location:'/'});res.end()}
+ const id=req.headers.cookie?.match(/(?:^|; *)np=([a-f0-9]{64})(?:;|$)/)?.[1]
+ if(!id||!selling)return redirect()
+ const {get}=await (pending??=storage().catch(e=>{pending=null;throw e}))
+ const member=await get('SELECT customer FROM users JOIN sessions USING(email) WHERE token=? AND expires>?',digest(id),Date.now())
+ if(!member?.customer||!(await stripe('subscriptions?customer='+encodeURIComponent(member.customer)+'&status=active&price='+encodeURIComponent(price))).data.length)return redirect()
+ const html=readFileSync('index.html','utf8')
+ res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Vary':'Cookie'})
+ return res.end(html)
+ }
+ if(!process.env.VERCEL&&req.method==='GET'&&url.pathname==='/'){
  const html=readFileSync('index.html','utf8')
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
  return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):selling?html.replace('Forhåndsvisning · Salget har ikke åpnet','Betaling med Stripe · 199 kr/mnd'):html)
@@ -107,6 +118,7 @@ export default async function handler(req,res){
  return send(200,{rev:rev+1})
  }
  const profile=await get('SELECT rev,data FROM profiles WHERE email=?',email)
+ if(action==='session'&&!active)return send(200,{email,active:false,selling,live:stripeMode==='live',customer:!!customer,data:[[],{},{}],rev:0})
  if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
