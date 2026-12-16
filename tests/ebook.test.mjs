@@ -68,3 +68,37 @@ test('end-to-end checkout, unpaid denial, browser binding, verified PDF download
   assert.equal((await fetch(url+link,{headers:{cookie}})).status,403)
  }finally{server.close()}
 })
+
+test('public WordPress purchase form redirects directly to verified Stripe Checkout; origin and terms enforced',async()=>{
+ let made=0
+ const origin='https://app.trendfyr.no',publicOrigin='https://trendfyr.no'
+ const request=async(url,opt)=>{
+  const p=new URL(url).pathname
+  if(p==='/v1/prices/price_TEST')return Response.json(price)
+  if(p==='/v1/checkout/sessions'){
+   made++;assert.equal(opt.body.get('mode'),'payment');assert.equal(opt.body.get('customer_email'),'public@example.com')
+   assert.equal(opt.body.get('cancel_url'),'https://trendfyr.no/index.php/e-bok/?kjop=avbrutt#kjop')
+   assert.equal(opt.body.get('success_url'),origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}')
+   return Response.json({id:sid,livemode:true,url:'https://checkout.stripe.com/c/pay/cs_live_SIMULATED'})
+  }
+  throw Error('unexpected '+p)
+ }
+ const h=makeBookHandler({key:'sk_live_FAKE',deliveryKey:secret,origin,request,configuredPrice:'price_TEST',bookData:enc})
+ const server=createServer(async(req,res)=>{if(!await h(req,res,new URL(req.url,origin))){res.writeHead(404);res.end()}})
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port
+ try{
+  const config=await fetch(url+'/api/ebook-config',{headers:{origin:publicOrigin}})
+  assert.equal(config.headers.get('access-control-allow-origin'),publicOrigin)
+  assert.deepEqual(await config.json(),{available:true})
+  const evil=await fetch(url+'/api/ebook-config',{headers:{origin:'https://evil.example'}})
+  assert.equal(evil.headers.get('access-control-allow-origin'),null)
+  const order=(origin,accept)=>fetch(url+'/api/ebook-order',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:'public@example.com',accept}),redirect:'manual'})
+  assert.equal((await order('https://evil.example','yes')).status,403)
+  const missing=await order(publicOrigin,'no')
+  assert.equal(missing.status,303);assert.match(missing.headers.get('location'),/kjop=kontroller/)
+  assert.equal(made,0)
+  const ok=await order(publicOrigin,'yes')
+  assert.equal(ok.status,303);assert.equal(made,1);assert.equal(ok.headers.get('location'),'https://checkout.stripe.com/c/pay/cs_live_SIMULATED')
+  assert.match(ok.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/)
+ }finally{server.close()}
+})

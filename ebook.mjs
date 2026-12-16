@@ -64,18 +64,21 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
   return price
  }
  const configured=()=>keyOK(key)&&secretOK(deliveryKey)&&typeof origin==='string'&&origin.startsWith('https://')
+ const publicOrigin='https://trendfyr.no'
+ const publicBook=publicOrigin+'/index.php/e-bok/'
+ const publicAllowed=req=>req.headers.origin===publicOrigin
  const allowed=req=>req.headers.origin===origin&&String(req.headers['content-type']||'').split(';')[0]==='application/json'
  const throttle=req=>{
   const id=String(req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'),t=now()
   for(const [k,v] of rate)if(t-v.since>60000)rate.delete(k)
   const r=rate.get(id)||{since:t,count:0};r.count++;rate.set(id,r);return r.count<=15
  }
- async function body(req){
+ async function body(req,form=false){
   if(req.body&&typeof req.body==='object')return req.body
   let s=typeof req.body==='string'?req.body:''
   if(!s)for await(const part of req){s+=part;if(s.length>4096)throw Error('Body too large')}
   if(s.length>4096)throw Error('Body too large')
-  return JSON.parse(s)
+  return form?Object.fromEntries(new URLSearchParams(s)):JSON.parse(s)
  }
  async function verify(req,url){
   const id=url.searchParams.get('session_id'),b=cookieValue(req)
@@ -86,24 +89,28 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
  }
  return async(req,res,url)=>{
   const path=url.pathname
-  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-confirm','/api/ebook-download'].includes(path))return false
+  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-order','/api/ebook-confirm','/api/ebook-download'].includes(path))return false
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Content-Type-Options','nosniff')
   const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));return true}
+  const publicOrder=path==='/api/ebook-order'
+  const publicRedirect=issue=>{res.writeHead(303,{Location:publicBook+'?kjop='+issue+'#kjop'});res.end();return true}
   try{
    if(path==='/api/ebook-config'&&req.method==='GET'){
+    if(publicAllowed(req)){res.setHeader('Access-Control-Allow-Origin',publicOrigin);res.setHeader('Vary','Origin')}
     if(!configured())return send(200,{available:false})
     decryptBook(deliveryKey,bookData)
     await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
     return send(200,{available:true})
    }
-   if(!configured())return send(503,{error:'Kjøp er midlertidig utilgjengelig.'})
-   if(!throttle(req))return send(429,{error:'For mange forsøk. Vent litt og prøv igjen.'})
-   if(path==='/api/ebook-checkout'&&req.method==='POST'){
-    if(!allowed(req))return send(403,{error:'Avvist'})
-    const data=await body(req),email=typeof data.email==='string'?data.email.trim():''
-    if(email.length>254||!/^\S+@\S+\.\S+$/.test(email)||data.accept!==true)return send(400,{error:'Oppgi gyldig e-post og godta kjøpsvilkårene.'})
+   if(publicOrder&&(!publicAllowed(req)||req.method!=='POST'||String(req.headers['content-type']||'').split(';')[0]!=='application/x-www-form-urlencoded'))return send(403,{error:'Avvist'})
+   if(!configured())return publicOrder?publicRedirect('utilgjengelig'):send(503,{error:'Kjøp er midlertidig utilgjengelig.'})
+   if(!throttle(req))return publicOrder?publicRedirect('vent'):send(429,{error:'For mange forsøk. Vent litt og prøv igjen.'})
+   if((path==='/api/ebook-checkout'||publicOrder)&&req.method==='POST'){
+    if(!publicOrder&&!allowed(req))return send(403,{error:'Avvist'})
+    const data=await body(req,publicOrder),email=typeof data.email==='string'?data.email.trim():''
+    if(email.length>254||!/^\S+@\S+\.\S+$/.test(email)||(publicOrder?data.accept!=='yes':data.accept!==true))return publicOrder?publicRedirect('kontroller'):send(400,{error:'Oppgi gyldig e-post og godta kjøpsvilkårene.'})
     decryptBook(deliveryKey,bookData); // Fail closed before taking payment.
     const nonce=cookieValue(req)||randomBytes(32).toString('hex')
     const p=await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
@@ -115,13 +122,14 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
-      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://app.trendfyr.no/vilkar. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
       'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
       success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
-      cancel_url:origin+'/e-bok?avbrutt=1',
+      cancel_url:publicOrder?publicBook+'?kjop=avbrutt#kjop':origin+'/e-bok?avbrutt=1',
      },sha(BOOK.sku+nonce+email.toLowerCase()+Math.floor(now()/600000)))
     if(session.livemode!==true||!sidOK(session.id)||typeof session.url!=='string'||new URL(session.url).origin!=='https://checkout.stripe.com')throw Error('Invalid Checkout response')
     res.setHeader('Set-Cookie','tfebook='+nonce+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000')
+    if(publicOrder){res.writeHead(303,{Location:session.url});res.end();return true}
     return send(200,{url:session.url})
    }
    if(req.method==='GET'&&['/api/ebook-confirm','/api/ebook-download'].includes(path)){
@@ -140,6 +148,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
    // No credentials, email addresses, session IDs, or raw provider response in logs.
    console.error('ebook service error',path,e.status||e.name||'error',e.stripeStage||'-',e.stripeCode||'-')
    if(path==='/api/ebook-config')return send(200,{available:false})
+   if(publicOrder)return publicRedirect('utilgjengelig')
    return send(503,{error:'Boktjenesten er midlertidig utilgjengelig. Kontakt marius@vestlien.no hvis du har betalt.'})
   }
  }
