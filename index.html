@@ -259,7 +259,7 @@ function detail(n){
  if(!x.bars.length){x={...selected,windowSize}}
  if(x.day!==latest){x.sig='Eldre kurs';x.c=x.total=null}
  
- m.innerHTML='<div class=row><h2>'+x.n+' · '+x.t+'</h2>'+closeBtn+'</div><hr><div class=row><div class=seg>'+[120,378,756].map((d,i)=>'<button class="'+(d===days?'on':'')+'" onclick="detail('+d+')">'+['6 mnd','18 mnd','3 år'][i]+'</button>').join('')+'</div><button onclick="levels=!levels;detail(days)">'+(levels?'Skjul':'Vis')+' nivåer</button></div><div class=row style="margin-top:14px"><strong>'+fmt(x.p)+' '+currency+'</strong><span>Score '+(x.c??'—')+' · '+x.sig+'</span></div><div id=charts>'+plot(x)+'</div><hr><div id=cards><div style="color:#3076cf">Støtte<b>'+distance(x.sup,x.p)+'</b></div><div style="color:#ba601c">Motstand<b>'+distance(x.res,x.p)+'</b></div><div style="color:#8d51ba">Trend · ' +windowSize+' dager<b>'+x.trend+'</b></div><div>RSI 21<b>'+fmt(x.rs)+'</b></div><div>ATR 14<b>'+fmt(x.a)+'</b></div></div><p>'+x.sig+(x.level&&x.day===latest?' ved '+fmt(x.level):'')+' · Kursdato '+date(x.day)+'. '+explain(x)+'</p>'+(v?'Simulert beholdning: '+v[0]+' aksjer · Snittkurs '+fmt(v[1]/v[0]):'')+'<form class=flex id=buy><label>Antall<input required type=number min=1 max=1000000 value=10 id=qty></label><label>Kurs i '+currency+'<input required type=number min=.000001 step=any max=1000000 value="'+(x.p||'')+'" id=price></label><button class=primary>Simuler kjøp</button>'+(v?'<button type=button onclick="delete hold[selected.t];done()">Fjern posisjon</button>':'')+'<small id=total></small></form>';
+ m.innerHTML='<div class=row><h2>'+x.n+' · '+x.t+'</h2>'+closeBtn+'</div><hr><div class=row><div class=seg>'+[120,378,756].map((d,i)=>'<button class="'+(d===days?'on':'')+'" onclick="detail('+d+')">'+['6 mnd','18 mnd','3 år'][i]+'</button>').join('')+'</div><button onclick="levels=!levels;detail(days)">'+(levels?'Skjul':'Vis')+' nivåer</button></div><div class=row style="margin-top:14px"><strong>'+fmt(x.p)+' '+currency+'</strong><span>Score '+(x.c??'—')+' · '+x.sig+'</span></div>'+modelPanel(selected)+'<div id=charts>'+plot(x)+'</div><hr><div id=cards><div style="color:#3076cf">Støtte<b>'+distance(x.sup,x.p)+'</b></div><div style="color:#ba601c">Motstand<b>'+distance(x.res,x.p)+'</b></div><div style="color:#8d51ba">Trend · ' +windowSize+' dager<b>'+x.trend+'</b></div><div>RSI 21<b>'+fmt(x.rs)+'</b></div><div>ATR 14<b>'+fmt(x.a)+'</b></div></div><p>'+x.sig+(x.level&&x.day===latest?' ved '+fmt(x.level):'')+' · Kursdato '+date(x.day)+'. '+explain(x)+'</p>'+(v?'Simulert beholdning: '+v[0]+' aksjer · Snittkurs '+fmt(v[1]/v[0]):'')+'<form class=flex id=buy><label>Antall<input required type=number min=1 max=1000000 value=10 id=qty></label><label>Kurs i '+currency+'<input required type=number min=.000001 step=any max=1000000 value="'+(x.p||'')+'" id=price></label><button class=primary>Simuler kjøp</button>'+(v?'<button type=button onclick="delete hold[selected.t];done()">Fjern posisjon</button>':'')+'<small id=total></small></form>';
  if(!m.open)m.showModal();
  let svg=m.querySelector('svg');if(svg)svg.onpointermove=e=>{let b=x.bars.slice(-days),i=Math.max(0,Math.min(b.length-1,Math.round(((e.clientX-svg.getBoundingClientRect().left)/svg.clientWidth*760-10)/668*(b.length-1)))),pt=svg.querySelector('polyline').points.getItem(i);$('dot').setAttribute('cx',pt.x);$('dot').setAttribute('cy',pt.y);$('tip').textContent=date(b[i][0])+' · '+fmt(b[i][3])+' '+currency+' · Volum '+b[i][4].toLocaleString('nb-NO')};
  let calc=()=>$('total').textContent='Sum '+money($('qty').value*$('price').value)+ ' '+currency;calc();$('buy').oninput=calc;$('buy').onsubmit=e=>{e.preventDefault();let k=+$('qty').value;hold[x.t]=[(v?.[0]||0)+k,(v?.[1]||0)+k*$('price').value];done()}
@@ -468,9 +468,49 @@ function front(t=market.examples[0]){
  $('heroTV').replaceChildren();embed($('heroTV'),'advanced-chart',{symbol:pre+t,interval:'D',timezone:'Europe/Oslo',autosize:true,theme:'dark',colorTheme:'dark',hide_side_toolbar:true,allow_symbol_change:false,style:'1',withdateranges:true});
  document.querySelectorAll('nav button').forEach(b=>b.className='');window.scrollTo(0,0)
 }
-function ranking(reverse=false){
- let rows=db.filter(x=>x.total!=null).sort((a,b)=>(reverse?1:-1)*(a.total-b.total)).slice(0,50);
- m.innerHTML='<div class=row><h2>'+marketName+' · '+date(latest)+'</h2>'+closeBtn+'</div><button onclick="ranking()">Topp 50</button> <button onclick="ranking(true)">Bunn 50</button><p>Kort 25 % · mellomlang 50 % · lang 25 %. Krever tre gyldige scorer. Trendfyr bruker egne vekter uten innsidehandler.</p><div style="overflow:auto"><table><tr><th>Aksje</th><th>Kort</th><th>Mellom</th><th>Lang</th><th>Samlet</th><th>Vurdering</th><th>RSI 21</th></tr>'+rows.map(x=>'<tr><td><button onclick="m.close();terminal('+x.i+')">'+x.t+'</button></td>'+[...x.horizons,x.total,x.total>50?'Positiv':x.total>25?'Svakt positiv':x.total< -50?'Negativ':x.total< -25?'Svakt negativ':'Nøytral',Math.round(x.rs)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>';if(!m.open)m.showModal()
+function ranking(reverse=false,h=3,filter=0){
+ const val=x=>h===3?x.total:x.horizons[h],rows=db.filter(x=>x.day===latest&&Number.isFinite(val(x)))
+ const rising=rows.filter(x=>val(x)>25).length,falling=rows.filter(x=>val(x)<-25).length
+ const options=(labels,i)=>labels.map((n,j)=>'<option '+(i===j?'selected':'')+'>'+n+'</option>').join('')
+ const call='ranking('+reverse+',document.getElementById("rankH").selectedIndex,document.getElementById("rankF").selectedIndex)'.replaceAll('"','&quot;')
+ m.innerHTML='<div class=row><h2>'+marketName+' · '+date(latest)+'</h2>'+closeBtn+'</div><div class=row><select aria-label="Tidshorisont" id=rankH onchange="'+call+'">'+options(['Kort','Mellomlang','Lang','Samlet'],h)+'</select><select aria-label="Utvalg" id=rankF onchange="'+call+'">'+options(['Alle','Brudd opp','Brudd ned','Test av støtte','Test av motstand','RSI over 70','RSI under 30','Tre positive','Tre negative'],filter)+'</select><button onclick="ranking(false,'+h+','+filter+')">Topp 50</button><button onclick="ranking(true,'+h+','+filter+')">Bunn 50</button></div><p>Markedsbredde før filtrering · '+rising+' positive · '+(rows.length-rising-falling)+' nøytrale · '+falling+' negative</p><small>Samlet score vekter kort 25 %, mellomlang 50 % og lang 25 %. Signaler og RSI gjelder mellomlang sikt. Velg en aksje for å simulere en annen sluttkurs.</small><div style="overflow:auto"><table><tr><th>Aksje</th><th>Kurs</th><th>Kort</th><th>Mellom</th><th>Lang</th><th>Samlet</th><th>Vurdering</th><th>RSI</th></tr>'+(
+ rows.filter(x=>[true,...['Brudd opp','Brudd ned','Test av støtte','Test av motstand'].map(s=>x.sig===s),x.rs>70,x.rs!=null&&x.rs<30,x.horizons.every(v=>v>25),x.horizons.every(v=>v< -25)][filter]).sort((a,b)=>(reverse?1:-1)*(val(a)-val(b))).slice(0,50).map(x=>'<tr><td><button onclick="openStock('+x.i+')">'+x.t+'</button></td>'+[fmt(x.p),...x.horizons,x.total,grade(val(x)),Math.round(x.rs)].map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan=8>Ingen treff</td></tr>')+'</table></div>'
+ if(!m.open)m.showModal()
+}
+function grade(v,l=0){
+ const k=!Number.isFinite(v)?5:v>50?0:v>25?1:v< -50?4:v< -25?3:2
+ return ['Positiv|Svakt positiv|Nøytral|Svakt negativ|Negativ|Ingen score','Positive|Slightly positive|Neutral|Slightly negative|Negative|Unavailable','Positiv|Svagt positiv|Neutral|Svagt negativ|Negativ|Saknas','Positiv|Svagt positiv|Neutral|Svagt negativ|Negativ|Mangler'][l].split('|')[k]
+}
+function reportFor(row,l=0,price=null){
+ const tr=(...labels)=>labels[l],b=row.bars.slice()
+ if(row.day!==latest||!b.length)return tr('Ingen oppdatert historikk','No current history','Aktuell historik saknas','Aktuel historik mangler')
+ if(price!==null){
+ let [d,h,lo,,vol]=b.at(-1)
+ b[b.length-1]=[d,Math.max(h,price),Math.min(lo,price),price,vol]
+ }
+ const results=[40,120,250].map((n,i)=>analyse(b.slice(-[120,378,756][i]),n))
+ const scores=results.map(r=>r.c),total=scores.every(Number.isFinite)?Math.round((scores[0]+2*scores[1]+scores[2])/4):null
+ const names=tr('Kort|Mellomlang|Lang|Samlet','Short|Medium|Long|Combined','Kort|Medellång|Lång|Totalt','Kort|Mellemlang|Lang|Samlet').split('|')
+ let html='<h3>'+names[3]+' · '+(total??'—')+' · '+grade(total,l)+'</h3>'
+ results.forEach((r,i)=>{
+ let trend=r.trend==='Stigende'?tr('stigende','rising','stigande','stigende'):r.trend==='Fallende'?tr('fallende','falling','fallande','faldende'):tr('sideveis','sideways','sidledes','sidelæns')
+ html+='<p><b>'+names[i]+' · '+[40,120,250][i]+' '+tr('dager','days','dagar','dage')+' · '+(r.c??'—')+' · '+grade(r.c,l)+'</b><br>'
+ if(r.c!=null){
+ html+=tr('Trenden er ','The trend is ','Trenden är ','Trenden er ')+trend+' (R² '+fmt(r.r2)+'). RSI '+fmt(r.rs)+(r.rs>50?tr(' styrker',' lifts',' stärker',' styrker'):r.rs<50?tr(' svekker',' lowers',' försvagar',' svækker'):tr(' endrer ikke',' does not affect',' ändrar inte',' ændrer ikke'))+tr(' poengsummen. ',' the score. ',' poängen. ',' scoren. ')+tr('Støtte','Support','Stöd','Støtte')+' '+fmt(r.sup)+' · '+tr('Motstand','Resistance','Motstånd','Modstand')+' '+fmt(r.res)
+ let prev=analyse(b.slice(0,-1).slice(-[120,378,756][i]),[40,120,250][i]).c
+ if(prev!=null)html+='<br>'+tr('Forrige score','Previous score','Föregående poäng','Forrige score')+' '+prev+' → '+r.c
+ }
+ html+='</p>'
+ })
+ return html+'<small>'+tr('Vekter','Weights','Vikter','Vægte')+' 25 / 50 / 25 % · −100 … +100 · '+tr('Grensene ±25 og ±50 må passeres.','Thresholds ±25 and ±50 must be crossed.','Gränserna ±25 och ±50 måste passeras.','Grænserne ±25 og ±50 skal passeres.')+'</small>'
+}
+function modelPanel(row){
+ return '<section style="padding:16px;border:1px solid #8495a655;border-radius:14px;margin:14px 0"><div class=row><strong>Trendfyr · '+date(row.day)+'</strong><select aria-label="Analysespråk" id=modelLang onchange="scenario()"><option>Norsk</option><option>English</option><option>Svenska</option><option>Dansk</option></select></div><div id=modelReport>'+reportFor(row)+'</div><hr><label id=scenarioLabel for=trialPrice>Simuler sluttkurs · uendret volum</label> <input id=trialPrice type=number min=0 step=any placeholder="'+row.p+'" oninput="scenario()"> '+currency+' <button onclick="m.close();terminal('+row.i+',&quot;Nyheter&quot;)">Nyheter ↗</button></section>'
+}
+function scenario(){
+ let l=$('modelLang').selectedIndex,input=$('trialPrice'),v=input.valueAsNumber
+ $('scenarioLabel').textContent=['Simuler sluttkurs · uendret volum','Simulate close · unchanged volume','Simulera slutkurs · oförändrad volym','Simulér lukkekurs · uændret volumen'][l]
+ $('modelReport').innerHTML=input.validity.badInput||input.value&&!(v>0)?'—':(input.value?'<b>'+['Scenario','Scenario','Scenario','Scenarie'][l]+' · '+fmt(v)+'</b>':'')+reportFor(selected,l,input.value?v:null)
 }
 async function api(action,fields={}){
  const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
