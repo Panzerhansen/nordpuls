@@ -115,7 +115,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     const nonce=cookieValue(req)||randomBytes(32).toString('hex')
     const p=await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
     const session=await stripe('checkout/sessions',{
-      mode:'payment','payment_method_types[0]':'card',customer_email:email,
+      mode:'payment','allowed_payment_method_types[0]':'card',customer_email:email,
       'line_items[0][price]':p.id,'line_items[0][quantity]':'1',
       'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
       'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 49 NOK, engangskjøp.',
