@@ -19,22 +19,28 @@ export function decryptBook(key,data=payload){
 function validPrice(p){
  return p?.active===true && p.livemode===true && p.type==='one_time' && !p.recurring && p.currency===BOOK.currency && p.unit_amount===BOOK.amount && p.product===BOOK.product && p.lookup_key===BOOK.lookup
 }
-export function validPaidSession(s,binding){
+export function validPaidSession(s,binding,expectedProduct=BOOK.product){
  if(!sidOK(s?.id)||s.livemode!==true||s.mode!=='payment'||s.status!=='complete'||s.payment_status!=='paid'||s.amount_total!==BOOK.amount||s.currency!==BOOK.currency||s.metadata?.sku!==BOOK.sku||!match(s.metadata?.binding,binding))return false
  const lines=s.line_items?.data, item=Array.isArray(lines)&&lines.length===1&&lines[0]
- if(!item||s.line_items.has_more||item.quantity!==1||item.amount_total!==BOOK.amount||item.currency!==BOOK.currency||item.price?.id!==s.metadata.price_id || item.price?.product!==BOOK.product || item.price?.unit_amount!==BOOK.amount || item.price?.currency!==BOOK.currency || item.price?.type!=='one_time')return false
+ if(!item||s.line_items.has_more||item.quantity!==1||item.amount_total!==BOOK.amount||item.currency!==BOOK.currency||item.price?.id!==s.metadata.price_id || item.price?.product!==expectedProduct || item.price?.unit_amount!==BOOK.amount || item.price?.currency!==BOOK.currency || item.price?.type!=='one_time')return false
  const pi=s.payment_intent,ch=pi?.latest_charge
  return pi?.status==='succeeded' && pi.currency===BOOK.currency && pi.amount_received===BOOK.amount && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
 }
-export function makeBookHandler({key=process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload}={}){
+export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product}={}){
  let pricePromise=null
  const rate=new Map()
  async function stripe(path,params,id){
   const res=await request('https://api.stripe.com/v1/'+path,{method:params?'POST':'GET',headers:{Authorization:'Bearer '+key,...(id?{'Idempotency-Key':id}:{})},body:params?new URLSearchParams(params):undefined,signal:AbortSignal.timeout(15000)})
-  if(!res.ok){const e=Error('Stripe response');e.status=res.status;throw e}
+  if(!res.ok){const e=Error('Stripe response');e.status=res.status;e.stripeStage=path.split('?')[0].split('/')[0];if(e.stripeStage==='checkout')e.stripeStage='checkout/sessions';try{const body=await res.json();const code=body?.error?.code||body?.error?.type;if(typeof code==='string'&&/^[a-z0-9_]{1,80}$/.test(code))e.stripeCode=code}catch{}throw e}
   return res.json()
  }
  async function lookupPrice(){
+  if(configuredPrice){
+   if(!/^price_[A-Za-z0-9]+$/.test(configuredPrice))throw Error('Invalid configured price')
+   const p=await stripe('prices/'+configuredPrice)
+   if(!(p?.active&&p.livemode&&p.type==='one_time'&&!p.recurring&&p.currency===BOOK.currency&&p.unit_amount===BOOK.amount&&p.product===configuredProduct))throw Error('Configured price misconfigured')
+   return p
+  }
   const q=new URLSearchParams({'lookup_keys[]':BOOK.lookup,active:'true',limit:'2'})
   const list=await stripe('prices?'+q)
   if(list.data?.length===1){
@@ -75,7 +81,7 @@ export function makeBookHandler({key=process.env.STRIPE_SECRET_KEY,deliveryKey=p
   const id=url.searchParams.get('session_id'),b=cookieValue(req)
   if(!sidOK(id)||!b)return {error:'Åpne bekreftelsen i samme nettleser som du brukte ved kjøpet. Kontakt oss hvis du trenger hjelp.',status:403}
   const s=await stripe('checkout/sessions/'+encodeURIComponent(id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge&expand[]=invoice')
-  if(!validPaidSession(s,sha(b)))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
+  if(!validPaidSession(s,sha(b),configuredProduct))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
   return {s}
  }
  return async(req,res,url)=>{
@@ -89,6 +95,7 @@ export function makeBookHandler({key=process.env.STRIPE_SECRET_KEY,deliveryKey=p
    if(path==='/api/ebook-config'&&req.method==='GET'){
     if(!configured())return send(200,{available:false})
     decryptBook(deliveryKey,bookData)
+    await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
     return send(200,{available:true})
    }
    if(!configured())return send(503,{error:'Kjøp er midlertidig utilgjengelig.'})
@@ -131,7 +138,8 @@ export function makeBookHandler({key=process.env.STRIPE_SECRET_KEY,deliveryKey=p
    return send(405,{error:'Ugyldig forespørsel'})
   }catch(e){
    // No credentials, email addresses, session IDs, or raw provider response in logs.
-   console.error('ebook service error',path,e.status||e.name||'error')
+   console.error('ebook service error',path,e.status||e.name||'error',e.stripeStage||'-',e.stripeCode||'-')
+   if(path==='/api/ebook-config')return send(200,{available:false})
    return send(503,{error:'Boktjenesten er midlertidig utilgjengelig. Kontakt marius@vestlien.no hvis du har betalt.'})
   }
  }
