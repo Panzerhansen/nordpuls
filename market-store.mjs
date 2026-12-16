@@ -16,12 +16,15 @@ const syntheticMode='synthetic'
 const evaluationMode='evaluation'
 export function isolatedConfig(env){
  if(!pilotAllowed(env))return {enabled:false,reason:'not_preview'}
- const url=env.TRENDFYR_PREVIEW_DATABASE_URL
+ // Prefer the URL directly injected by the dedicated Neon integration.
+ const url=env.TRENDFYR_PREVIEW_DATABASE_URL_DATABASE_URL||env.TRENDFYR_PREVIEW_DATABASE_URL
  if(!url)return {enabled:false,reason:'isolated_database_missing'}
  try{
   const u=new URL(url)
   if(!['postgres:','postgresql:'].includes(u.protocol)||!u.hostname||!u.pathname||u.searchParams.get('sslmode')!=='require')return {enabled:false,reason:'invalid_isolated_database'}
-  const base=h=>h.replace('-pooler.','.')
+  const base=h=>h.toLowerCase().replace('-pooler.','.')
+  // A missing reference must not silently bypass the separation check.
+  if(!env.TRENDFYR_DATABASE_URL&&!env.DATABASE_URL&&!env.TRENDFYR_PGHOST)return {enabled:false,reason:'production_reference_missing'}
   for(const k of ['DATABASE_URL','TRENDFYR_DATABASE_URL','TRENDFYR_DATABASE_URL_UNPOOLED','TRENDFYR_POSTGRES_URL','TRENDFYR_POSTGRES_URL_NON_POOLING','TRENDFYR_POSTGRES_PRISMA_URL']){
    if(env[k]&&base(new URL(env[k]).hostname)===base(u.hostname))return {enabled:false,reason:'shared_database_refused'}
   }

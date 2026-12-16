@@ -55,3 +55,22 @@ test('catalog mapping is explicit and unverified symbols are not assigned guesse
  assert.equal(a.find(m=>m.market==='us').memberCatalog,false)
  assert.equal(a.filter(m=>m.market!=='us').reduce((n,m)=>n+m.mapped.length,0),6)
 })
+
+test('integration URL takes precedence; missing production reference is fail-closed',()=>{
+ const integration='postgresql://u:p@separate.example/db?sslmode=require'
+ assert.equal(isolatedConfig({...env,TRENDFYR_PREVIEW_DATABASE_URL_DATABASE_URL:integration}).url,integration)
+ assert.equal(isolatedConfig({...env,TRENDFYR_PREVIEW_DATABASE_URL_DATABASE_URL:env.TRENDFYR_DATABASE_URL}).reason,'shared_database_refused')
+ assert.equal(isolatedConfig({...env,TRENDFYR_DATABASE_URL:''}).reason,'production_reference_missing')
+})
+test('review queue includes Nordic and US listings but cannot increase provider quota',()=>{
+ const audit=catalogAudit()
+ assert.equal(audit.reduce((n,m)=>n+m.candidates.length,0),33)
+ assert.ok(audit.every(m=>m.candidates.every(c=>c.status==='pending_provider_verification'&&!m.mapped.some(v=>v.ticker===c.t))))
+})
+
+test('automatic worker checks weekday UTC window without using credentials',async()=>{
+ const {scheduledWindow}=await import('../market-schedule.mjs')
+ assert.equal(scheduledWindow(new Date('2026-12-16T05:59:59Z')),false)
+ assert.equal(scheduledWindow(new Date('2026-12-16T06:00:00Z')),true)
+ assert.equal(scheduledWindow(new Date('2026-12-19T12:00:00Z')),false)
+})
