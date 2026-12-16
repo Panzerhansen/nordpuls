@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {siteFooter,siteFooterCSS,buildInfoPages} from './info-pages.mjs'
 const s=readFileSync('index.html','utf8')
 function part(start,end){
  const i=s.indexOf(start),j=s.indexOf(end,i+1)
@@ -44,5 +45,6 @@ else{
 new Function(js)
 if(js.includes('function ranking')||js.includes('function terminal')||js.includes('function page(')||!js.includes('demoBuy'))throw Error('Check public bundle')
 mkdirSync('public',{recursive:true})
-writeFileSync('public/index.html',html+'<script>'+js+'</script></body></html>')
+writeFileSync('public/index.html',html+'<style>'+siteFooterCSS+'</style>'+siteFooter+'<script>'+js+'</script></body></html>')
+buildInfoPages()
 

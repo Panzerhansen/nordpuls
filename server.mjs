@@ -3,6 +3,8 @@ import {pathToFileURL} from 'node:url'
 import {randomBytes,createHash,timingSafeEqual,scrypt} from 'node:crypto'
 import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
+import {makeBookHandler} from './ebook.mjs'
+import {siteFooter,siteFooterCSS} from './info-pages.mjs'
 import {schema as marketSchema,knownMarket,refreshMarket,readPrices} from './market-data.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
@@ -10,6 +12,8 @@ const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
 const price=process.env.STRIPE_PRICE_ID||process.env.STRIPE_TEST_PRICE||'price_1Un3Ns1dUUf2xfAhOMGGbw4A'
 const origin=process.env.ORIGIN||'http://127.0.0.1:'+PORT
 const secure=origin.startsWith('https://')
+const ebook=makeBookHandler({origin})
+const memberHTML=()=>readFileSync('index.html','utf8').replace('<script type="application/json" id="snapshot">','<style>'+siteFooterCSS+'</style>'+siteFooter+'<script type="application/json" id="snapshot">')
 if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
 const stripeMode=key?.includes('_live_')?'live':'test'
 const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
@@ -60,6 +64,13 @@ export default async function handler(req,res){
  const fail=(error='Kontroller e-post og passord.')=>send(400,{error})
  try{
  const url=new URL(req.url,origin)
+ if(await ebook(req,res,url))return
+ if(!process.env.VERCEL&&req.method==='GET'&&/^\/(?:personvern|vilkar|kontakt|om-trendfyr|metode|risiko|ordliste|sporsmal|e-bok(?:\/takk)?)$/.test(url.pathname)){
+  const html=readFileSync('public'+url.pathname+'.html','utf8');res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)
+ }
+ if(!process.env.VERCEL&&req.method==='GET'&&['/ebook-cover.webp','/ebook-smakebit.pdf'].includes(url.pathname)){
+  const buf=readFileSync('public'+url.pathname);res.writeHead(200,{'Content-Type':url.pathname.endsWith('pdf')?'application/pdf':'image/webp'});return res.end(buf)
+ }
  if(req.method==='GET'&&url.pathname==='/api/prices-cron'){
   const secret=process.env.CRON_SECRET
   if(!secret||!timingSafeEqual(Buffer.from(digest(req.headers.authorization||'')),Buffer.from(digest('Bearer '+secret))))return send(403,{error:'Avvist'})
@@ -77,12 +88,12 @@ export default async function handler(req,res){
  const {get}=await (pending??=storage().catch(e=>{pending=null;throw e}))
  const member=await get('SELECT users.email,customer FROM users JOIN sessions USING(email) WHERE token=? AND expires>?',digest(id),Date.now())
  if(!(await hasAccess(member)))return redirect()
- const html=readFileSync('index.html','utf8')
+ const html=memberHTML()
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Vary':'Cookie'})
  return res.end(html)
  }
  if(!process.env.VERCEL&&req.method==='GET'&&url.pathname==='/'){
- const html=readFileSync('index.html','utf8')
+ const html=memberHTML()
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
  return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):selling?html.replace('Forhåndsvisning · Salget har ikke åpnet','Betaling med Stripe · 199 kr/mnd'):html)
  }

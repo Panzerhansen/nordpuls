@@ -1,0 +1,138 @@
+import {createDecipheriv, createHash, randomBytes, timingSafeEqual} from 'node:crypto'
+import payload from './ebook-payload.mjs'
+
+export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_49',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:4900,currency:'nok'})
+const sha=s=>createHash('sha256').update(s).digest('hex')
+const match=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b))
+const cookieValue=req=>req.headers.cookie?.match(/(?:^|; *)tfebook=([a-f0-9]{64})(?:;|$)/)?.[1]
+const keyOK=k=>typeof k==='string'&&/^(?:sk|rk)_live_/.test(k)
+const secretOK=k=>typeof k==='string'&&/^[a-f0-9]{64}$/.test(k)
+const sidOK=s=>typeof s==='string'&&/^cs_live_[A-Za-z0-9_]{8,180}$/.test(s)
+export function decryptBook(key,data=payload){
+ if(!secretOK(key))throw Error('Delivery not configured')
+ const b=Buffer.from(data,'base64'),d=createDecipheriv('aes-256-gcm',Buffer.from(key,'hex'),b.subarray(0,12))
+ d.setAAD(Buffer.from(BOOK.sku));d.setAuthTag(b.subarray(-16))
+ const pdf=Buffer.concat([d.update(b.subarray(12,-16)),d.final()])
+ if(!pdf.subarray(0,5).equals(Buffer.from('%PDF-')))throw Error('Invalid book')
+ return pdf
+}
+function validPrice(p){
+ return p?.active===true && p.livemode===true && p.type==='one_time' && !p.recurring && p.currency===BOOK.currency && p.unit_amount===BOOK.amount && p.product===BOOK.product && p.lookup_key===BOOK.lookup
+}
+export function validPaidSession(s,binding){
+ if(!sidOK(s?.id)||s.livemode!==true||s.mode!=='payment'||s.status!=='complete'||s.payment_status!=='paid'||s.amount_total!==BOOK.amount||s.currency!==BOOK.currency||s.metadata?.sku!==BOOK.sku||!match(s.metadata?.binding,binding))return false
+ const lines=s.line_items?.data, item=Array.isArray(lines)&&lines.length===1&&lines[0]
+ if(!item||s.line_items.has_more||item.quantity!==1||item.amount_total!==BOOK.amount||item.currency!==BOOK.currency||item.price?.id!==s.metadata.price_id || item.price?.product!==BOOK.product || item.price?.unit_amount!==BOOK.amount || item.price?.currency!==BOOK.currency || item.price?.type!=='one_time')return false
+ const pi=s.payment_intent,ch=pi?.latest_charge
+ return pi?.status==='succeeded' && pi.currency===BOOK.currency && pi.amount_received===BOOK.amount && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
+}
+export function makeBookHandler({key=process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload}={}){
+ let pricePromise=null
+ const rate=new Map()
+ async function stripe(path,params,id){
+  const res=await request('https://api.stripe.com/v1/'+path,{method:params?'POST':'GET',headers:{Authorization:'Bearer '+key,...(id?{'Idempotency-Key':id}:{})},body:params?new URLSearchParams(params):undefined,signal:AbortSignal.timeout(15000)})
+  if(!res.ok){const e=Error('Stripe response');e.status=res.status;throw e}
+  return res.json()
+ }
+ async function lookupPrice(){
+  const q=new URLSearchParams({'lookup_keys[]':BOOK.lookup,active:'true',limit:'2'})
+  const list=await stripe('prices?'+q)
+  if(list.data?.length===1){
+   if(!validPrice(list.data[0]))throw Error('Price misconfigured')
+   return list.data[0]
+  }
+  if(list.data?.length)throw Error('Ambiguous price')
+  let prod
+  try{prod=await stripe('products/'+BOOK.product)}catch(e){
+   if(e.status!==404)throw e
+   try{
+    prod=await stripe('products',{id:BOOK.product,name:BOOK.name,description:'39-siders norsk fagbok med 31 kapitler, figurer, eksempler, formelark og arbeidsark. Engangskjøp. PDF.', 'images[0]':origin+'/ebook-cover.webp','metadata[sku]':BOOK.sku},BOOK.sku+'-product')
+   }catch(e){if(e.status!==400&&e.status!==409)throw e;prod=await stripe('products/'+BOOK.product)}
+  }
+  if(prod.id!==BOOK.product||prod.livemode!==true||prod.active!==true||prod.metadata?.sku!==BOOK.sku)throw Error('Product misconfigured')
+  let price
+  try{
+   price=await stripe('prices',{product:BOOK.product,currency:BOOK.currency,unit_amount:String(BOOK.amount),lookup_key:BOOK.lookup,'metadata[sku]':BOOK.sku,tax_behavior:'inclusive'},BOOK.sku+'-price')
+  }catch(e){if(e.status!==400&&e.status!==409)throw e;const list=await stripe('prices?'+q);price=list.data?.[0]}
+  if(!validPrice(price))throw Error('Price misconfigured')
+  return price
+ }
+ const configured=()=>keyOK(key)&&secretOK(deliveryKey)&&typeof origin==='string'&&origin.startsWith('https://')
+ const allowed=req=>req.headers.origin===origin&&String(req.headers['content-type']||'').split(';')[0]==='application/json'
+ const throttle=req=>{
+  const id=String(req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'),t=now()
+  for(const [k,v] of rate)if(t-v.since>60000)rate.delete(k)
+  const r=rate.get(id)||{since:t,count:0};r.count++;rate.set(id,r);return r.count<=15
+ }
+ async function body(req){
+  if(req.body&&typeof req.body==='object')return req.body
+  let s=typeof req.body==='string'?req.body:''
+  if(!s)for await(const part of req){s+=part;if(s.length>4096)throw Error('Body too large')}
+  if(s.length>4096)throw Error('Body too large')
+  return JSON.parse(s)
+ }
+ async function verify(req,url){
+  const id=url.searchParams.get('session_id'),b=cookieValue(req)
+  if(!sidOK(id)||!b)return {error:'Åpne bekreftelsen i samme nettleser som du brukte ved kjøpet. Kontakt oss hvis du trenger hjelp.',status:403}
+  const s=await stripe('checkout/sessions/'+encodeURIComponent(id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge&expand[]=invoice')
+  if(!validPaidSession(s,sha(b)))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
+  return {s}
+ }
+ return async(req,res,url)=>{
+  const path=url.pathname
+  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-confirm','/api/ebook-download'].includes(path))return false
+  res.setHeader('Cache-Control','private, no-store')
+  res.setHeader('Referrer-Policy','no-referrer')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));return true}
+  try{
+   if(path==='/api/ebook-config'&&req.method==='GET'){
+    if(!configured())return send(200,{available:false})
+    decryptBook(deliveryKey,bookData)
+    return send(200,{available:true})
+   }
+   if(!configured())return send(503,{error:'Kjøp er midlertidig utilgjengelig.'})
+   if(!throttle(req))return send(429,{error:'For mange forsøk. Vent litt og prøv igjen.'})
+   if(path==='/api/ebook-checkout'&&req.method==='POST'){
+    if(!allowed(req))return send(403,{error:'Avvist'})
+    const data=await body(req),email=typeof data.email==='string'?data.email.trim():''
+    if(email.length>254||!/^\S+@\S+\.\S+$/.test(email)||data.accept!==true)return send(400,{error:'Oppgi gyldig e-post og godta kjøpsvilkårene.'})
+    decryptBook(deliveryKey,bookData); // Fail closed before taking payment.
+    const nonce=cookieValue(req)||randomBytes(32).toString('hex')
+    const p=await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
+    const session=await stripe('checkout/sessions',{
+      mode:'payment','payment_method_types[0]':'card',customer_email:email,
+      'line_items[0][price]':p.id,'line_items[0][quantity]':'1',
+      'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
+      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 49 NOK, engangskjøp.',
+      'payment_intent_data[metadata][sku]':BOOK.sku,
+      'invoice_creation[enabled]':'true',
+      'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://app.trendfyr.no/vilkar. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
+      success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
+      cancel_url:origin+'/e-bok?avbrutt=1',
+     },sha(BOOK.sku+nonce+email.toLowerCase()+Math.floor(now()/600000)))
+    if(session.livemode!==true||!sidOK(session.id)||typeof session.url!=='string'||new URL(session.url).origin!=='https://checkout.stripe.com')throw Error('Invalid Checkout response')
+    res.setHeader('Set-Cookie','tfebook='+nonce+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000')
+    return send(200,{url:session.url})
+   }
+   if(req.method==='GET'&&['/api/ebook-confirm','/api/ebook-download'].includes(path)){
+    const v=await verify(req,url)
+    if(v.error)return send(v.status,{error:v.error})
+    if(path==='/api/ebook-confirm'){
+     const link=v.s.invoice?.hosted_invoice_url
+     return send(200,{paid:true,receipt:typeof link==='string'&&new URL(link).protocol==='https:'&&new URL(link).hostname.endsWith('.stripe.com')?link:null})
+    }
+    const pdf=decryptBook(deliveryKey,bookData)
+    res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Trendfyr-Teknisk-analyse-av-aksjer.pdf"','Content-Length':pdf.length})
+    res.end(pdf);return true
+   }
+   return send(405,{error:'Ugyldig forespørsel'})
+  }catch(e){
+   // No credentials, email addresses, session IDs, or raw provider response in logs.
+   console.error('ebook service error',path,e.status||e.name||'error')
+   return send(503,{error:'Boktjenesten er midlertidig utilgjengelig. Kontakt marius@vestlien.no hvis du har betalt.'})
+  }
+ }
+}

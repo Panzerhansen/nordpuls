@@ -1,0 +1,70 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {createCipheriv,createHash,randomBytes} from 'node:crypto'
+import {createServer} from 'node:http'
+import {BOOK,decryptBook,makeBookHandler,validPaidSession} from '../ebook.mjs'
+const secret=randomBytes(32).toString('hex'),iv=randomBytes(12),c=createCipheriv('aes-256-gcm',Buffer.from(secret,'hex'),iv)
+c.setAAD(Buffer.from(BOOK.sku))
+const pdf=Buffer.from('%PDF-1.5\nnot a real book, test fixture');const enc=Buffer.concat([iv,c.update(pdf),c.final(),c.getAuthTag()]).toString('base64')
+const price={id:'price_TEST',active:true,livemode:true,type:'one_time',currency:'nok',unit_amount:4900,product:BOOK.product,lookup_key:BOOK.lookup,recurring:null}
+const sid='cs_live_SIMULATED123456789'
+function paid(binding){return {id:sid,livemode:true,mode:'payment',status:'complete',payment_status:'paid',amount_total:4900,currency:'nok',metadata:{sku:BOOK.sku,binding,price_id:price.id},line_items:{has_more:false,data:[{quantity:1,amount_total:4900,currency:'nok',price}]},payment_intent:{status:'succeeded',currency:'nok',amount_received:4900,latest_charge:{paid:true,status:'succeeded',refunded:false,amount_refunded:0,disputed:false}}}}
+test('the encrypted payload authenticates and wrong keys fail',()=>{
+ assert.equal(decryptBook(secret,enc).toString(),pdf.toString())
+ assert.throws(()=>decryptBook('0'.repeat(64),enc))
+ assert.throws(()=>decryptBook(secret,enc.slice(0,-8)+'AAAAAAAA'))
+})
+test('checkout requires exact paid live one-time product, amount, browser binding, and unrefunded charge',()=>{
+ const b='b'.repeat(64)
+ assert.equal(validPaidSession(paid(b),b),true)
+ for(const mutate of [
+ s=>s.livemode=false,s=>s.payment_status='unpaid',s=>s.mode='subscription',s=>s.amount_total=19900,s=>s.currency='usd',
+ s=>s.metadata.binding='c'.repeat(64), s=>s.line_items.data[0].quantity=2,s=>s.line_items.data[0].price={...price,product:'other'},s=>s.payment_intent.latest_charge.refunded=true,s=>s.payment_intent.latest_charge.amount_refunded=1,s=>s.payment_intent.latest_charge.disputed=true,s=>s.payment_intent.latest_charge=null
+ ]){const s=structuredClone(paid(b));mutate(s);assert.equal(validPaidSession(s,b),false)}
+})
+test('end-to-end checkout, unpaid denial, browser binding, verified PDF download and invoice',async()=>{
+ let session,binding,priceCreated=0,productCreated=0
+ const stripe=async(url,options)=>{
+  const p=new URL(url).pathname,body=options.body
+  if(p==='/v1/prices'&&!body)return Response.json({data:[]})
+  if(p==='/v1/products/'+BOOK.product)return new Response('missing',{status:404})
+  if(p==='/v1/products'){productCreated++;assert.equal(body.get('id'),BOOK.product);return Response.json({id:BOOK.product,active:true,livemode:true,metadata:{sku:BOOK.sku}})}
+  if(p==='/v1/prices'&&body){priceCreated++;assert.equal(body.get('unit_amount'),'4900');assert.equal(body.get('lookup_key'),BOOK.lookup);return Response.json(price)}
+  if(p==='/v1/checkout/sessions'){
+   assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price]'),price.id)
+   assert.equal(body.get('customer_email'),'test@example.com')
+   assert.equal(body.get('payment_intent_data[receipt_email]'),'test@example.com')
+   assert.equal(body.get('invoice_creation[enabled]'),'true')
+   binding=body.get('metadata[binding]');session=paid(binding);session.payment_status='unpaid'
+   return Response.json({id:sid,livemode:true,url:'https://checkout.stripe.com/c/pay/cs_live_SIMULATED'})
+  }
+  if(p==='/v1/checkout/sessions/'+sid)return Response.json(session)
+  throw Error('Unknown provider call: '+p)
+ }
+ const origin='https://app.trendfyr.no',handler=makeBookHandler({key:'sk_live_FAKE',deliveryKey:secret,origin,request:stripe,bookData:enc})
+ const server=createServer(async(req,res)=>{if(!await handler(req,res,new URL(req.url,origin))){res.writeHead(404);res.end()}})
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port
+ try{
+  assert.deepEqual(await (await fetch(url+'/api/ebook-config')).json(),{available:true})
+  const checkout=(body,o=origin)=>fetch(url+'/api/ebook-checkout',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify(body)})
+  assert.equal((await checkout({email:'test@example.com',accept:false})).status,400)
+  assert.equal((await checkout({email:'test@example.com',accept:true},'https://evil.example')).status,403)
+  const created=await checkout({email:'test@example.com',accept:true})
+  assert.equal(created.status,200);assert.equal(priceCreated,1);assert.equal(productCreated,1)
+  const cookie=created.headers.get('set-cookie').split(';')[0]
+  assert.match(created.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/)
+  assert.equal(binding,createHash('sha256').update(cookie.split('=')[1]).digest('hex'))
+  const link='/api/ebook-download?session_id='+sid
+  assert.equal((await fetch(url+link,{headers:{cookie}})).status,403)
+  session.payment_status='paid';session.invoice={hosted_invoice_url:'https://invoice.stripe.com/i/xyz'}
+  assert.equal((await fetch(url+link)).status,403)
+  assert.equal((await fetch(url+link,{headers:{cookie:'tfebook='+'0'.repeat(64)}})).status,403)
+  const result=await fetch(url+link,{headers:{cookie}})
+  assert.equal(result.status,200);assert.equal(result.headers.get('content-type'),'application/pdf')
+  assert.equal(Buffer.from(await result.arrayBuffer()).toString(),pdf.toString())
+  assert.deepEqual(await (await fetch(url+'/api/ebook-confirm?session_id='+sid,{headers:{cookie}})).json(),{paid:true,receipt:'https://invoice.stripe.com/i/xyz'})
+  assert.equal((await fetch(url+'/ebook-payload.mjs')).status,404)
+  session.payment_intent.latest_charge.amount_refunded=4900
+  assert.equal((await fetch(url+link,{headers:{cookie}})).status,403)
+ }finally{server.close()}
+})

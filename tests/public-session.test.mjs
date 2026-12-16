@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 const work=mkdtempSync(join(tmpdir(),'trendfyr-public-'))
 let js
 try{
- for(const file of ['build.mjs','index.html'])copyFileSync(join(root,file),join(work,file))
+ for(const file of ['build.mjs','index.html','info-pages.mjs'])copyFileSync(join(root,file),join(work,file))
  execFileSync(process.execPath,['build.mjs'],{cwd:work})
  const html=readFileSync(join(work,'public/index.html'),'utf8')
  js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'))
