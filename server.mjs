@@ -110,6 +110,25 @@ export default async function handler(req,res){
  if(!user)return fail('Logg inn først.')
  const {email,customer}=user
  const active=!!(selling&&customer&&(await stripe('subscriptions?customer='+customer+'&status=active&price='+price)).data.length)
+ if(action==='prices'){
+ if(!active)return fail('Aktivt abonnement kreves.')
+ const config=process.env.TRENDFYR_EOD_URL
+ if(!config)return send(200,{configured:false})
+ const {market,offset=0,asof}=JSON.parse(body)
+ if(!['no','se','dk','fi','is','ngm','senok','seeur','ngmeur'].includes(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!asof||!/^\d{4}-\d{2}-\d{2}$/.test(asof)))return fail('Ugyldig marked eller side')
+ const target=new URL(config)
+ if(target.protocol!=='https:')throw Error('HTTPS required')
+ target.searchParams.set('market',market)
+ target.searchParams.set('offset',String(offset))
+ target.searchParams.set('limit','50')
+ if(offset)target.searchParams.set('asof',asof)
+ const key=process.env.TRENDFYR_EOD_TOKEN
+ const response=await fetch(target,{headers:key?{Authorization:'Bearer '+key}:{},redirect:'error',signal:AbortSignal.timeout(13000)})
+ if(!response.ok)throw Error('Prices')
+ const file=await response.json()
+ if(file.market!==market||typeof file.currency!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.asof)||offset&&file.asof!==asof||!Array.isArray(file.stocks)||file.stocks.length>50||!file.stocks.length||typeof file.more!=='boolean'||file.more&&file.stocks.length!==50||Buffer.byteLength(JSON.stringify(file.stocks))>3900000)throw Error('Price batch')
+ return send(200,{configured:true,market,currency:file.currency,asof:file.asof,stocks:file.stocks,more:file.more})
+ }
  if(action==='profile'){
  if(!active)return fail('Aktivt abonnement kreves.')
  if(owner!==email||!validProfile(data)||!Number.isSafeInteger(rev)||rev<0)return fail('Ugyldig profil')

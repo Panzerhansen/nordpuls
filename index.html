@@ -171,7 +171,7 @@ Prøv igjen|Försök igen|Prøv igen|Retry|Yritä uudelleen`.split('\n')){let a=
 </section>
 <dialog id=journal style="width:min(440px,94%);border:none;border-radius:16px;padding:24px"><h2 id=noteTitle></h2><textarea id=noteBody aria-label="Notat" maxlength=1500 rows=8 style="font:16px Arial;width:100%;padding:10px"></textarea><p id=noteHint></p><button id=noteSave class=primary>Lagre notat</button> <button onclick="this.closest('dialog').close()">Avbryt</button></dialog><dialog id=account></dialog>
 <main id=home><div class=row><div><h1 id=title>Oslo Børs</h1><small id=stamp>Nordiske aksjer</small></div><div class=flex><button class=primary onclick="terminal()">Åpne grafer ↗</button><button onclick="info()">Metode</button><label id=load>Åpne kursfil<input type=file id=file accept=".json"></label></div></div>
-<div class=flex><button hidden id=tfChoose onclick="pickDaily()">Følg kursfil</button><small id=tfAuto></small></div><small id=tfStatus></small><div id=tfHits role=status></div><div id=msg role=alert></div>
+<div class=flex><button hidden id=tfChoose onclick="pickDaily()">Følg kursfil</button><button onclick="updatePrices(true)">Oppdater kurser</button><small id=tfFeed role=status></small><small id=tfAuto></small></div><small id=tfStatus></small><div id=tfHits role=status></div><div id=msg role=alert></div>
 <section id=welcome><article><h2 id=marketName>Nordiske aksjer</h2><p id=hint>Velg en aksje for å åpne graf, indikatorer, selskapsdata og nyheter. Børsens datatilgang kan begrense enkelte grafer. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details id=guide><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg '+filename+' her. Bruk kun data du har rett til å behandle.</p></details></article></section>
 <div id=catalog hidden></div><div id=app hidden><div id=tools hidden class=row><button onclick="studyMarket()">Historisk test</button><button onclick="ranking()">Topp 50 · tre horisonter</button><small id=stored></small><button onclick="forget()">Glem kursfil</button></div><div id=metrics></div><div id=breadth></div><div id=quick class=flex></div><article><div class=row><h2 id=label></h2><button onclick="reset()">Nullstill filtre</button></div><div class=flex id=filters><select id=tfH aria-label="Tidshorisont" onchange="sort='scoreView';dir=-1;list()"><option>Samlet</option><option>Kort</option><option>Mellomlang</option><option>Lang</option></select><input type=search placeholder="Selskap eller ticker" aria-label="Søk" oninput="list()" id=q><select id=trend aria-label=Trend onchange="list()"><option value="">Alle trender</option><option>Stigende</option><option>Fallende</option><option>Sideveis</option></select><select id=sig aria-label=Signal onchange="list()"><option value="">Alle signaler</option></select><select id=minscore aria-label=Score onchange="list()"><option value="-100">Alle scorer</option><option value="50">Score ≥ 50</option><option value="0">Score ≥ 0</option></select></div><div class=scroll><table><thead id=head></thead><tbody id=rows></tbody></table></div></article></div>
 <section id=market hidden><h2>Nordiske aksjer</h2><p class=muted>Markedsoversikt fra TradingView · Separat datakilde med egen dekning og forsinkelse.</p></section>
@@ -242,7 +242,7 @@ function testHistory(b){
  let results=[]
  for(let end=b.length-21;end>=250&&results.length<12;end-=21){
  const v=modelAt(b.slice(0,end)).total
- if(v!=null)results.push([b[end-1][0],v,100*(b[end+20][3]/b[end-1][3]-1)])
+ if(v!=null)results.push([b[end-1][0],v,100*(b[end+20][3]/b[end-1][3]-1),b[end+20][0]])
  }
  return results
 }
@@ -360,17 +360,43 @@ for(let z of pattern(b))el('p',z.name+' · '+date(x.day)+' · Brudd '+num(z.neck
  btn(box,'Fjern',()=>{localStorage.removeItem(ruleKey(x.t));msg.textContent='Fjernet';tfStats()})
  el('hr','');btn(div,'Metode',info)
 }
+let feedBusy=false,feedLast=0
+async function updatePrices(force=false){
+ if(!memberHost||!me?.active||autoFile||document.hidden||feedBusy||!force&&Date.now()-feedLast<3600000)return
+ feedBusy=true;feedLast=Date.now()
+ const owner=me.email,stamp=$('tfFeed')
+ try{
+ let file={market:region,currency,stocks:[]},asof
+ for(let offset=0;offset<1000;offset+=50){
+ let batch=await api('prices',{market:region,offset,asof})
+ if(!batch.configured){if(force)stamp.textContent='Ingen sentral datakilde tilkoblet. Åpne eller følg en kursfil.';return}
+ if(autoFile||me?.email!==owner||!me?.active)return
+ if(batch.market!==region||batch.currency!==currency||asof&&asof!==batch.asof)throw Error()
+ asof=batch.asof;file.stocks.push(...batch.stocks)
+ if(!batch.more)break
+ if(offset===950)throw Error()
+ }
+ const last=file.stocks.map(x=>x.bars.at(-1)?.[0]).filter(Boolean).sort().at(-1)
+ if(last!==asof||stale(last)||latest&&last<latest||file.stocks.length<db.length*.9||file.stocks.some(x=>!x.bars.length||x.bars.some(r=>r[3]<r[2]||r[3]>r[1])))throw Error()
+ if(!force&&latest===last&&db.length>=file.stocks.length)return
+ const reopen=!$('desk').hidden,view=moduleName,cur=active
+ load(file)
+ if(reopen)terminal(cur,view)
+ stamp.textContent='Oppdatert · '+date(last)
+ }catch{stamp.textContent='Kunne ikke bekrefte nye kurser. Siste gyldige visning beholdes.'}
+ finally{feedBusy=false}
+}
 let autoFile=null,autoTime=0,autoBusy=false
 async function readDaily(){
  if(!autoFile||autoBusy||document.hidden||memberHost&&!me?.active)return
  autoBusy=true
  try{
- let file=await autoFile.getFile()
+ const handle=autoFile;let file=await handle.getFile()
  if(file.lastModified===autoTime)return
  if(file.size>64000000)throw Error()
- const data=JSON.parse(await file.text())
+ const data=JSON.parse(await file.text());if(autoFile!==handle||memberHost&&!me?.active)return
  const end=data.stocks.map(x=>x.bars.at(-1)?.[0]).filter(Boolean).sort().at(-1)
- if(!end||latest&&end<latest)throw Error()
+ if(!end||latest&&end<latest||data.stocks.length<db.length*.9||data.stocks.some(x=>x.bars.some(r=>r[3]<r[2]||r[3]>r[1])))throw Error()
  const reopen=!$('desk').hidden,view=moduleName,cur=active
  load(data);await cache(data);autoTime=file.lastModified
  if(reopen)terminal(cur,view)
@@ -389,12 +415,12 @@ function studyMarket(){
  const snapshot=db.slice(),day=latest
  m.innerHTML='<div class=row><h2>Historisk test · 21 handelsdager</h2>'+closeBtn+'</div><p id=studyStatus></p><div id=studyTable></div><p>Inntil 12 perioder per aksje. Score ved første sluttkurs sammenholdes med endringen til sluttkurs 21 observasjoner senere. Ingen fremtidige kurser inngår i scoren. Dagens aksjeutvalg, uten handelskostnader og indeksjustering. Historiske resultater gir ingen garanti.</p>'
  m.showModal()
- let status=$('studyStatus'),table=$('studyTable'),i=0,groups=[[],[],[],[],[]]
+ let cohorts=new Map(),status=$('studyStatus'),table=$('studyTable'),i=0,groups=[[],[],[],[],[]]
  function chunk(){
  if(!m.open||!status.isConnected)return
  for(let j=0;j<3&&i<snapshot.length;j++,i++){
  const row=snapshot[i];if(row.day!==day)continue
- for(const [,v,r] of testHistory(row.bars))groups[v< -50?0:v< -25?1:v<=25?2:v<=50?3:4].push(r)
+ for(const [d,v,r,end] of testHistory(row.bars)){groups[v< -50?0:v< -25?1:v<=25?2:v<=50?3:4].push(r);let id=d+' → '+end;if(!cohorts.has(id))cohorts.set(id,[]);cohorts.get(id).push({t:row.t,v,r})}
  }
  status.textContent=i+' / '+snapshot.length+' · '+date(day)
  if(i<snapshot.length)return setTimeout(chunk,5)
@@ -402,13 +428,18 @@ function studyMarket(){
  table.innerHTML='<table><thead><tr><th>Score</th><th>Antall</th><th>Snitt</th><th>Median</th><th>Andel opp</th></tr></thead><tbody>'+groups.map((g,k)=>{
  g.sort((a,b)=>a-b);let n=g.length
  return '<tr><td>'+['−100 … −51','−50 … −26','−25 … 25','26 … 50','51 … 100'][k]+'</td><td>'+n+'</td>'+(n?[g.reduce((a,b)=>a+b,0)/n,(g[Math.floor(n/2)]+g[Math.floor((n-1)/2)])/2,100*g.filter(x=>x>0).length/n].map(v=>'<td>'+v.toFixed(2)+' %</td>').join(''):'<td colspan=3>—</td>')+'</tr>'}).join('')+'</tbody></table>'
+ const sets=[...cohorts].filter(([,a])=>a.length>=20).sort(([a],[b])=>b.localeCompare(a)).slice(0,12)
+ if(sets.length){
+ const avg=a=>(a.reduce((s,x)=>s+x.r,0)/a.length).toFixed(2)+' %'
+ table.insertAdjacentHTML('beforeend','<h3>Historisk modellportefølje · topp 10</h3><p>Lik vekt ved periodestart. Minst 20 aksjer med samme start- og sluttdato. Referansen er alle i samme utvalg. Periodene kan overlappe og skal ikke summeres.</p><table><tr><th>Periode</th><th>Topp 10</th><th>Utvalg</th><th>Antall</th></tr>'+sets.map(([d,a])=>{a.sort((x,y)=>y.v-x.v||x.t.localeCompare(y.t));return '<tr><td><details><summary>'+d+'</summary>'+a.slice(0,10).map(x=>x.t+' ('+x.v+')').join(', ')+'</details></td><td>'+avg(a.slice(0,10))+'</td><td>'+avg(a)+'</td><td>'+a.length+'</td></tr>'}).join('')+'</table>')
+ }
  }
  setTimeout(chunk,10)
 }
 function modelSetup(){
  $('tfChoose').hidden=!window.showOpenFilePicker
  document.addEventListener('visibilitychange',readDaily)
- setInterval(readDaily,300000)
+ setInterval(readDaily,300000);setInterval(()=>updatePrices(),3600000);document.addEventListener('visibilitychange',()=>updatePrices())
 }
 
 function analyse(b,windowSize=120){
@@ -746,7 +777,7 @@ if(typeof window!=='undefined')marketMenu()
 const snapshot=$('snapshot').textContent?JSON.parse($('snapshot').textContent):null
 const embedded=snapshot?.markets?.[region]||(snapshot?.stocks&&(snapshot.market??'no')===region?snapshot:null)
 function initMarket(){if(!window.tfStarted){modelSetup();window.tfStarted=true}if(embedded)load(embedded);
-else{page(0);storeDB(s=>s.get(cacheKey)).then(data=>{if(data&&!db.length){let landingOpen=!$('landing').hidden,reopen=!$('desk').hidden,view=moduleName;load(data);if(landingOpen)front(featured);if(reopen)terminal(active,view);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'})}
+else{page(0);storeDB(s=>s.get(cacheKey)).then(data=>{if(data&&!db.length){let landingOpen=!$('landing').hidden,reopen=!$('desk').hidden,view=moduleName;load(data);if(landingOpen)front(featured);if(reopen)terminal(active,view);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'}).finally(()=>updatePrices())}
 
 
 }
