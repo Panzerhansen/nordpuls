@@ -1,1 +1,76 @@
-{"buildCommand":"npm run build","outputDirectory":"public","headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"X-Frame-Options","value":"DENY"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]}],"functions":{"api/**/*.mjs":{"maxDuration":60}},"cleanUrls":true}
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/**/*.mjs": {
+      "maxDuration": 60
+    }
+  },
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/om-trendfyr",
+      "destination": "https://trendfyr.no/index.php/om/",
+      "statusCode": 301
+    },
+    {
+      "source": "/metode",
+      "destination": "https://trendfyr.no/index.php/slik-beregnes-trendfyr-score/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ordliste",
+      "destination": "https://trendfyr.no/index.php/ordliste/",
+      "statusCode": 301
+    },
+    {
+      "source": "/sporsmal",
+      "destination": "https://trendfyr.no/index.php/sporsmal-og-svar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/risiko",
+      "destination": "https://trendfyr.no/index.php/risiko/",
+      "statusCode": 301
+    },
+    {
+      "source": "/e-bok",
+      "destination": "https://trendfyr.no/index.php/e-bok/",
+      "statusCode": 301
+    },
+    {
+      "source": "/personvern",
+      "destination": "https://trendfyr.no/index.php/personvern/",
+      "statusCode": 301
+    },
+    {
+      "source": "/vilkar",
+      "destination": "https://trendfyr.no/index.php/vilkar/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kontakt",
+      "destination": "https://trendfyr.no/index.php/kontakt/",
+      "statusCode": 301
+    }
+  ]
+}
