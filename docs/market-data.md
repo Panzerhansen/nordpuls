@@ -1,11 +1,33 @@
-# Daglig kursgrunnlag
+# Daglige kursdata og scoring
 
-Konfigurer TRENDFYR_EOD_URL med HTTPS-adressen til en leverandøradapter som tillater analyse og visning til betalende medlemmer. TRENDFYR_EOD_TOKEN er en valgfri Bearer-token på serveren. Ingen nøkler i klienten. Uten kilde er filimport og grafmoduler tilgjengelige.
+Trendfyr skiller TradingView-visning fra sin egen analyse. Widgetene leverer ikke en maskinell kursfeed til Trendfyr. Ingen reelle kursdata eller leverandørnøkler følger med repoet.
 
-Appen spør ved markedsåpning i appen, hver time i en synlig fane og ved manuell oppdatering. Dette er klientstyrt oppdatering. Ekstern innsamling må skje hos leverandøren eller i adapteren.
+## Aktivering
 
-GET med market=no, offset=0, limit=50. Senere sider har samme asof i format ÅÅÅÅ-MM-DD. Returner JSON med market, currency, asof, more (boolsk) og stocks. Hver aksje har t (katalogticker), n (navn), bars sortert stigende etter dato. Hver rad har [dato, høy, lav, slutt, volum, valgfri åpning]. Bruk daglige data justert for kapitalhendelser, med alle priser på samme skala som siste sluttkurs. Femtiraders sider unntatt siste, mindre enn 3,9 MB aksjedata per svar. Returner bare godkjente instrumenter og visningsfelt. Ikke send brukerinformasjon til datakilden.
+1. Inngå eller bekreft avtale for historiske dagskurser, maskinell analyse, mellomlagring og visning til betalende medlemmer. Bekreft marked, instrument-ID, valuta, justeringer og eventuell begrensning på videreformidling.
+2. Konfigurer `TRENDFYR_EOD_URL` i Vercel med HTTPS-adressen til den avtalte adapteren. `TRENDFYR_EOD_TOKEN` er valgfri server-side Bearer-token.
+3. Test et marked i forhåndsvisning med minst én hel sluttdag og kontroller at kurser, selskapsnavn, datoer, historikk, scorer og dekning stemmer mot leverandøren. Verifiser PostgreSQL-tilkobling og responstid.
+4. Sett en tilfeldig, sterk `CRON_SECRET` som sensitiv Vercel-variabel. Legg først da inn et daglig Vercel cron-jobboppsett for de dekkede markedene, f.eks. `{"path":"/api/prices-cron?market=no","schedule":"30 20 * * 1-5"}`. Vercel kjører cron i UTC. Kontroller tidspunkt, helligdager, eventuelle forsinkelser og planens kostnadsgrenser før aktivering. Ikke aktiver cron uten avtalt kilde.
+5. Det beskyttede endepunktet returnerer marked, bekreftet dato, antall noteringer og om oppdateringen mislyktes. Et uautorisert kall får 403. Kall må sende `Authorization: Bearer <CRON_SECRET>`. Hemmeligheten skal aldri inn i Git.
 
-Kontroller at siste handelsdag stemmer, og at tidssone, selskapshendelser, børs, noteringsvaluta og prisrettigheter er avklart før aktivering. Dagens kontroll bruker Oslo-tid kl. 19 og helg. Børsspesifikke helligdager er ikke lagt inn. Filer som er eldre enn den åpne filen eller mangler mer enn 10 prosent av tidligere radantall stoppes ved automatisk oppdatering. Ved samme dato kan man hente rettelser manuelt.
+Støttede markedskoder: no, se, dk, fi, is, ngm, senok, seeur, ngmeur. Valutamapping og tickerkatalog følger appen uendret.
+
+## Leverandørkontrakt
+
+GET med `market=no&offset=0&limit=50`. Senere sider har også `asof` i format ÅÅÅÅ-MM-DD. Returner JSON med market, currency, asof, more (boolsk) og stocks. Hver aksje har t (katalogticker), n (navn), bars sortert stigende etter dato. Hver rad har [dato, høy, lav, slutt, volum, valgfri åpning]. Bruk dagskurser justert for kapitalhendelser, alle priser på samme skala som siste sluttkurs. Femtiraders sider unntatt siste, maks 3,9 MB aksjedata per svar, 60 MB per marked. Send ikke brukerdata til adapteren.
+
+## Oppdateringsmotor
+
+- Appen leser delt serverlager ved markedsåpning, ved manuell oppdatering og hver time i en synlig fane. Første side kan utløse oppdatering; andre samtidige kall i samme instans gjenbruker jobben. Nytt forsøk begrenses til én gang per time ved klientstyrte oppdateringer.
+- Alle sider valideres før en ny versjon publiseres. Validering omfatter marked, valuta, katalogticker, gyldige og stigende handelsdatoer, OHLCV, fremtidige datoer, duplikater, konsistent sideversjon, minst 85 prosent av radene med asof som siste kursdato og minst 90 prosent av sist bekreftede dekning. Dette siste kravet garanterer ikke full markedskatalog: se faktisk dekning i appen.
+- Scoring (modell v1.1) beregnes server-side for hver aksje med tilstrekkelig, avsluttet historikk. Aksjer med eldre siste kursdato får ingen aktuell score. Appen beregner fra samme kursserie og bruker samme modell. Testen sammenligner browser- og servermodellen.
+- Ved feil beholdes forrige snapshot. Hver snapshot-versjon er uforanderlig under sideinnlasting. Tidligere versjoner ryddes opp ved etterfølgende oppdatering etter 48 timer. Ny jobb oppdaterer kun hvis dato/dekning ikke går tilbake.
+- Oppdateringen har en samlet tidsgrense på 45 sekunder for datainnhenting. Leverandører som er tregere må levere ferdige snapshots via en raskere adapter.
+- Uten kilde er filimport og TradingView-grafer tilgjengelig. Appen viser eksplisitt om kilden ikke er koblet til eller siste oppdatering feilet. Siste dato vises alltid; appens datokontroll bruker Oslo-tid kl. 19 og helg, ikke full børskalender.
+- Historisk scoregraf er en rekonstruksjon med dagens modell på tilgjengelig historikk, ikke en logg over faktisk publiserte scorer.
+
+## Lokal test
+
+`npm test` bruker syntetiske data, lokalt SQLite-minne og simulerte Stripe-responser. Den berører ikke produksjonsdata, betalingskontoer eller eksterne datakilder. `npm run build` bygger den offentlige siden uten medlemsmodell. Reell feed og betalt medlemstest må utføres før aktivering av dataleverandøren.
 
 Følg kursfil leser en lokal JSON-fil på nytt ved endring mens fanen er åpen i støttede nettlesere. Filen må velges på nytt etter omlasting. Nettleseren må ha tilgang, og en ekstern kilde må oppdatere filen. Ingen kursfiler skal legges i Git.

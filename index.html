@@ -246,6 +246,41 @@ function testHistory(b){
  }
  return results
 }
+// Reconstruct scores using only prices available at each sampled date.
+function tfScoreHistory(b){
+ const samples=[]
+ let first=Math.max(250,b.length-100)
+ for(let end=first;end<=b.length;end+=5){
+  const r=modelAt(b.slice(0,end))
+  samples.push({day:b[end-1][0],score:r.total})
+ }
+ if(b.length>=250&&samples.at(-1)?.day!==b.at(-1)[0])samples.push({day:b.at(-1)[0],score:modelAt(b).total})
+ return samples
+}
+function tfHistoryChart(parent,b){
+ const samples=tfScoreHistory(b),usable=samples.filter(x=>x.score!=null)
+ const note=document.createElement('p');note.className='muted'
+ if(!usable.length){note.textContent=tr('Ikke nok kurshistorikk til score.','Otillräcklig kurshistorik.','Ikke nok kurshistorik.','Not enough history for a score.','Kurssihistoria ei riitä.');parent.append(note);return}
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg')
+ svg.setAttribute('viewBox','0 0 520 190');svg.setAttribute('role','img')
+ svg.setAttribute('aria-label',tr('Historisk rekonstruert score fra minus 100 til 100','Historiskt rekonstruerad poäng från minus 100 till 100','Historisk rekonstrueret score fra minus 100 til 100','Reconstructed historical score from minus 100 to 100','Historiallinen laskennallinen pistemäärä miinus sadasta sataan'))
+ svg.style.cssText='width:100%;height:auto;display:block'
+ const add=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!=null)e.textContent=text;svg.append(e);return e}
+ const X=i=>42+466*i/Math.max(1,samples.length-1),Y=v=>12+(100-v)*.73
+ for(const v of [100,50,0,-50,-100]){
+  add('line',{x1:41,y1:Y(v),x2:508,y2:Y(v),stroke:'currentColor','stroke-opacity':v===0?.45:.16,'stroke-dasharray':v===0?'':'3 4'})
+  add('text',{x:34,y:Y(v)+4,fill:'currentColor','font-size':11,'text-anchor':'end'},v)
+ }
+ let path='',started=false
+ samples.forEach((x,i)=>{if(x.score==null){started=false;return}path+=(started?' L':' M')+X(i)+' '+Y(x.score);started=true})
+ add('path',{d:path,fill:'none',stroke:'#00876e','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'})
+ samples.forEach((x,i)=>{if(x.score!=null){let c=add('circle',{cx:X(i),cy:Y(x.score),r:2.7,fill:x.score<0?'#bc5144':'#00876e'});let t=document.createElementNS(NS,'title');t.textContent=x.day+' · '+x.score;c.append(t)}})
+ add('text',{x:42,y:182,fill:'currentColor','font-size':11},date(samples[0].day))
+ add('text',{x:508,y:182,fill:'currentColor','font-size':11,'text-anchor':'end'},date(samples.at(-1).day))
+ parent.append(svg)
+ note.textContent=tr('Rekonstruert med modell v1.1, hver femte handelsdag. Ikke en logg over tidligere publiserte scorer.','Rekonstruerad med modell v1.1 var femte handelsdag. Inte en logg över tidigare publicerade poäng.','Rekonstrueret med model v1.1 hver femte handelsdag. Ikke en log over tidligere offentliggjorte scorer.','Reconstructed with model v1.1 every fifth trading session. Not a log of previously published scores.','Laskettu mallilla v1.1 joka viides kaupankäyntipäivä. Ei aiemmin julkaistujen pisteiden loki.')
+ parent.append(note)
+}
 function tfScenario(b,p){
  const [d,h,l,,volume,o]=b.at(-1)
  return modelAt([...b.slice(0,-1),[d,Math.max(h,p),Math.min(l,p),p,volume,o]])
@@ -345,6 +380,9 @@ for(let z of pattern(b))el('p',z.name+' · '+date(x.day)+' · Brudd '+num(z.neck
  }
  for(let [i,v] of byMonth.entries())if(v.length)el('div',new Date(2020,i,1).toLocaleString(tfLang(),{month:'long'})+' · '+pc(v.reduce((a,c)=>a+c,0)/v.length)+' · n='+v.length,season)
  el('small','Snitt for avsluttede måneder i filen. Lite utvalg, ingen prognose.',season)
+ const evolution=el('details','')
+ el('summary',tr('Scoreutvikling · 100 handelsdager','Poängutveckling · 100 handelsdagar','Scoreudvikling · 100 handelsdage','Score history · 100 trading sessions','Pistekehitys · 100 kaupankäyntipäivää'),evolution)
+ evolution.ontoggle=()=>{if(evolution.open&&!evolution.dataset.done){evolution.dataset.done='1';tfHistoryChart(evolution,b)}}
  const history=el('details','');el('summary',tr('Historisk test','Historiskt test','Historisk test','Historical test','Historiallinen testi')+' · 21',history)
  history.ontoggle=()=>{if(!history.open||history.dataset.done)return;history.dataset.done='1';let a=testHistory(b)
  el('p','Dato · score den dagen · endring neste 21 handelsdager. Opptil 12 adskilte perioder, uten kostnader eller indeksjustering. N = '+a.length,history)
@@ -360,30 +398,38 @@ for(let z of pattern(b))el('p',z.name+' · '+date(x.day)+' · Brudd '+num(z.neck
  btn(box,'Fjern',()=>{localStorage.removeItem(ruleKey(x.t));msg.textContent='Fjernet';tfStats()})
  el('hr','');btn(div,'Metode',info)
 }
-let feedBusy=false,feedLast=0
+let feedBusy=false,feedLast=0,feedVersion=null
 async function updatePrices(force=false){
  if(!memberHost||!me?.active||autoFile||document.hidden||feedBusy||!force&&Date.now()-feedLast<3600000)return
  feedBusy=true;feedLast=Date.now()
  const owner=me.email,stamp=$('tfFeed')
+ const message=(no,sv,da,en,fi)=>stamp.textContent=tr(no,sv,da,en,fi)
  try{
- let file={market:region,currency,stocks:[]},asof
+ message('Sjekker kurskilden …','Kontrollerar kurskällan …','Kontrollerer kurskilden …','Checking data source …','Tarkistetaan kurssilähdettä …')
+ let file={market:region,currency,stocks:[]},asof,snapshot,failed=false
  for(let offset=0;offset<1000;offset+=50){
- let batch=await api('prices',{market:region,offset,asof})
- if(!batch.configured){if(force)stamp.textContent='Ingen sentral datakilde tilkoblet. Åpne eller følg en kursfil.';return}
+ let batch=await api('prices',{market:region,offset,asof,snapshot})
  if(autoFile||me?.email!==owner||!me?.active)return
- if(batch.market!==region||batch.currency!==currency||asof&&asof!==batch.asof)throw Error()
- asof=batch.asof;file.stocks.push(...batch.stocks)
+ if(!batch.configured){message('Ingen sentral kurskilde tilkoblet. Åpne eller følg en kursfil.','Ingen central kurskälla ansluten. Öppna eller följ en kursfil.','Ingen central kurskilde tilsluttet. Åbn eller følg en kursfil.','No central price source connected. Open or monitor a price file.','Keskitettyä kurssilähdettä ei ole yhdistetty. Avaa tai seuraa kurssitiedostoa.');return}
+ if(batch.unavailable)throw Error()
+ if(batch.market!==region||batch.currency!==currency||asof&&asof!==batch.asof||snapshot&&snapshot!==batch.snapshot||typeof batch.snapshot!=='string')throw Error()
+ asof=batch.asof;snapshot=batch.snapshot;failed=failed||batch.refreshFailed
+ if(!force&&snapshot===feedVersion&&latest===asof&&db.length){showStatus();return}
+ file.stocks.push(...batch.stocks)
  if(!batch.more)break
  if(offset===950)throw Error()
  }
  const last=file.stocks.map(x=>x.bars.at(-1)?.[0]).filter(Boolean).sort().at(-1)
- if(last!==asof||stale(last)||latest&&last<latest||file.stocks.length<db.length*.9||file.stocks.some(x=>!x.bars.length||x.bars.some(r=>r[3]<r[2]||r[3]>r[1])))throw Error()
- if(!force&&latest===last&&db.length>=file.stocks.length)return
+ if(last!==asof||latest&&last<latest||file.stocks.length<db.length*.9||file.stocks.some(x=>!x.bars.length||x.bars.some(r=>r[3]<r[2]||r[3]>r[1])))throw Error()
  const reopen=!$('desk').hidden,view=moduleName,cur=active
- load(file)
+ load(file);feedVersion=snapshot
  if(reopen)terminal(cur,view)
- stamp.textContent='Oppdatert · '+date(last)
- }catch{stamp.textContent='Kunne ikke bekrefte nye kurser. Siste gyldige visning beholdes.'}
+ showStatus()
+ function showStatus(){
+ const text=failed?tr('Oppdatering feilet · siste bekreftede dato','Uppdatering misslyckades · senaste bekräftade datum','Opdatering mislykkedes · seneste bekræftede dato','Refresh failed · last confirmed date','Päivitys epäonnistui · viimeisin vahvistettu päivä'):stale(asof)?tr('Historiske kurser · siste dato','Historiska kurser · senaste datum','Historiske kurser · seneste dato','Historical prices · last date','Historialliset kurssit · viimeisin päivä'):tr('Kursgrunnlag · siste dato','Kursunderlag · senaste datum','Kursgrundlag · seneste dato','Price data · last date','Kurssitiedot · viimeisin päivä')
+ stamp.textContent=text+' '+date(asof)
+ }
+ }catch{message('Kunne ikke bekrefte nye kurser. Siste gyldige visning beholdes.','Kunde inte bekräfta nya kurser. Senaste giltiga visning behålls.','Kunne ikke bekræfte nye kurser. Seneste gyldige visning beholdes.','Could not confirm new prices. Last valid view retained.','Uusia kursseja ei voitu vahvistaa. Kelvollinen näkymä säilytetään.')}
  finally{feedBusy=false}
 }
 let autoFile=null,autoTime=0,autoBusy=false
@@ -548,18 +594,18 @@ function load(data){
  if((data.market??'no')!==region||data.currency&&data.currency!==currency)throw Error()
  
  if(!Array.isArray(data.stocks)||!data.stocks.length||data.stocks.length>1000)throw Error();
- let valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+ let valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(+new Date(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
  let rows=data.stocks.map(({t,n,bars,date:dt,p},i)=>{
  if(!symbols.some(z=>z[0]===t)||typeof t!=='string'||!/^[A-Z0-9._-]{1,24}$/.test(t)||typeof n!=='string'||/[<>]/.test(n)||!Array.isArray(bars)||bars.length>5000||dt&&!valid(dt)||p!=null&&(!Number.isFinite(p)||p<=0))throw Error();
- for(let [j,r] of bars.entries())if(![5,6].includes(r.length)||!valid(r[0])||j&&r[0]<=bars[j-1][0]||!r.slice(1,5).every(Number.isFinite)||r[5]!=null&&(!Number.isFinite(r[5])||r[5]<=0)||Math.min(...r.slice(1,4))<=0||r[1]<r[2]||r[4]<0)throw Error();
- let x=analyse(bars.slice(-378));
- x.horizons=[analyse(bars.slice(-120),40).c,x.c,analyse(bars.slice(-756),250).c];
- x.total=x.horizons.every(Number.isFinite)?Math.round((x.horizons[0]+2*x.c+x.horizons[2])/4):null;
+ for(let [j,r] of bars.entries())if(!Array.isArray(r)||![5,6].includes(r.length)||!valid(r[0])||j&&r[0]<=bars[j-1][0]||!r.slice(1,5).every(Number.isFinite)||r[5]!=null&&(!Number.isFinite(r[5])||r[5]<=0)||Math.min(...r.slice(1,4))<=0||r[1]<r[2]||r[3]<r[2]||r[3]>r[1]||r[5]!=null&&(r[5]<r[2]||r[5]>r[1])||r[4]<0)throw Error();
+ const model=modelAt(bars),x=model.horizons[1];
+ x.horizons=model.horizons.map(h=>h.c);x.total=model.total;
  if(!bars.length)Object.assign(x,{p,day:dt,sig:'Mangler historikk'});
  return {...x,i,t,n,bars}
  });
- latest=rows.map(x=>x.day).filter(Boolean).sort().at(-1);
- if(!latest||new Set(rows.map(x=>x.t)).size!==rows.length)throw Error();
+ const nextLatest=rows.map(x=>x.day).filter(Boolean).sort().at(-1);
+ if(!nextLatest||new Set(rows.map(x=>x.t)).size!==rows.length)throw Error();
+ latest=nextLatest;
  for(let x of rows)if(x.day!==latest){x.sig='Eldre kurs';x.c=x.total=null}
  db=rows;tfStats();dashboard();$('stamp').textContent=marketName+' · Siste handelsdato '+date(latest)+' · '+db.length+' noteringer';
  $('sig').innerHTML='<option value="">Alle signaler</option>'+[...new Set(db.map(x=>x.sig))].sort().map(s=>'<option>'+s+'</option>').join('');

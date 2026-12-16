@@ -1,0 +1,124 @@
+// Licensed EOD adapter. All pages are validated before publishing a snapshot.
+// No provider data is bundled with the application.
+import {randomUUID} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {modelAt,MODEL_VERSION} from './model-core.mjs'
+
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
+const catalog=JSON.parse(html.slice(html.indexOf('const markets=')+14,html.indexOf(';/*endmarkets*/')))
+const markets=Object.fromEntries(Object.entries(catalog).map(([key,v])=>[key,{currency:v.cc,tickers:new Set(v.rows.map(r=>r[0]))}]))
+export const schema=`CREATE TABLE IF NOT EXISTS price_heads(market TEXT PRIMARY KEY,snapshot TEXT,asof TEXT,count INTEGER NOT NULL,checked BIGINT NOT NULL,failed INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS price_pages(snapshot TEXT NOT NULL,market TEXT NOT NULL,offset_num INTEGER NOT NULL,created BIGINT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,offset_num));`
+const HOUR=3600000, RETENTION=48*HOUR
+const inflight=new Map()
+export const knownMarket=m=>typeof m==='string'&&Object.hasOwn(markets,m)
+const datePattern=/^\d{4}-\d{2}-\d{2}$/
+export function validDate(d){
+ if(typeof d!=='string'||!datePattern.test(d))return false
+ const parsed=new Date(d+'T00:00:00Z')
+ return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===d
+}
+const osloDate=now=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
+const finitePositive=x=>Number.isFinite(x)&&x>0
+export function validatePage(file,market,offset,expectedDate,now=new Date()){
+ const info=markets[market]
+ if(!info||!file||file.market!==market||file.currency!==info.currency||!validDate(file.asof)||file.asof>osloDate(now)||expectedDate&&file.asof!==expectedDate||typeof file.more!=='boolean'||!Array.isArray(file.stocks)||!file.stocks.length||file.stocks.length>50||file.more&&file.stocks.length!==50||file.more&&offset===950)throw Error('Invalid price page')
+ if(Buffer.byteLength(JSON.stringify(file.stocks))>3900000)throw Error('Page too large')
+ const stocks=file.stocks.map(stock=>{
+  if(!stock||!info.tickers.has(stock.t)||typeof stock.n!=='string'||!stock.n.trim()||stock.n.length>200||/[<>\u0000-\u001f]/.test(stock.n)||!Array.isArray(stock.bars)||!stock.bars.length||stock.bars.length>5000)throw Error('Invalid instrument')
+  let previous=''
+  for(const bar of stock.bars){
+   if(!Array.isArray(bar)||![5,6].includes(bar.length)||!validDate(bar[0])||bar[0]<=previous||bar[0]>file.asof||!bar.slice(1,4).every(finitePositive)||bar[1]<bar[2]||bar[3]>bar[1]||bar[3]<bar[2]||!Number.isFinite(bar[4])||bar[4]<0||bar[5]!=null&&(!finitePositive(bar[5])||bar[5]<bar[2]||bar[5]>bar[1]))throw Error('Invalid OHLCV')
+   previous=bar[0]
+  }
+  const current=stock.bars.at(-1)[0]===file.asof
+  const model=current?modelAt(stock.bars):null
+  return {t:stock.t,n:stock.n,bars:stock.bars,score:{version:MODEL_VERSION,total:model?.total??null,horizons:model?.horizons.map(h=>h.c)??[null,null,null]}}
+ })
+ return {market,currency:info.currency,asof:file.asof,more:file.more,stocks}
+}
+export async function collectSnapshot(market,{url,token,fetcher=fetch,now=new Date(),previous=null}){
+ if(!knownMarket(market))throw Error('Unknown market')
+ const pages=[],seen=new Set()
+ let asof,latestCount=0,totalBytes=0
+ const deadline=Date.now()+45000
+ for(let offset=0;offset<1000;offset+=50){
+  const target=new URL(url)
+  if(target.protocol!=='https:'||target.username||target.password)throw Error('HTTPS provider required')
+  target.searchParams.set('market',market)
+  target.searchParams.set('offset',String(offset))
+  target.searchParams.set('limit','50')
+  if(asof)target.searchParams.set('asof',asof)
+  else target.searchParams.delete('asof')
+  const remaining=deadline-Date.now()
+  if(remaining<=0)throw Error('Snapshot deadline exceeded')
+  const res=await fetcher(target,{headers:token?{Authorization:'Bearer '+token}:{},redirect:'error',signal:AbortSignal.timeout(Math.min(13000,remaining))})
+  if(!res.ok)throw Error('Provider unavailable')
+  // Bound the upstream payload even if Content-Length is absent or incorrect.
+  const declared=Number(res.headers?.get('content-length'))
+  if(declared>4100000)throw Error('Provider response too large')
+  let raw=''
+  if(res.body?.getReader){
+   const reader=res.body.getReader(),decoder=new TextDecoder()
+   let bytes=0
+   try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>4100000){await reader.cancel();throw Error('Provider response too large')}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}finally{reader.releaseLock()}
+  }else raw=await res.text()
+  if(Buffer.byteLength(raw)>4100000)throw Error('Provider response too large')
+  const page=validatePage(JSON.parse(raw),market,offset,asof,now)
+  asof=page.asof
+  for(const stock of page.stocks){
+   if(seen.has(stock.t))throw Error('Duplicate instrument')
+   seen.add(stock.t)
+   if(stock.bars.at(-1)[0]===asof)latestCount++
+  }
+  const data=JSON.stringify(page)
+  if(Buffer.byteLength(data)>3950000)throw Error('Prepared page too large')
+  totalBytes+=Buffer.byteLength(data)
+  if(totalBytes>60000000)throw Error('Snapshot too large')
+  pages.push({offset,data})
+  if(!page.more)break
+ }
+ if(!asof||latestCount<seen.size*.85||previous?.asof&&asof<previous.asof||previous?.count&&seen.size<previous.count*.9)throw Error('Incomplete or older snapshot')
+ return {asof,count:seen.size,pages}
+}
+const head=(db,market)=>db.get('SELECT * FROM price_heads WHERE market=?',market)
+async function refresh(db,market,force){
+ const started=Date.now(),previous=await head(db,market)
+ if(!force&&previous&&started-Number(previous.checked)<HOUR)return previous
+ try{
+  const result=await collectSnapshot(market,{url:process.env.TRENDFYR_EOD_URL,token:process.env.TRENDFYR_EOD_TOKEN,previous})
+  const snapshot=randomUUID()
+  for(const page of result.pages)await db.run('INSERT INTO price_pages(snapshot,market,offset_num,created,data) VALUES(?,?,?,?,?)',snapshot,market,page.offset,started,page.data)
+  // Publish only once all pages are stored. Concurrent refreshes cannot roll dates back.
+  await db.run(`INSERT INTO price_heads(market,snapshot,asof,count,checked,failed) VALUES(?,?,?,?,?,0)
+   ON CONFLICT(market) DO UPDATE SET snapshot=excluded.snapshot,asof=excluded.asof,count=excluded.count,checked=excluded.checked,failed=0
+   WHERE (price_heads.asof IS NULL OR excluded.asof>=price_heads.asof) AND excluded.checked>=price_heads.checked AND excluded.count>=price_heads.count*0.9`,market,snapshot,result.asof,result.count,started)
+  // Keep older immutable pages briefly for readers paging through the previous version.
+  try{await db.run('DELETE FROM price_pages WHERE created<? AND snapshot NOT IN (SELECT snapshot FROM price_heads WHERE snapshot IS NOT NULL)',started-RETENTION)}catch{/* retry on the next refresh */}
+ }catch{
+  // Never replace a valid snapshot with an incomplete or failed response.
+  await db.run(`INSERT INTO price_heads(market,snapshot,asof,count,checked,failed) VALUES(?,NULL,NULL,0,?,1)
+    ON CONFLICT(market) DO UPDATE SET checked=excluded.checked,failed=1 WHERE excluded.checked>=price_heads.checked`,market,started)
+ }
+ return head(db,market)
+}
+export async function refreshMarket(db,market,force=false){
+ if(!knownMarket(market))throw Error('Unknown market')
+ if(!process.env.TRENDFYR_EOD_URL)return null
+ if(inflight.has(market))return inflight.get(market)
+ const job=refresh(db,market,force).finally(()=>inflight.delete(market))
+ inflight.set(market,job)
+ return job
+}
+export async function readPrices(db,{market,offset=0,asof,snapshot}){
+ if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!validDate(asof)||typeof snapshot!=='string'||!/^[a-f0-9-]{36}$/.test(snapshot)))throw Error('Invalid price request')
+ if(!process.env.TRENDFYR_EOD_URL)return {configured:false}
+ const current=offset?await head(db,market):await refreshMarket(db,market)
+ if(!current?.snapshot){if(offset)throw Error('Snapshot unavailable');return {configured:true,unavailable:true}}
+ const version=offset?snapshot:current.snapshot
+ const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',version,market,offset)
+ if(!page)throw Error('Snapshot page no longer available')
+ const data=JSON.parse(page.data)
+ if(offset&&data.asof!==asof)throw Error('Snapshot changed')
+ return {...data,configured:true,snapshot:version,refreshFailed:!!current.failed}
+}

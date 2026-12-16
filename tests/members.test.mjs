@@ -44,6 +44,7 @@ test('Account, billing gate, independent market revisions and logout',async()=>{
  active=true
  assert.match(await request('member'),/function tfModelPanel/)
  assert.equal((await request('session')).active,true)
+ assert.deepEqual(await request('prices',{market:'no'}),{configured:false})
  const data=[['ABC'],{ABC:[2,200]},{ABC:'Oslo'}]
  const other=[['ABC','VOLV_B'],{ABC:[1,300]},{ABC:'Stockholm'}]
  const save={owner:email,data,rev:0}
@@ -68,4 +69,17 @@ test('Account, billing gate, independent market revisions and logout',async()=>{
  await request('member',{},303)
  await request('profile',{...save,rev:1},400)
  assert.deepEqual((await request('session')).data,[[],{},{}])
+})
+test('Scheduled refresh cannot run without its secret or configured provider',async()=>{
+ const req=async authorization=>{
+  let status,result
+  await handler({url:'/api/prices-cron?market=no',method:'GET',headers:{authorization}},{setHeader(){},writeHead(n){status=n},end(x){result=JSON.parse(x)}})
+  return {status,result}
+ }
+ delete process.env.CRON_SECRET
+ assert.equal((await req('Bearer fixture')).status,403)
+ process.env.CRON_SECRET='fixture'
+ assert.equal((await req('Bearer invalid')).status,403)
+ assert.deepEqual(await req('Bearer fixture'),{status:503,result:{configured:false}})
+ delete process.env.CRON_SECRET
 })
