@@ -13,6 +13,14 @@ if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
 const stripeMode=key?.includes('_live_')?'live':'test'
 const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
 let pending
+// Complimentary access is configured on the server, never supplied by the client.
+const complimentaryEmails=new Set((process.env.TRENDFYR_COMPLIMENTARY_EMAILS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean))
+const complimentary=user=>!!user&&complimentaryEmails.has(user.email)
+async function hasAccess(user){
+ if(!user)return false
+ if(complimentary(user))return true
+ return !!(selling&&user.customer&&(await stripe('subscriptions?customer='+encodeURIComponent(user.customer)+'&status=active&price='+encodeURIComponent(price))).data.length)
+}
 const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
  const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market))'
@@ -54,10 +62,10 @@ export default async function handler(req,res){
  if(req.method==='GET'&&url.pathname==='/api/member'){
  const redirect=()=>{res.writeHead(303,{Location:'/'});res.end()}
  const id=req.headers.cookie?.match(/(?:^|; *)np=([a-f0-9]{64})(?:;|$)/)?.[1]
- if(!id||!selling)return redirect()
+ if(!id)return redirect()
  const {get}=await (pending??=storage().catch(e=>{pending=null;throw e}))
- const member=await get('SELECT customer FROM users JOIN sessions USING(email) WHERE token=? AND expires>?',digest(id),Date.now())
- if(!member?.customer||!(await stripe('subscriptions?customer='+encodeURIComponent(member.customer)+'&status=active&price='+encodeURIComponent(price))).data.length)return redirect()
+ const member=await get('SELECT users.email,customer FROM users JOIN sessions USING(email) WHERE token=? AND expires>?',digest(id),Date.now())
+ if(!(await hasAccess(member)))return redirect()
  const html=readFileSync('index.html','utf8')
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Vary':'Cookie'})
  return res.end(html)
@@ -92,7 +100,7 @@ export default async function handler(req,res){
  if(typeof p!=='string'||p.length>128)return fail()
  const hash=await derive(p,record?.salt||salt)
  if(action==='signup'){
- if(record)return fail()
+ if(record||complimentaryEmails.has(email))return fail()
  await run('INSERT INTO users(email,salt,hash) VALUES(?,?,?)',email,salt,hash)
  }else{
  if(!record||!timingSafeEqual(hash,record.hash))return fail()
@@ -110,7 +118,7 @@ export default async function handler(req,res){
  }
  if(!user)return fail('Logg inn først.')
  const {email,customer}=user
- const active=!!(selling&&customer&&(await stripe('subscriptions?customer='+customer+'&status=active&price='+price)).data.length)
+ const active=await hasAccess(user)
  if(action==='prices'){
  if(!active)return fail('Aktivt abonnement kreves.')
  const config=process.env.TRENDFYR_EOD_URL
@@ -142,7 +150,7 @@ export default async function handler(req,res){
  }
  const profile=action!=='session'||!active?null:region==='no'?await get('SELECT rev,data FROM profiles WHERE email=?',email):await get('SELECT rev,data FROM market_profiles WHERE email=? AND market=?',email,region)
  if(action==='session'&&!active)return send(200,{email,active:false,selling,live:stripeMode==='live',customer:!!customer,data:[[],{},{}],rev:0})
- if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,live:stripeMode==='live',customer:!!customer&&selling})
+ if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,complimentary:complimentary(user),selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
  const result=await stripe('billing_portal/sessions',{customer,return_url:origin})

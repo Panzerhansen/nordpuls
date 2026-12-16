@@ -895,7 +895,7 @@ function accountUI(action='login',email=''){
  await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&me.email&&!me.active)return;accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
  }
  if(signed){
- $('info').textContent=me.active?me.email+' · Aktivt abonnement · '+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Trendfyr er låst for denne kontoen.';
+ $('info').textContent=me.active?me.email+(me.complimentary?' · Permanent tilgang · ':' · Aktivt abonnement · ')+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Trendfyr er låst for denne kontoen.';
  if(me.active){
   btn(controls,'Eksporter · '+market.name,exportData)
   const scope=document.createElement('small');scope.textContent='Favoritter, posisjoner og notater lagres per marked. Tidligere felles data finnes under Norge.';controls.append(scope)

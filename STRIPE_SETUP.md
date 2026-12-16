@@ -29,3 +29,7 @@ For a restricted key, grant only the endpoints used by this app: create customer
 Checkout validates that the chosen price is active, monthly, NOK 199, and recurring. Subscription status is checked against Stripe when the account session is loaded.
 
 Production billing still needs a verified webhook endpoint for subscription lifecycle and payment-risk events before launch, plus a final full checkout/cancellation review. Do not infer successful payment from a return to the app.
+
+## Complimentary access
+
+Set `TRENDFYR_COMPLIMENTARY_EMAILS` to a comma-separated list of existing account email addresses in the server environment only. These accounts have access without a Stripe subscription; the application still requires their existing login. New signups for reserved addresses are blocked to prevent someone else from claiming the entitlement. Remove an address and redeploy to revoke complimentary access. Do not grant access to an address until the account owner has established their account.

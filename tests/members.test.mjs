@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {test} from 'node:test'
 // Run in an isolated process. Do not use a network or an external database.
-for(const name of ['VERCEL','DATABASE_URL','TRENDFYR_DATABASE_URL','TRENDFYR_EOD_URL','TRENDFYR_EOD_TOKEN'])delete process.env[name]
+for(const name of ['VERCEL','DATABASE_URL','TRENDFYR_DATABASE_URL','TRENDFYR_EOD_URL','TRENDFYR_EOD_TOKEN','TRENDFYR_COMPLIMENTARY_EMAILS'])delete process.env[name]
 Object.assign(process.env,{PORT:'8713',ORIGIN:'http://127.0.0.1:8713',DB_PATH:':memory:',STRIPE_SECRET_KEY:'sk_live_local_fixture',STRIPE_PRICE_ID:'price_fixture'})
 let active=false,price=19900
 const email='qa@example.invalid',password=randomUUID(),url='https://checkout.example.invalid/'
