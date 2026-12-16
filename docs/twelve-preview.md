@@ -17,3 +17,11 @@ Production rollout gates:
 - Run replay tests and explicit commercial approval before changing production.
 
 Run `node --test tests/twelve-data.test.mjs tests/market-data.test.mjs tests/market-ui.test.mjs` with no actual key required.
+
+## Dual-provider extension
+
+The private pilot now evaluates EQNR, DNB, NHY, VOLV_B, NOVO_B, NOKIA and AAPL using both EODHD and Twelve Data. EODHD uses exchange-suffixed identifiers; Twelve Data validates returned MIC, currency, interval and symbol. EODHD raw OHLC is multiplied by adjusted_close/close normalized to the last completed session. Supplier volume is retained. Current-day bars are excluded; age over four calendar days is marked stale (not an exchange calendar). No score is selected below the model's required history, on stale data, or when eligible same-date closes disagree by more than 2%. A whole series is selected; series from different vendors are never spliced. The EODHD response does not carry listing metadata, so exact mapping needs separate catalog validation before rollout.
+
+The selected series feeds Trendfyr's canonical model, including AAPL for diagnostic evaluation only. US is not in the member catalog. The page-construction helper checks exact expected coverage, same date and same provider for a market; it is not invoked to publish partial pilot markets. No production database writes, cron, customer quotes, or raw scores. The diagnostic caches for 24 hours per warm Vercel instance and auto-refreshes once daily while the authorized view remains open; separate instances may make additional calls. This is not a global quota limiter or a persistent worker. The EODHD free plan allows 20 calls per day and a year of history. One complete probe makes at most seven queries per provider. Run sparingly.
+
+Commercial activation remains disabled until written rights and actual exchange coverage, complete catalog mapping, dedicated preview storage, durable job scheduling, exchange calendars, rate-limit accounting and production tests are confirmed. Both provider keys alone do not establish any of these rights or capabilities.
