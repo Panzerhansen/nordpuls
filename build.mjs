@@ -6,9 +6,11 @@ function part(start,end){
  return s.slice(i,j)
 }
 const html=part('<!doctype html>','<div id=features>')+'<div hidden id=features></div></section><dialog id=account></dialog>'
+const marketIds=Object.keys(JSON.parse(part('const markets=',';/*endmarkets*/').slice('const markets='.length)))
 const js=[
 `const $=id=>document.getElementById(id),params=new URLSearchParams(location.search)
 const demoHost=location.hostname==='demo.trendfyr.no',memberHost=!demoHost
+const region=!demoHost&&${JSON.stringify(marketIds)}.includes(params.get('marked'))?params.get('marked'):'no'
 const market={examples:['EQNR','DNB','NHY']},pre='OSL:',syncQueue=Promise.resolve()
 let me=null,enabled=false,featured='EQNR'
 function closeDesk(){}`,
@@ -43,3 +45,4 @@ new Function(js)
 if(js.includes('function ranking')||js.includes('function terminal')||js.includes('function page(')||!js.includes('demoBuy'))throw Error('Check public bundle')
 mkdirSync('public',{recursive:true})
 writeFileSync('public/index.html',html+'<script>'+js+'</script></body></html>')
+
