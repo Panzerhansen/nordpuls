@@ -1,5 +1,11 @@
 <!doctype html><html lang=no><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Trendfyr · Teknisk analyse av nordiske aksjer</title><meta name="description" content="Utforsk Norden med TradingView, følg favoritter og analyser trend, støtte og motstand med Trendfyr."><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#14283c;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102537;color:white}nav,main{max-width:1380px;margin:auto;padding:0 4%}nav,.row,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{min-height:72px;gap:22px}.row{justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}nav strong{margin-right:22px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #dde5ea;border-radius:8px;padding:10px 13px;cursor:pointer}button:hover,select:hover{border-color:#079783}nav button{background:none;border:none;color:#bdcbd5;padding:11px 0;border-radius:0}nav .active{color:white;box-shadow:0 2px #5fe2bf}small,.muted{color:#66798a;font-size:13px}nav small{margin-left:auto;color:#8af1d3;border:1px solid #36625e;padding:6px 10px;border-radius:20px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:18px;margin:0;letter-spacing:-.4px}main{padding-top:28px;padding-bottom:60px}.grid{display:grid;grid-template-columns:2.25fr 1fr;gap:18px;margin:22px 0}article,dialog{background:white;border:1px solid #dfe6ec;border-radius:15px;padding:21px;min-width:0;box-shadow:0 3px 6px #16355004}article b{font-size:26px;letter-spacing:-.7px}.up{color:#008268}.down{color:#c64152}.seg{display:flex;background:#f1f4f7;border-radius:8px;padding:3px}.seg button{padding:6px 10px;background:none;font-size:13px;border:0;color:#5c7080}.seg .on{background:white;color:#102537;box-shadow:0 1px 4px #15375222}.plot{width:100%;height:228px;display:block;cursor:crosshair}.pill{background:#e3f7f0;padding:5px 9px;border-radius:6px;font-size:13px;font-weight:bold}.down.pill{background:#ffecef}.gauge{display:block;width:210px;max-width:100%;margin:12px auto 0}hr{border:none;border-top:1px solid #edf0f3;margin:16px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{padding:12px 9px;border-bottom:1px solid #edf1f4}th{color:#67798b;font-size:12px;cursor:pointer;font-weight:500;background:#f7f9fb}td:nth-child(2),th:nth-child(2){text-align:left}tbody tr{cursor:pointer}tbody tr:hover{background:#f3faf8}.star{padding:2px;border:none;background:none;font-size:21px;color:#95a5b2}.gold{color:#d99617}.badge{display:inline-grid;place-items:center;height:34px;width:34px;border-radius:50%;font-size:12px;color:white;font-weight:bold}.primary{background:#087d6b;color:white;border-color:transparent}dialog{width:min(780px,95%);color:inherit}dialog::backdrop{background:#061e34a1}p{line-height:1.6}input{max-width:100%;cursor:text}form{background:#f4f7f9;padding:14px;border-radius:10px;margin-top:15px}form input{width:105px}label{display:inline-grid;gap:5px}#filters{margin:16px 0}svg text{font:11px Arial;fill:#73869a}button:disabled{opacity:.5}footer{margin-top:20px;color:#65778a;font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}nav{gap:14px;padding-block:12px}nav strong{width:100%}nav small{position:absolute;right:4%;top:14px}article{padding:14px}.plot{height:190px}#filters>*{flex:1;min-width:120px}nav button{font-size:13px}h1{font-size:25px}}
+#account[data-auth] h2{margin:0;align-self:center}
+#account[data-auth] .authHead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#account[data-auth] form{grid-template-columns:1fr;background:transparent;padding:0}
+#account[data-auth] form button{width:100%}
+#account .switchAuth{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;border-top:1px solid #dde1ea;padding-top:16px;margin-top:8px}
+#account[data-auth] p:empty{display:none}
 </style><style>
 td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{cursor:pointer;background:#096e60;color:white;padding:11px 15px;border-radius:8px}#load:focus-within{outline:3px solid #83bbf0}#file{position:absolute;opacity:0;width:1px;height:1px}a{color:#087568}section{margin:20px 0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}#metrics b{display:block;margin:8px 0}#metrics article{padding:16px}#metrics small{display:block}summary{cursor:pointer;color:#087568;padding:10px 0}dialog{width:min(880px,96vw)}#msg{color:#ad3636}.bar{height:6px;background:#cf5f68;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#0aa283}.action{border:0;padding:0;background:none;font-weight:bold;text-align:left}.plot{height:auto}.scroll{max-height:72vh}th{position:sticky;top:0;z-index:1}iframe{width:100%;height:625px;border:none}#hint{line-height:1.65}#cards{display:flex;gap:20px;flex-wrap:wrap}#cards b{display:block;font-size:18px}#charts{margin-top:15px}@media(max-width:750px){#metrics{grid-template-columns:1fr 1fr}#metrics b{font-size:20px}main{padding:14px 3%}nav strong{width:auto}nav small{display:none}nav{gap:10px}h1{font-size:24px}#load{margin:6px 0}td:nth-child(2){max-width:138px;white-space:normal}#charts{overflow:auto}}
 #breadth,#quick{margin-bottom:18px} [hidden]{display:none!important}.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.mini button{text-align:left;padding:16px}#tools{margin-top:14px}.mini small{display:block;margin-top:6px}.mini strong{font-size:19px}.focus{color:#087568;background:#effbf7;padding:12px;border-radius:8px}#cards small{font-size:13px}.line{display:flex;overflow:hidden;height:9px;border-radius:8px;margin:15px 0}#catalog input{width:360px}#catalog article{margin:16px 0}#catalog a{font-size:13px}#quick button{font-size:13px}dialog iframe{height:425px}nav{gap:16px}@media(max-width:600px){nav{gap:10px}nav strong{width:100%}nav button{font-size:12px}#filters{display:grid;grid-template-columns:1fr 1fr}#filters>*{width:100%}table td{padding:9px 6px}#catalog td:nth-child(3){white-space:normal}.mini{grid-template-columns:1fr 1fr}.mini button{padding:10px}}#desk{margin:0 auto;padding:16px 2.2% 40px;max-width:2000px}
@@ -497,9 +503,20 @@ async function session(){
  }
  }catch{enabled=false;me=null;if(memberHost)lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
 }
-function accountUI(action='login'){
+function accountUI(action='login',email=''){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
  d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Trendfyr · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
+ const signup=action==='signup';
+ delete d.dataset.auth;
+ if(!signed){
+  d.dataset.auth=signup?'signup':'login';
+  const header=document.createElement('div');header.className='authHead';
+  header.append(d.querySelector('h2'),d.querySelector('button'));
+  d.prepend(header);
+  $('info').textContent=signup?'Velg et passord med minst 12 tegn.':'Bruk e-postadressen og passordet ditt for å logge inn.';
+ }
+ d.querySelector('h2').id='accountTitle';
+ d.setAttribute('aria-labelledby','accountTitle');
  if(!d.open)d.showModal();
  if(location.hostname==='demo.trendfyr.no'){d.close();return}
  if(!enabled){$('info').textContent='Kontoen kunne ikke kobles til akkurat nå. Prøv igjen om litt.';return}
@@ -519,9 +536,30 @@ function accountUI(action='login'){
  }
  btn(controls,'Logg ut',()=>submit('logout'));
  }
- let form=document.createElement('form');form.innerHTML=(signed?'<label>Nåværende passord<input required type=password autocomplete=current-password name=current></label>':'<label>E-post<input required type=email name=email autocomplete=username></label>')+'<label>'+(signed?'Nytt passord':'Passord')+'<input required minlength=12 maxlength=128 type=password name=password autocomplete='+(signed||action==='signup'?'new-password':'current-password')+'></label><button class=buy>'+(signed?'Endre passord':action==='signup'?'Registrer':'Logg inn')+'</button>';
+ let form=document.createElement('form');form.innerHTML=(signed?'<label>Nåværende passord<input required type=password autocomplete=current-password name=current></label>':'<label>E-post<input required type=email name=email autocomplete=username></label>')+'<label>'+(signed?'Nytt passord':'Passord')+'<input required minlength=12 maxlength=128 type=password name=password autocomplete='+(signed||action==='signup'?'new-password':'current-password')+'></label><button class=buy>'+(signed?'Endre passord':signup?'Opprett konto':'Logg inn')+'</button>';
  form.onsubmit=e=>{e.preventDefault();submit(signed?'password':action==='signup'?'signup':'login',Object.fromEntries(new FormData(form)))};
- controls.append(form);if(!signed)btn(controls,action==='signup'?'Logg inn':'Opprett konto',()=>accountUI(action==='signup'?'login':'signup'))
+ controls.append(form);
+ if(!signed){
+  const field=form.elements.email;
+  field.value=email;
+  if(signup){
+   const confirm=document.createElement('label');
+   confirm.innerHTML='Gjenta passord<input type=password required maxlength=128 autocomplete=new-password>';
+   form.querySelector('button').before(confirm);
+   const repeat=confirm.querySelector('input');
+   form.oninput=()=>repeat.setCustomValidity(repeat.value===form.elements.password.value?'':'Passordene må være like.');
+   form.addEventListener('submit',e=>{
+    form.oninput();
+    if(!repeat.reportValidity()){e.preventDefault();e.stopImmediatePropagation()}
+   },true);
+  }
+  const row=document.createElement('div');
+  row.className='switchAuth';
+  row.textContent=signup?'Har du allerede konto?':'Ny hos Trendfyr?';
+  btn(row,signup?'Logg inn':'Opprett konto',()=>accountUI(signup?'login':'signup',field.value)).type='button';
+  controls.append(row);
+  (email?form.elements.password:field).focus();
+ }
 }
 function openRoute(){
  if(location.hash.startsWith('#graf/')){openGraph();return}
