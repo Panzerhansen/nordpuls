@@ -77,7 +77,84 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 #hero.largeDemo{display:block;padding:12px 0}#hero.largeDemo>div:first-child{display:none}#hero.largeDemo #heroTV{height:65vh}
 #gate{max-width:680px;margin:auto;padding:9vh 5%}#gate .flex{flex-wrap:wrap;gap:12px}#gate a{color:#a4ecd9}
 #account{box-sizing:border-box;width:min(480px,calc(100vw - 28px));overflow-wrap:anywhere}#account form,#account input{box-sizing:border-box;min-width:0}
-</style><section id=landing hidden>
+</style><style>
+#canvasArea:has(.tfPanel){background:#f7f9fc;color:#172344;overscroll-behavior:contain}
+.tfPanel{box-sizing:border-box;width:100%;max-width:850px;margin:auto;padding:clamp(14px,3vw,34px);font:15px/1.55 system-ui;color:#172344;overflow-wrap:anywhere}
+.tfPanel h2{font:600 30px system-ui;margin:12px 0}.tfPanel h3{margin:22px 0 8px;font:600 19px system-ui}.tfPanel details{padding:14px;border:1px solid #dae2ea;border-radius:12px;background:white;margin:10px 0}
+.tfPanel summary{cursor:pointer;font-weight:650}.tfPanel .flex{flex-wrap:wrap;gap:6px}.tfPanel input{width:124px;min-width:0}.tfPanel .tfWarn,#tfHits:not(:empty){background:#ffecd6;color:#7a3b04;padding:10px}
+.tfPanel small{color:#4c6072;font:13px/1.5 system-ui}.tfPanel .tfLine{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d8e0ea;padding:8px 0;flex-wrap:wrap}
+.tfFactor{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;margin:7px 0;font-size:13px}.tfFactor div{height:10px;background:linear-gradient(90deg,#edf1f5 49.5%,#acb9c7 49.5% 50.5%,#edf1f5 50.5%);position:relative}.tfFactor i{height:100%;position:absolute}.tfFactor b{text-align:right}
+#tfStatus,#tfHits,#tfAuto{display:block;margin:8px 0}#tfLanguage{font:14px system-ui;background:#202843;color:white;border:1px solid #52627c;border-radius:18px;padding:6px 10px;max-width:105px}
+</style><script>
+(function(){
+ const langs=['no','sv','da','en','fi']
+ let lang=new URLSearchParams(location.search).get('lang')
+ if(!langs.includes(lang))try{lang=localStorage.getItem('tfLanguage')}catch{}
+ if(!langs.includes(lang))lang='no'
+ const idx=langs.indexOf(lang)
+ document.documentElement.lang=lang
+ const dict=new Map()
+ for(let line of `Logg inn|Logga in|Log ind|Sign in|Kirjaudu
+Opprett konto|Skapa konto|Opret konto|Create account|Luo tili
+Registrer|Registrera|Registrer|Register|Rekisteröidy
+Gjenta passord|Upprepa lösenord|Gentag adgangskode|Confirm password|Toista salasana
+Har du allerede konto?|Har du redan ett konto?|Har du allerede en konto?|Already have an account?|Onko sinulla jo tili?
+Ny hos Trendfyr?|Ny hos Trendfyr?|Ny hos Trendfyr?|New to Trendfyr?|Uusi käyttäjä?
+Velg et passord med minst 12 tegn.|Välj ett lösenord med minst 12 tecken.|Vælg en adgangskode på mindst 12 tegn.|Choose a password with at least 12 characters.|Valitse vähintään 12 merkkiä pitkä salasana.
+Bruk e-postadressen og passordet ditt for å logge inn.|Logga in med din e-postadress och ditt lösenord.|Log ind med din e-mail og adgangskode.|Sign in with your email and password.|Kirjaudu sähköpostiosoitteellasi ja salasanallasi.
+Passord|Lösenord|Adgangskode|Password|Salasana
+E-post|E-post|E-mail|Email|Sähköposti
+Lukk|Stäng|Luk|Close|Sulje
+Logg ut|Logga ut|Log ud|Sign out|Kirjaudu ulos
+Min side|Mitt konto|Min konto|My account|Oma tili
+Til forsiden|Till startsidan|Til forsiden|Home|Etusivu
+Kjøp i dag ↗|Köp idag ↗|Køb i dag ↗|Subscribe ↗|Tilaa nyt ↗
+199 kr per måned · Avslutt når du vil|199 NOK per månad · Avsluta när du vill|199 NOK pr. måned · Opsig når du vil|NOK 199 per month · Cancel anytime|199 NOK kuukaudessa · Peru milloin vain
+Se hvordan|Se hur|Se hvordan|See how|Katso miten
+Trendfyr fungerer.|Trendfyr fungerar.|Trendfyr virker.|Trendfyr works.|Trendfyr toimii.
+Prøv grafene for Equinor, DNB og Norsk Hydro.|Prova graferna för Equinor, DNB och Norsk Hydro.|Prøv graferne for Equinor, DNB og Norsk Hydro.|Explore charts for Equinor, DNB and Norsk Hydro.|Tutustu Equinorin, DNB:n ja Norsk Hydron kaavioihin.
+Vis større graf|Visa större graf|Vis større graf|Expand chart|Suurenna kaaviota
+Tilbake til demo|Tillbaka till demo|Tilbage til demo|Back to demo|Takaisin demoon
+Data kan være forsinket|Data kan vara fördröjda|Data kan være forsinkede|Data may be delayed|Tiedot voivat viivästyä
+Logg inn for å åpne Trendfyr.|Logga in för att öppna Trendfyr.|Log ind for at åbne Trendfyr.|Sign in to open Trendfyr.|Kirjaudu avataksesi Trendfyrin.
+Henter kontoen din …|Hämtar ditt konto …|Henter din konto …|Loading your account …|Ladataan tiliä …
+TRENDFYR · MEDLEMSOMRÅDE|TRENDFYR · MEDLEMSSIDOR|TRENDFYR · MEDLEMSOMRÅDE|TRENDFYR · MEMBERS|TRENDFYR · JÄSENET
+Du trenger et aktivt abonnement for å bruke Trendfyr.|Du behöver en aktiv prenumeration.|Du skal have et aktivt abonnement.|An active subscription is required.|Tarvitset voimassa olevan tilauksen.
+Marked|Marknad|Marked|Market|Markkinat
+Aksjesøk|Aktiesök|Aktiesøgning|Stock search|Osakehaku
+Favoritter|Favoriter|Favoritter|Favorites|Suosikit
+Portefølje|Portfölj|Portefølje|Portfolio|Salkku
+Signaler|Signaler|Signaler|Signals|Signaalit
+Modellanalyse|Modellanalys|Modelanalyse|Model analysis|Mallianalyysi
+Nyheter|Nyheter|Nyheder|News|Uutiset
+Selskap|Bolag|Selskab|Company|Yhtiö
+Sammenlign|Jämför|Sammenlign|Compare|Vertaa
+Teknisk analyse|Teknisk analys|Teknisk analyse|Technical analysis|Tekninen analyysi
+Nøkkeltall|Nyckeltal|Nøgletal|Financials|Tunnusluvut
+Kalender|Kalender|Kalender|Calendar|Kalenteri
+Markedskart|Marknadskarta|Markedskort|Heatmap|Markkinakartta
+Metode|Metod|Metode|Method|Menetelmä
+Åpne kursfil|Öppna kursfil|Åbn kursfil|Open price file|Avaa kurssitiedosto
+Åpne grafer ↗|Öppna grafer ↗|Åbn grafer ↗|Open charts ↗|Avaa kaaviot ↗
+Lagre|Spara|Gem|Save|Tallenna
+Fjern|Ta bort|Fjern|Remove|Poista
+Prøv igjen|Försök igen|Prøv igen|Retry|Yritä uudelleen`.split('\n')){let a=line.split('|');dict.set(a[0],a[idx])}
+ document.addEventListener('DOMContentLoaded',()=>{
+ const pick=document.createElement('select');pick.id='tfLanguage';pick.setAttribute('aria-label','Language')
+ for(let [i,l] of langs.entries())pick.add(new Option(['Norsk','Svenska','Dansk','English','Suomi'][i],l,false,l===lang))
+ document.querySelector('header nav')?.append(pick)
+ pick.onchange=()=>{try{localStorage.setItem('tfLanguage',pick.value)}catch{}let u=new URL(location.href);u.searchParams.set('lang',pick.value);location.assign(u)}
+ if(!idx)return
+ function translate(node){
+ if(node.nodeType===3){const val=node.data.trim(),v=dict.get(val);if(v&&v!==val&&!node.parentElement?.closest('option,script,style,textarea,input,[contenteditable]'))node.data=node.data.replace(val,v);return}
+ if(node.nodeType!==1||node.matches('style,script,option,textarea,iframe'))return
+ if(node.matches('a[href^="https://app.trendfyr.no/"],a[href="https://trendfyr.no/"]')){const u=new URL(node.href);u.searchParams.set('lang',lang);node.href=u.href}
+ for(const c of node.childNodes)translate(c)
+ }
+ translate(document.body);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)translate(n)}).observe(document.body,{subtree:true,childList:true})
+ })
+})()
+</script><section id=landing hidden>
 <div id=gate hidden><span class=tag>TRENDFYR · MEDLEMSOMRÅDE</span><h1>Trendfyr</h1><p id=gateMessage role=status></p><div class=flex><button class=buy id=gateAction></button><button id=register onclick="accountUI('signup')">Opprett konto</button><a href="https://trendfyr.no/">Til forsiden</a></div></div>
 <div id=hero><div style="padding-right:5%">
 <span class=tag>TEKNISK ANALYSE &nbsp; / &nbsp; <span id="place">NORDEN</span></span>
@@ -94,9 +171,9 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 </section>
 <dialog id=journal style="width:min(440px,94%);border:none;border-radius:16px;padding:24px"><h2 id=noteTitle></h2><textarea id=noteBody aria-label="Notat" maxlength=1500 rows=8 style="font:16px Arial;width:100%;padding:10px"></textarea><p id=noteHint></p><button id=noteSave class=primary>Lagre notat</button> <button onclick="this.closest('dialog').close()">Avbryt</button></dialog><dialog id=account></dialog>
 <main id=home><div class=row><div><h1 id=title>Oslo Børs</h1><small id=stamp>Nordiske aksjer</small></div><div class=flex><button class=primary onclick="terminal()">Åpne grafer ↗</button><button onclick="info()">Metode</button><label id=load>Åpne kursfil<input type=file id=file accept=".json"></label></div></div>
-<div id=msg role=alert></div>
+<div class=flex><button hidden id=tfChoose onclick="pickDaily()">Følg kursfil</button><small id=tfAuto></small></div><small id=tfStatus></small><div id=tfHits role=status></div><div id=msg role=alert></div>
 <section id=welcome><article><h2 id=marketName>Nordiske aksjer</h2><p id=hint>Velg en aksje for å åpne graf, indikatorer, selskapsdata og nyheter. Børsens datatilgang kan begrense enkelte grafer. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details id=guide><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg '+filename+' her. Bruk kun data du har rett til å behandle.</p></details></article></section>
-<div id=catalog hidden></div><div id=app hidden><div id=tools hidden class=row><button onclick="ranking()">Topp 50 · tre horisonter</button><small id=stored></small><button onclick="forget()">Glem kursfil</button></div><div id=metrics></div><div id=breadth></div><div id=quick class=flex></div><article><div class=row><h2 id=label></h2><button onclick="reset()">Nullstill filtre</button></div><div class=flex id=filters><input type=search placeholder="Selskap eller ticker" aria-label="Søk" oninput="list()" id=q><select id=trend aria-label=Trend onchange="list()"><option value="">Alle trender</option><option>Stigende</option><option>Fallende</option><option>Sideveis</option></select><select id=sig aria-label=Signal onchange="list()"><option value="">Alle signaler</option></select><select id=minscore aria-label=Score onchange="list()"><option value="-100">Alle scorer</option><option value="50">Score ≥ 50</option><option value="0">Score ≥ 0</option></select></div><div class=scroll><table><thead id=head></thead><tbody id=rows></tbody></table></div></article></div>
+<div id=catalog hidden></div><div id=app hidden><div id=tools hidden class=row><button onclick="studyMarket()">Historisk test</button><button onclick="ranking()">Topp 50 · tre horisonter</button><small id=stored></small><button onclick="forget()">Glem kursfil</button></div><div id=metrics></div><div id=breadth></div><div id=quick class=flex></div><article><div class=row><h2 id=label></h2><button onclick="reset()">Nullstill filtre</button></div><div class=flex id=filters><select id=tfH aria-label="Tidshorisont" onchange="sort='scoreView';dir=-1;list()"><option>Samlet</option><option>Kort</option><option>Mellomlang</option><option>Lang</option></select><input type=search placeholder="Selskap eller ticker" aria-label="Søk" oninput="list()" id=q><select id=trend aria-label=Trend onchange="list()"><option value="">Alle trender</option><option>Stigende</option><option>Fallende</option><option>Sideveis</option></select><select id=sig aria-label=Signal onchange="list()"><option value="">Alle signaler</option></select><select id=minscore aria-label=Score onchange="list()"><option value="-100">Alle scorer</option><option value="50">Score ≥ 50</option><option value="0">Score ≥ 0</option></select></div><div class=scroll><table><thead id=head></thead><tbody id=rows></tbody></table></div></article></div>
 <section id=market hidden><h2>Nordiske aksjer</h2><p class=muted>Markedsoversikt fra TradingView · Separat datakilde med egen dekning og forsinkelse.</p></section>
 <footer>Aksjekatalog · TradingView og <a href="https://live.euronext.com/en/markets/oslo/equities/euronext/list">Euronext Oslo</a>. Kursfiler · Yahoo Finance. Teknisk analyse til informasjon. Ingen ordre sendes. Prøveporteføljen og favoritter lagres lokalt.</footer></main><section id=desk hidden>
 <div class=deskhead>
@@ -115,6 +192,225 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 <dialog id=modal></dialog>
 <script type="application/json" id="snapshot"></script><script>'use strict';
 // Dates are exchange sessions. Last bar never contributes to its own breakout threshold.
+function modelAt(b){
+ const horizons=[analyse(b.slice(-120),40),analyse(b.slice(-378),120),analyse(b.slice(-756),250)]
+ const h=horizons.map(o=>o.c)
+ return {horizons,total:h.every(Number.isFinite)?Math.round((h[0]+2*h[1]+h[2])/4):null}
+}
+function measure(b){
+ const last=b.at(-1)?.[3],prices=b.map(v=>v[3]),mean=a=>a.reduce((n,x)=>n+x,0)/a.length
+ const returns=n=>b.length>n?100*(last/b.at(-1-n)[3]-1):null
+ const vol=n=>{
+ if(b.length<=n)return null
+ const d=b.slice(-n).map((r,i)=>Math.log(r[3]/b[b.length-n-1+i][3])),avg=mean(d)
+ return Math.sqrt(d.reduce((v,r)=>v+(r-avg)**2,0)/(n-1))*Math.sqrt(252)*100
+ }
+ let peak=0,draw=0
+ for(const p of prices.slice(-252)){peak=Math.max(peak,p);draw=Math.min(draw,100*(p/peak-1))}
+ let turnover=b.slice(-21).map(r=>r[3]*r[4]).sort((a,b)=>a-b)
+ return {changes:[1,5,21,63,252].map(returns),vol:vol(21),draw:b.length>=252?draw:null,liq:turnover.length===21?turnover[10]:null,ma:[20,50,200].map(n=>b.length>=n?mean(prices.slice(-n)):null)}
+}
+function pattern(b){
+ if(b.length<65)return []
+ const out=[],z=b.slice(-125),n=z.length,p=z[n-1][3],prev=z[n-2][3]
+ for(const sign of [1,-1]){
+ const top=sign===1?1:2,low=3-top,v=(i,k)=>z[i][k]*sign
+ const piv=[]
+ for(let i=4;i<n-5;i++){
+ if(z.slice(i-4,i+5).every(r=>sign*r[top]<=v(i,top))&&v(i-1,top)<v(i,top))piv.push(i)
+ }
+ const trough=(a,c)=>Math.min(...z.slice(a+1,c).map(r=>sign*r[low]))
+ const add=(name,neck,high)=>{
+ if(!(high>neck&&sign*p<neck&&sign*prev>=neck&&sign*(2*neck-high)>0))return
+ out.push({name,neck:sign*neck,target:sign*(2*neck-high)})
+ }
+ if(piv.length>=2){
+ let [a,c]=piv.slice(-2),neck=trough(a,c),u=v(a,top),w=v(c,top)
+ if(c-a>=10&&Math.abs(u-w)<=.025*p&&Math.min(u,w)-neck>=.05*p&&z.slice(c+1,-1).every(r=>r[3]*sign>=neck))add(sign>0?'Dobbel topp':'Dobbel bunn',neck,(u+w)/2)
+ }
+ if(piv.length>=3){
+ let [a,h,c]=piv.slice(-3),l=trough(a,h),r=trough(h,c),neck=(l+r)/2
+ if(h-a>=6&&c-h>=6&&Math.abs(l-r)<.025*p&&Math.abs(v(a,top)-v(c,top))<.035*p&&v(h,top)>Math.max(v(a,top),v(c,top))+.04*p&&z.slice(c+1,-1).every(row=>sign*row[3]>=neck))add(sign>0?'Hode og skuldre':'Omvendt hode og skuldre',neck,v(h,top))
+ }
+ }
+ const box=z.slice(-41,-1),hi=Math.max(...box.map(r=>r[1])),lo=Math.min(...box.map(r=>r[2]))
+ const touched=(i,level)=>{let seen=-8,k=0;box.forEach((r,j)=>{if(j-seen>=5&&Math.abs(r[i]-level)<.012*p){k++;seen=j}});return k>=2}
+ if(hi/lo<=1.18&&hi/lo>=1.05&&touched(1,hi)&&touched(2,lo)&&(p>hi||p<lo))out.push({name:'Rektangel',neck:p>hi?hi:lo,target:p>hi?2*hi-lo:2*lo-hi})
+ return out
+}
+function testHistory(b){
+ let results=[]
+ for(let end=b.length-21;end>=250&&results.length<12;end-=21){
+ const v=modelAt(b.slice(0,end)).total
+ if(v!=null)results.push([b[end-1][0],v,100*(b[end+20][3]/b[end-1][3]-1)])
+ }
+ return results
+}
+function tfScenario(b,p){
+ const [d,h,l,,volume,o]=b.at(-1)
+ return modelAt([...b.slice(0,-1),[d,Math.max(h,p),Math.min(l,p),p,volume,o]])
+}
+function stale(day){
+ if(!day)return true
+ let d=new Date(),parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d)
+ let p=Object.fromEntries(parts.map(x=>[x.type,x.value])),now=p.year+'-'+p.month+'-'+p.day
+ if(day>now)return true
+ let last=new Date(now+'T00:00:00Z')
+ if(+p.hour<19)last.setUTCDate(last.getUTCDate()-1)
+ while([0,6].includes(last.getUTCDay()))last.setUTCDate(last.getUTCDate()-1)
+ return day<last.toISOString().slice(0,10)
+}
+const tfLang=()=>document.documentElement.lang.split('-')[0]
+function tr(no,sv,da,en,fi){return ({sv,da,en,fi})[tfLang()]||no}
+function verdict(c){if(tfLang()!=='fi'&&typeof grade==='function')return grade(c,Math.max(0,['no','en','sv','da'].indexOf(tfLang())));return c==null?'—':c>50?tr('Klart positiv','Starkt positiv','Klart positiv','Strongly positive','Selvästi positiivinen'):c>25?tr('Positiv','Positiv','Positiv','Positive','Positiivinen'):c< -50?tr('Klart negativ','Starkt negativ','Klart negativ','Strongly negative','Selvästi negatiivinen'):c< -25?tr('Negativ','Negativ','Negativ','Negative','Negatiivinen'):tr('Nøytral','Neutral','Neutral','Neutral','Neutraali')}
+function tfStats(){
+ const usable=db.filter(x=>x.total!=null),fresh=!stale(latest)
+ $('tfStatus').textContent=(fresh?'Siste kursdato ':'Historisk visning · kontroller børsdag og helligdager · ')+date(latest)+' · '+usable.length+' av '+symbols.length+' med totalscore · '+db.length+' i filen'
+ const hits=[]
+ for(const x of usable){
+ let a=readRule(x.t)
+ if(!a||!fresh||a.day>=x.day)continue
+ const v=a.kind==='Kurs'?x.p:x.total
+ if(a.up?v>=a.value:v<=a.value)hits.push(x.t+' · '+a.kind+' '+(a.up?'≥':'≤')+' '+a.value)
+ }
+ $('tfHits').textContent=hits.length?'Aktive varsler ved siste sluttkurs · '+hits.join('   |   '):''
+}
+function ruleKey(t){return ['trendfyr','rule',me?.email||'local',region,t].join(':')}
+function readRule(t){try{return JSON.parse(localStorage.getItem(ruleKey(t)))}catch{return null}}
+function tfModelPanel(root,x){
+ root.style.overflow='auto';$('caption').textContent='Trendfyr · v1.1 · '+tr('Teknisk modell, ikke et kursmål','Teknisk modell, ingen riktkurs','Teknisk model, ikke et kursmål','Technical model, not a price target','Tekninen malli, ei tavoitehinta')
+ const div=document.createElement('div');div.className='tfPanel';root.replaceChildren(div)
+ function el(tag,t,parent=div){let e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+ function line(name,v){let r=el('div','');r.className='tfLine';el('span',name,r);el('strong',v,r)}
+ const num=n=>Number.isFinite(n)?n.toLocaleString(tfLang()==='no'?'nb':tfLang(),{maximumFractionDigits:2}):'—'
+ const pc=n=>n==null?'—':num(n)+' %'
+ const hNames=tr(['Kort','Mellomlang','Lang'],['Kort','Medellång','Lång'],['Kort','Mellemlang','Lang'],['Short','Medium','Long'],['Lyhyt','Keskipitkä','Pitkä'])
+ const actions=el('div','');actions.className='flex'
+ for(let k of ['Nyheter','Nøkkeltall','Teknisk analyse','Kalender'])btn(actions,k,()=>showModule(k))
+ if(!x?.bars?.length){el('h2',tr('Mangler kurshistorikk','Kurshistorik saknas','Mangler kurshistorik','Price history unavailable','Kurssihistoria puuttuu'));el('p','Velg en kursfil for '+market.name+'. TradingView-visningene er tilgjengelige over.');btn(div,'Åpne kursfil',()=>$('file').click());btn(div,'Metode',info);return}
+ let b=x.bars,r=modelAt(b),y=measure(b),p=x.p,old=modelAt(b.slice(0,-1)),mid=r.horizons[1]
+ el('small',x.t+' · '+date(x.day)+' · '+num(p)+' '+currency+' · '+b.length+' obs.')
+ if(stale(x.day)||x.day!==latest)el('p',tr('Historiske data. Kontroller datoen.','Historiska data. Kontrollera datum.','Historiske data. Tjek datoen.','Historical data. Check the date.','Historialliset tiedot. Tarkista päiväys.')).className='tfWarn'
+ el('h2',verdict(r.total)+' · '+num(r.total)+' / 100')
+ if(r.total==null)el('p',b.length<250?'Minst 250 observasjoner kreves for samlet score.':mid.sig+' · Ingen samlet score.')
+ else{
+ const delta=old.total==null?null:r.total-old.total
+ line(tr('Endring fra forrige handel','Ändring från föregående handel','Ændring fra forrige handel','Change since previous session','Muutos edelliseen päivään'),num(delta))
+ const order=r.horizons.map((a,i)=>[a.c,i]).sort((a,b)=>b[0]-a[0])
+ const best=hNames[order[0][1]],worst=hNames[order[2][1]]
+ el('p',order[0][0]===order[2][0]?tr('Lik score på alle horisonter.','Samma poäng på alla horisonter.','Samme score på alle horisonter.','Identical scores across horizons.','Sama pistemäärä kaikilla aikaväleillä.'):tr('Sterkest: '+best+'. Svakest: '+worst+'.','Starkast: '+best+'. Svagast: '+worst+'.','Stærkest: '+best+'. Svagest: '+worst+'.','Strongest: '+best+'. Weakest: '+worst+'.','Vahvin: '+best+'. Heikoin: '+worst+'.'))
+ }
+ const factors=tr(['Trend','Momentum','Volum','Nivåavstand','Signal'],['Trend','Momentum','Volym','Nivåavstånd','Signal'],['Trend','Momentum','Volumen','Niveauafstand','Signal'],['Trend','Momentum','Volume','Level distance','Signal'],['Trendi','Momentum','Volyymi','Etäisyys','Signaali'])
+ for(let [i,o] of r.horizons.entries()){
+ const d=el('details','');d.open=i===1
+ el('summary',hNames[i]+' · '+[40,120,250][i]+' × '+[25,50,25][i]+' %  |  '+num(o.c)+'  '+verdict(o.c),d)
+ if(!o.parts){el('p',o.sig,d);continue}
+ const strongest=o.parts.map((v,j)=>[v,j]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0]
+ el('p',tr('Største bidrag','Största bidrag','Største bidrag','Largest contribution','Suurin vaikutus')+' · '+factors[strongest[1]]+' '+num(strongest[0])+' / '+[45,15,15,15,10][strongest[1]]+' · R² '+num(o.r2)+' · RSI21 '+num(o.rs),d)
+ o.parts.forEach((v,j)=>{let row=el('div','',d);row.className='tfFactor';el('span',factors[j],row);let bar=el('div','',row);let mark=el('i','',bar);mark.style.width=Math.abs(v)/45*50+'%';mark.style.left=(50+Math.min(0,v)/45*50)+'%';mark.style.background=v<0?'#be493c':'#00765d';el('b',num(v),row)})
+ const dif=o.parts.map((v,j)=>v-(old.horizons[i].parts?.[j]??v)),k=dif.map(Math.abs).indexOf(Math.max(...dif.map(Math.abs)))
+ if(Math.abs(dif[k])>=.1)el('p','Δ '+factors[k]+' '+num(dif[k])+' · '+date(b.at(-2)[0])+' → '+date(x.day),d)
+ }
+ el('h3',tr('Kurs og nivåer','Kurs och nivåer','Kurs og niveauer','Price and levels','Kurssi ja tasot'))
+ for(const [k,v] of [[tr('Støtte','Stöd','Støtte','Support','Tuki'),mid.sup],[tr('Motstand','Motstånd','Modstand','Resistance','Vastus'),mid.res]])line(k,v?num(v)+' · '+pc(100*(v/p-1)):'—')
+ line('ATR14 · '+mid.sig,num(mid.a))
+ if(mid.parts){
+ const explanation=el('details','')
+ el('summary',tr('Hvorfor denne scoren?','Varför denna poäng?','Hvorfor denne score?','Why this score?','Miksi tämä pistemäärä?'),explanation)
+ if(typeof reportFor==='function'&&tfLang()!=='fi')el('div','',explanation).innerHTML=reportFor(x,Math.max(0,['no','en','sv','da'].indexOf(tfLang())))
+ else el('p','Trendin suunta ja vahvuus, suhteellinen voima, volyymi, etäisyys tuki- ja vastustasoihin sekä viimeisin signaali muodostavat pistemäärän.',explanation)
+}
+for(let z of pattern(b))el('p',z.name+' · '+date(x.day)+' · Brudd '+num(z.neck)+'. Målt nivå '+num(z.target)+'. Tilbake over eller under bruddnivået i motsatt retning svekker signalet. Ingen ekstra poeng.')
+ if(r.total!=null){
+ el('h3',tr('Prøv en sluttkurs','Testa en slutkurs','Prøv en lukkekurs','Simulate a close','Kokeile päätöskurssia'))
+ let controls=el('div','');controls.className='flex'
+ let input=el('input','',controls);input.type='number';input.step='any';input.min='0';input.value=+p.toFixed(6);input.setAttribute('aria-label',currency)
+ let result=el('p','');function run(){let v=input.valueAsNumber;if(!Number.isFinite(v)||v<=0||v>p*100)return result.textContent='—';let u=tfScenario(b,v);result.textContent=num(v)+' '+currency+' → '+num(u.total)+' · '+verdict(u.total)+' | Δ '+(u.total==null?'—':num(u.total-r.total))}
+ input.oninput=run;for(let n of [-5,0,5])btn(controls,n+' %',()=>{input.value=+(p*(1+n/100)).toFixed(6);run()});run()
+ el('small',tr('Samme dag og volum. Høy/lav utvides ved behov.','Samma dag och volym. Högsta/lägsta justeras vid behov.','Samme dag og volumen. Dagens interval udvides efter behov.','Same session and volume. Range expands if needed.','Sama päivä ja volyymi. Vaihteluväli laajenee tarvittaessa.'))
+ }
+ el('h3',tr('Risiko og omsetning','Risk och omsättning','Risiko og omsætning','Risk and turnover','Riski ja vaihto'))
+ line('σ 21 × √252',pc(y.vol));line('Maks. fall · 252',pc(y.draw));line('Median · 21 · '+currency,num(y.liq))
+ line('SMA 20 / 50 / 200',y.ma.map(num).join(' / '))
+ line('Δ 1 / 5 / 21 / 63 / 252',y.changes.map(pc).join(' · '))
+ const season=el('details','')
+ el('summary',tr('Kalendermåneder','Kalendermånader','Kalendermåneder','Calendar months','Kalenterikuukaudet'),season)
+ const monthly=new Map()
+ for(const bar of b)monthly.set(bar[0].slice(0,7),bar[3])
+ const data=Array.from(monthly),byMonth=Array.from({length:12},()=>[])
+ for(let i=1;i<data.length-1;i++){
+ let month=Number(data[i][0].slice(5))-1
+ const dt=new Date(data[i][0]+'-01T00:00:00Z');dt.setUTCMonth(dt.getUTCMonth()-1)
+ if(data[i-1][0]===dt.toISOString().slice(0,7))byMonth[month].push(100*(data[i][1]/data[i-1][1]-1))
+ }
+ for(let [i,v] of byMonth.entries())if(v.length)el('div',new Date(2020,i,1).toLocaleString(tfLang(),{month:'long'})+' · '+pc(v.reduce((a,c)=>a+c,0)/v.length)+' · n='+v.length,season)
+ el('small','Snitt for avsluttede måneder i filen. Lite utvalg, ingen prognose.',season)
+ const history=el('details','');el('summary',tr('Historisk test','Historiskt test','Historisk test','Historical test','Historiallinen testi')+' · 21',history)
+ history.ontoggle=()=>{if(!history.open||history.dataset.done)return;history.dataset.done='1';let a=testHistory(b)
+ el('p','Dato · score den dagen · endring neste 21 handelsdager. Opptil 12 adskilte perioder, uten kostnader eller indeksjustering. N = '+a.length,history)
+ for(let [d,c,v] of a)el('div',date(d)+' · '+num(c)+' → '+pc(v),history)}
+ el('h3',tr('Varsel på denne enheten','Bevakning på denna enhet','Varsel på denne enhed','Alert on this device','Hälytys tällä laitteella'))
+ let a=readRule(x.t),box=el('div','');box.className='flex'
+ let kind=el('select','',box),dir=el('select','',box),limit=el('input','',box)
+ for(let name of ['Kurs','Score'])kind.add(new Option(name,name));for(let name of ['≥','≤'])dir.add(new Option(name,name))
+ kind.value=a?.kind||'Kurs';dir.selectedIndex=a?.up===false?1:0;limit.type='number';limit.step='any';limit.value=a?.value??+p.toFixed(5)
+ let msg=el('small','Kontrolleres ved neste kursoppdatering i appen. Ingen e-post.')
+ btn(box,'Lagre',()=>{if(!Number.isFinite(limit.valueAsNumber)||(kind.value==='Kurs'?limit.valueAsNumber<=0:Math.abs(limit.valueAsNumber)>100)){msg.textContent='Ugyldig grense';return}
+ try{localStorage.setItem(ruleKey(x.t),JSON.stringify({kind:kind.value,value:limit.valueAsNumber,up:dir.selectedIndex===0,day:x.day}));msg.textContent='Lagret på denne enheten.'}catch{msg.textContent='Lagring utilgjengelig'}})
+ btn(box,'Fjern',()=>{localStorage.removeItem(ruleKey(x.t));msg.textContent='Fjernet';tfStats()})
+ el('hr','');btn(div,'Metode',info)
+}
+let autoFile=null,autoTime=0,autoBusy=false
+async function readDaily(){
+ if(!autoFile||autoBusy||document.hidden||memberHost&&!me?.active)return
+ autoBusy=true
+ try{
+ let file=await autoFile.getFile()
+ if(file.lastModified===autoTime)return
+ if(file.size>64000000)throw Error()
+ const data=JSON.parse(await file.text())
+ const end=data.stocks.map(x=>x.bars.at(-1)?.[0]).filter(Boolean).sort().at(-1)
+ if(!end||latest&&end<latest)throw Error()
+ const reopen=!$('desk').hidden,view=moduleName,cur=active
+ load(data);await cache(data);autoTime=file.lastModified
+ if(reopen)terminal(cur,view)
+ $('tfAuto').textContent='Følger '+file.name+' · '+date(end)
+ }catch{$('tfAuto').textContent='Kunne ikke lese oppdatert fil. Beholder siste gyldige visning.'}
+ finally{autoBusy=false}
+}
+async function pickDaily(){
+ if(autoFile){autoFile=null;autoTime=0;$('tfAuto').textContent='Oppdatering stoppet';$('tfChoose').textContent='Følg kursfil';return}
+ try{
+ const [f]=await window.showOpenFilePicker({multiple:false,types:[{description:'Trendfyr JSON',accept:{'application/json':['.json']}}]})
+ autoFile=f;$('tfChoose').textContent='Stopp oppdatering';await readDaily()
+ }catch(e){if(e.name!=='AbortError')$('tfAuto').textContent='Bruk Åpne kursfil i denne nettleseren.'}
+}
+function studyMarket(){
+ const snapshot=db.slice(),day=latest
+ m.innerHTML='<div class=row><h2>Historisk test · 21 handelsdager</h2>'+closeBtn+'</div><p id=studyStatus></p><div id=studyTable></div><p>Inntil 12 perioder per aksje. Score ved første sluttkurs sammenholdes med endringen til sluttkurs 21 observasjoner senere. Ingen fremtidige kurser inngår i scoren. Dagens aksjeutvalg, uten handelskostnader og indeksjustering. Historiske resultater gir ingen garanti.</p>'
+ m.showModal()
+ let status=$('studyStatus'),table=$('studyTable'),i=0,groups=[[],[],[],[],[]]
+ function chunk(){
+ if(!m.open||!status.isConnected)return
+ for(let j=0;j<3&&i<snapshot.length;j++,i++){
+ const row=snapshot[i];if(row.day!==day)continue
+ for(const [,v,r] of testHistory(row.bars))groups[v< -50?0:v< -25?1:v<=25?2:v<=50?3:4].push(r)
+ }
+ status.textContent=i+' / '+snapshot.length+' · '+date(day)
+ if(i<snapshot.length)return setTimeout(chunk,5)
+ table.className='scroll'
+ table.innerHTML='<table><thead><tr><th>Score</th><th>Antall</th><th>Snitt</th><th>Median</th><th>Andel opp</th></tr></thead><tbody>'+groups.map((g,k)=>{
+ g.sort((a,b)=>a-b);let n=g.length
+ return '<tr><td>'+['−100 … −51','−50 … −26','−25 … 25','26 … 50','51 … 100'][k]+'</td><td>'+n+'</td>'+(n?[g.reduce((a,b)=>a+b,0)/n,(g[Math.floor(n/2)]+g[Math.floor((n-1)/2)])/2,100*g.filter(x=>x>0).length/n].map(v=>'<td>'+v.toFixed(2)+' %</td>').join(''):'<td colspan=3>—</td>')+'</tr>'}).join('')+'</tbody></table>'
+ }
+ setTimeout(chunk,10)
+}
+function modelSetup(){
+ $('tfChoose').hidden=!window.showOpenFilePicker
+ document.addEventListener('visibilitychange',readDaily)
+ setInterval(readDaily,300000)
+}
+
 function analyse(b,windowSize=120){
  const n=b.length, c=b.map(r=>r[3]),p=c[n-1],prev=c[n-2],mean=a=>a.reduce((v,w)=>v+w,0)/a.length,clip=x=>Math.max(-1,Math.min(1,x));
  const out={p,d:n>1?100*(p/prev-1):null,day:b[n-1]?.[0],c:null,sig:'Kort historikk',trend:'—',sup:null,res:null,rs:null};
@@ -154,7 +450,7 @@ function analyse(b,windowSize=120){
  out.trend=r2>.25&&ann>.1?'Stigende':r2>.25&&ann<-.1?'Fallende':'Sideveis';
  out.fit=[Math.exp(m-((windowSize-1)/2)*slope),Math.exp(m+((windowSize-1)/2)*slope)];
  out.r2=r2;
- if(!locked&&a>0&&b.at(-1)[4])out.c=Math.round(15*clip((rs-50)/25)+45*Math.tanh(ann/.35)*r2+15*Math.tanh(2*Math.log((vu+1)/(vd+1)))+15*clip(((out.res?out.res-p:4*a)-(out.sup?p-out.sup:4*a))/(4*a))+({'Brudd opp':10,'Brudd ned':-10,'Test av støtte':5,'Test av motstand':-5}[sig]||0));
+ if(!locked&&a>0&&b.at(-1)[4]){out.parts=[45*Math.tanh(ann/.35)*r2,15*clip((rs-50)/25),15*Math.tanh(2*Math.log((vu+1)/(vd+1))),15*clip(((out.res?out.res-p:4*a)-(out.sup?p-out.sup:4*a))/(4*a)),({'Brudd opp':10,'Brudd ned':-10,'Test av støtte':5,'Test av motstand':-5}[sig]||0)];out.c=Math.round(out.parts.reduce((sum,v)=>sum+v,0))}
  return out
 }
 if(typeof module!=='undefined')module.exports=analyse;
@@ -187,7 +483,7 @@ function marketMenu(){
  $('marketName').textContent=market.name+' i TradingView'
  $('guide').innerHTML='<summary>Hent sluttkurser</summary><p>'+(['no','se','dk','fi','is'].includes(region)?'Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/nordic.py">nordic.py</a> og <a href="https://github.com/Panzerhansen/nordpuls/blob/main/index.html">index.html</a> til samme mappe. Kjør <code>python3 nordic.py '+region+'</code> etter kl. 18 norsk tid. Åpne '+filename+'. Bruk kun data du har rett til å behandle.':'Her vises TradingView-grafer. Automatisk kurshistorikk er ikke tilgjengelig for dette utvalget.')+'</p>'
 }
-let db=[],mode=0,sort='c',dir=-1,selected,days=378,levels=true,fav=[],hold={},latest='';
+let db=[],mode=0,sort='scoreView',dir=-1,selected,days=378,levels=true,fav=[],hold={},latest='';
 const m=$('modal'),closeBtn='<button onclick="m.close()">Lukk ×</button>',fmt=n=>n==null?'—':n<10?n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:4}):money(n),date=d=>d?d.split('-').reverse().join('.'):'—',distance=(v,p)=>v==null?'—':fmt(v)+'<small>'+pct((v/p-1)*100)+'</small>';
 let featured=market.examples[0],me=null,enabled=false,selling=false;let notes={},syncQueue=Promise.resolve(),syncIssue=false
 function guest(){
@@ -234,7 +530,7 @@ function load(data){
  latest=rows.map(x=>x.day).filter(Boolean).sort().at(-1);
  if(!latest||new Set(rows.map(x=>x.t)).size!==rows.length)throw Error();
  for(let x of rows)if(x.day!==latest){x.sig='Eldre kurs';x.c=x.total=null}
- db=rows;dashboard();$('stamp').textContent=marketName+' · Siste handelsdato '+date(latest)+' · '+db.length+' noteringer';
+ db=rows;tfStats();dashboard();$('stamp').textContent=marketName+' · Siste handelsdato '+date(latest)+' · '+db.length+' noteringer';
  $('sig').innerHTML='<option value="">Alle signaler</option>'+[...new Set(db.map(x=>x.sig))].sort().map(s=>'<option>'+s+'</option>').join('');
  $('welcome').hidden=$('market').hidden=true;$('app').hidden=false;$('msg').textContent='';page(mode)
 }
@@ -244,13 +540,14 @@ let up=0,dn=0,cost=0,value=0;
 for(let x of db){if(x.day===latest){if(x.d>0)up++;if(x.d<0)dn++}if(hold[x.t]&&x.p){cost+=hold[x.t][1];value+=hold[x.t][0]*x.p}}
 let metrics=i===3?[['Verdi',money(value)],['Kostpris',money(cost)],['Resultat',money(value-cost)],['Avkastning',cost?pct(100*(value/cost-1)):'—']]:[['Siste dato',db.filter(x=>x.day===latest&&x.p).length+' / '+db.length],['Opp / ned','<span class=up>'+up+'</span> / <span class=down>'+dn+'</span><div class=bar><div style="width:'+100*up/(up+dn||1)+'%"></div></div>'],['Brudd opp',db.filter(x=>x.sig==='Brudd opp').length],['Brudd ned',db.filter(x=>x.sig==='Brudd ned').length]];
 $('metrics').innerHTML=metrics.map(([k,v])=>'<article><small>'+k+'</small><b>'+v+'</b></article>').join('');reset()}
-function reset(){$('q').value='';document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);sort='c';dir=-1;list()}
+function reset(){$('q').value='';document.querySelectorAll('#filters select').forEach(e=>e.selectedIndex=0);sort='scoreView';dir=-1;list()}
 function star(i){let t=db[i].t;fav=fav.includes(t)?fav.filter(v=>v!=t):fav.concat(t);save();list()}
 function list(){
- let a=db.filter(x=>(mode!==4||/^(Brudd|Test av)/.test(x.sig))&&(mode!==2||fav.includes(x.t))&&(mode!==3||hold[x.t])&&(x.n+' '+x.t).toLowerCase().includes($('q').value.trim().toLowerCase())&&['trend','sig'].every(k=>!$(k).value||x[k]===$(k).value)&&($('minscore').value==-100||x.c!=null&&x.c>=+$('minscore').value)).sort((x,y)=>x[sort]==null?y[sort]==null?0:1:y[sort]==null?-1:dir*(typeof x[sort]=='string'?x[sort].localeCompare(y[sort]):x[sort]-y[sort]));
+ const h=$('tfH').selectedIndex;for(let x of db)x.scoreView=x.day!==latest?null:h?x.horizons[h-1]:x.total;
+ let a=db.filter(x=>(mode!==4||/^(Brudd|Test av)/.test(x.sig))&&(mode!==2||fav.includes(x.t))&&(mode!==3||hold[x.t])&&(x.n+' '+x.t).toLowerCase().includes($('q').value.trim().toLowerCase())&&['trend','sig'].every(k=>!$(k).value||x[k]===$(k).value)&&($('minscore').value==-100||x.scoreView!=null&&x.scoreView>=+$('minscore').value)).sort((x,y)=>x[sort]==null?y[sort]==null?0:1:y[sort]==null?-1:dir*(typeof x[sort]=='string'?x[sort].localeCompare(y[sort]):x[sort]-y[sort]));
  $('label').textContent='Aksjer ('+a.length+')';
- $('head').innerHTML='<tr><th></th>'+Object.entries({n:'Selskap',p:'Kurs',d:'Endring',c:'Score',sup:'Støtte',res:'Motstand',trend:'Trend',sig:'Signal',day:'Dato'}).map(([k,v])=>'<th onclick="dir=sort==\''+k+'\'?-dir:-1;sort=\''+k+'\';list()">'+v+(sort===k?dir===1?' ↑':' ↓':'')+'</th>').join('')+(mode===3?'<th>Verdi</th><th>Resultat</th>':'')+'</tr>';
- $('rows').innerHTML=a.map(x=>{let f=fav.includes(x.t),v=hold[x.t];return '<tr onclick="terminal(' + x.i + ')"><td><button aria-label="Favoritt '+x.t+'" class="star '+(f?'gold':'')+'" onclick="event.stopPropagation();star('+x.i+')">'+(f?'★':'☆')+'</button></td><td><button class=action>'+x.n+'<small>'+x.t+'</small></button></td><td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.c==null?'—':'<span class="pill '+(x.c>=0?'up':'down')+'">'+x.c+'</span>')+'</td><td>'+distance(x.sup,x.p)+'</td><td>'+distance(x.res,x.p)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>'+(mode===3?'<td>'+money(v[0]*x.p)+'</td><td>'+pct((v[0]*x.p/v[1]-1)*100)+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan=11 style="text-align:center;padding:30px">'+(mode===2?'Trykk på stjernen ved en aksje i Marked for å følge den.':mode===3?'Åpne en aksje fra Marked og velg Simuler kjøp.':'Ingen treff. Prøv andre filtre.')+'</td></tr>'
+ $('head').innerHTML='<tr><th></th>'+Object.entries({n:'Selskap',p:'Kurs',d:'Endring',scoreView:'Score · '+$('tfH').selectedOptions[0].textContent,sup:'Støtte',res:'Motstand',trend:'Trend',sig:'Signal',day:'Dato'}).map(([k,v])=>'<th onclick="dir=sort==\''+k+'\'?-dir:-1;sort=\''+k+'\';list()">'+v+(sort===k?dir===1?' ↑':' ↓':'')+'</th>').join('')+(mode===3?'<th>Verdi</th><th>Resultat</th>':'')+'</tr>';
+ $('rows').innerHTML=a.map(x=>{let f=fav.includes(x.t),v=hold[x.t];return '<tr onclick="terminal(' + x.i + ',&quot;Modellanalyse&quot;)"><td><button aria-label="Favoritt '+x.t+'" class="star '+(f?'gold':'')+'" onclick="event.stopPropagation();star('+x.i+')">'+(f?'★':'☆')+'</button></td><td><button class=action>'+x.n+'<small>'+x.t+'</small></button></td><td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.scoreView==null?'—':'<span class="pill '+(x.scoreView>=0?'up':'down')+'">'+x.scoreView+'</span>')+'</td><td>'+distance(x.sup,x.p)+'</td><td>'+distance(x.res,x.p)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>'+(mode===3?'<td>'+money(v[0]*x.p)+'</td><td>'+pct((v[0]*x.p/v[1]-1)*100)+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan=11 style="text-align:center;padding:30px">'+(mode===2?'Trykk på stjernen ved en aksje i Marked for å følge den.':mode===3?'Åpne en aksje fra Marked og velg Simuler kjøp.':'Ingen treff. Prøv andre filtre.')+'</td></tr>'
 }
 function openStock(i){selected=db[i];detail(378)}
 function plot(x){
@@ -271,7 +568,7 @@ function detail(n){
  let calc=()=>$('total').textContent='Sum '+money($('qty').value*$('price').value)+ ' '+currency;calc();$('buy').oninput=calc;$('buy').onsubmit=e=>{e.preventDefault();let k=+$('qty').value;hold[x.t]=[(v?.[0]||0)+k,(v?.[1]||0)+k*$('price').value];done()}
 }
 function done(){save();m.close();page(3)}
-function info(){m.innerHTML='<div class=row><h2>Slik beregnes analysene</h2>'+closeBtn+'</div><p>'+marketName+'. Kursfilen er et øyeblikksbilde. Sammenlign datoene før bruk. Kursene er justert for kapitalhendelser og skalert til siste sluttkurs. Endring måles mot foregående justerte kurs.</p><p>Støtte og motstand bygger på vendepunkter med 5 og 15 dager på hver side gjennom opptil 500 dager. Vi grupperer innenfor det største av 2 % og én ATR, vekter volum og alder og krever to ulike dager med samlet vekt minst 2,5. Strek betyr manglende nivå eller data.</p><p>Brudd krever sluttkurs mer enn 0,25 ATR forbi forrige nivå. Test krever ny kontakt innen 0,35 ATR. ATR måler gjennomsnittlig sant handelsspenn over 14 dager. Lav aktivitet og eldre datoer kan stoppe signaler.</p><p>Tabellen bruker 18 måneder. Kort, middels og lang graf bruker henholdsvis 40, 120 og 250 dagers logaritmisk regresjon med R² over 0,25 og annualisert endring over +10 % eller under −10 %. Score fra −100 til 100 kombinerer RSI (15), trend (45), volumbalanse (15), avstand til nivåene (15) og signal (10). Modellen er ikke validert som handelsstrategi.</p>';m.showModal()}
+function info(){m.innerHTML='<div class=row><h2>Slik beregnes analysene</h2>'+closeBtn+'</div><p>'+marketName+'. Kursfilen er et øyeblikksbilde. Sammenlign datoene før bruk. Kursene er justert for kapitalhendelser og skalert til siste sluttkurs. Endring måles mot foregående justerte kurs.</p><p>Støtte og motstand bygger på vendepunkter med 5 og 15 dager på hver side gjennom opptil 500 dager. Vi grupperer innenfor det største av 2 % og én ATR, vekter volum og alder og krever to ulike dager med samlet vekt minst 2,5. Strek betyr manglende nivå eller data.</p><p>Brudd krever sluttkurs mer enn 0,25 ATR forbi forrige nivå. Test krever ny kontakt innen 0,35 ATR. ATR måler gjennomsnittlig sant handelsspenn over 14 dager. Lav aktivitet og eldre datoer kan stoppe signaler.</p><p>Tabellen viser samlet score som standard. Kort, mellomlang og lang sikt vektes 25, 50 og 25 prosent. Ingen total uten alle tre. Kort, middels og lang graf bruker henholdsvis 40, 120 og 250 dagers logaritmisk regresjon med R² over 0,25 og annualisert endring over +10 % eller under −10 %. Score fra −100 til 100 kombinerer RSI (15), trend (45), volumbalanse (15), avstand til nivåene (15) og signal (10). Trendbidraget er 45 × tanh(annualisert endring / 0,35) × R². RSI21 måler momentum rundt 50. Volumleddet bruker forholdet mellom volum på opp- og nedgangsdager over 60 dager. Nivåleddet sammenligner avstand til motstand og støtte, skalert med fire ATR. Manglende nivå erstattes i regnestykket av fire ATR. Dermed kan høyere kurs nær motstand gi lavere score. Et brudd gir ±10 og en test ±5. Verdier fra −25 til 25 er nøytrale, utover ±50 er utslaget klart. Grensene er modellvalg, ikke sannsynligheter.</p><p>Formasjonene er separate hypoteser uten poeng. Doble topper og bunner krever minst ti dager mellom vendepunktene, inntil 2,5 % nivåforskjell og minst 5 % rekyl. Hode og skuldre krever minst 4 % høydeforskjell fra hodet til skuldrene. Rektangel bruker de 40 foregående dagene. Målt nivå er høyden projisert fra bruddet. Bare nye brudd vises. Volatilitet annualiseres fra 21 logavkastninger. Modellen er ikke validert som handelsstrategi.</p>';m.showModal()}
 
 function explain(x){
  if(!x.day||x.day!==latest)return 'Siste handel er ikke fra siste analysegjennomgang. Ingen aktiv vurdering.';
@@ -354,7 +651,7 @@ document.addEventListener('click',e=>{if(!$('symForm').contains(e.target))$('cho
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.open&&!$('desk').hidden){if(!$('choices').hidden)$('choices').hidden=true;else if($('desk').classList.contains('big'))$('wide').click();else page(mode)}});
 function embed(root,type,opts){
  let f=document.createElement('iframe');f.title='TradingView '+type+' '+(opts.symbol||'');f.allowFullscreen=true;
- let cfg=JSON.stringify({width:'100%',height:'100%',locale:'en',colorTheme:'light',isTransparent:false,...opts}).replaceAll('<','\\u003c');
+ let cfg=JSON.stringify({width:'100%',height:'100%',locale:({no:'no',sv:'sv_SE',da:'da_DK',fi:'fi'})[document.documentElement.lang]||'en',colorTheme:'light',isTransparent:false,...opts}).replaceAll('<','\\u003c');
  f.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body,html{margin:0;height:100%;font:12px Arial}.tradingview-widget-container{height:100%;width:100%}.tradingview-widget-container__widget{height:calc(100% - 28px);width:100%}.tradingview-widget-copyright{text-align:center;height:28px;line-height:28px}a{color:#1767bd}</style></head><body><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener nofollow">TradingView</a></div><script async src="https://s3.tradingview.com/external-embedding/embed-widget-'+type+'.js">'+cfg+'<\/script></div></body></html>';
  root.append(f)
 }
@@ -362,8 +659,9 @@ function advanced(root,symbol){embed(root,'advanced-chart',{symbol,interval,time
 function showModule(view){
  dispose();$('canvasArea').style.overflow='';moduleName=view;
  if(location.protocol.startsWith('http'))history.replaceState(null,'','#graf/'+encodeURIComponent(active)+'/'+encodeURIComponent(view));let tabs=$('modules'),root=$('canvasArea'),bar=$('bar'),x=localRow();
- tabs.replaceChildren();for(let key of ['TradingView','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'])btn(tabs,key,()=>showModule(key),view===key);
+ tabs.replaceChildren();for(let key of ['TradingView','Modellanalyse','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'])btn(tabs,key,()=>showModule(key),view===key);
  $('caption').innerHTML='TradingView leverer disse visningene. Tilgang og forsinkelse varierer med marked og symbol. <a href="'+$('tvLink').href+'" target="_blank" rel="noopener">Åpne full graf hos TradingView ↗</a>';
+ if(view==='Modellanalyse')return tfModelPanel(root,x)
  if(view==='Trendfyr'){
  if(!x||!x.bars.length){root.innerHTML='<div class=hint><h2>Egne nivåer og signaler</h2><p>Trendfyr trenger historikk fra valgt marked. Åpne '+filename+' i menyen Marked, eller bruk Mac-versjonen med kurser inkludert. TradingView deler ikke data fra grafen med denne beregningen.</p><button onclick="page(0)">Gå til markedet</button></div>';$('caption').textContent='';return}
  return localChart(x)}
@@ -389,9 +687,9 @@ function showModule(view){
  let redraw=()=>{
  const items=db.length?db.slice():symbols.map(([t,n])=>({t,n}));
  const rows=items.filter(x=>(x.t+' '+x.n).toUpperCase().includes(input.value.toUpperCase().trim())&&(filter.value==='Alle'||filter.value==='Favoritter'&&fav.includes(x.t)||x.trend===filter.value||x.sig===filter.value||filter.value==='RSI over 70'&&x.rs>70||filter.value==='RSI under 30'&&x.rs!=null&&x.rs<30));
- let idx=ranking.selectedIndex,key=idx<2?'c':'d';rows.sort((a,b)=>ranking.value==='Navn'?a.n.localeCompare(b.n):a[key]==null?b[key]==null?0:1:b[key]==null?-1:(idx%2?1:-1)*(a[key]-b[key]));
+ let idx=ranking.selectedIndex,key=idx<2?'total':'d';rows.sort((a,b)=>ranking.value==='Navn'?a.n.localeCompare(b.n):a[key]==null?b[key]==null?0:1:b[key]==null?-1:(idx%2?1:-1)*(a[key]-b[key]));
  count.textContent=rows.length+' av '+items.length;
- root.style.overflow='auto';root.innerHTML='<table><thead><tr><th>Ticker</th><th>Selskap</th>'+(db.length?'<th>Kurs</th><th>Endring</th><th>Score</th><th>RSI</th><th>Trend</th><th>Signal</th><th>Dato</th>':'<th>Visning</th>')+'</tr></thead><tbody>'+rows.map(x=>'<tr data-ticker="'+x.t+'"><td>'+x.t+'</td><td><button class=action>'+x.n+'</button></td>'+(db.length?'<td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.c??'—')+'</td><td>'+fmt(x.rs)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>':'<td>Åpne graf →</td>')+'</tr>').join('')+'</tbody></table>';
+ root.style.overflow='auto';root.innerHTML='<table><thead><tr><th>Ticker</th><th>Selskap</th>'+(db.length?'<th>Kurs</th><th>Endring</th><th>Score</th><th>RSI</th><th>Trend</th><th>Signal</th><th>Dato</th>':'<th>Visning</th>')+'</tr></thead><tbody>'+rows.map(x=>'<tr data-ticker="'+x.t+'"><td>'+x.t+'</td><td><button class=action>'+x.n+'</button></td>'+(db.length?'<td>'+fmt(x.p)+'</td><td>'+(x.d==null?'—':pct(x.d))+'</td><td>'+(x.total??'—')+'</td><td>'+fmt(x.rs)+'</td><td>'+x.trend+'</td><td>'+x.sig+'</td><td>'+date(x.day)+'</td>':'<td>Åpne graf →</td>')+'</tr>').join('')+'</tbody></table>';
  root.querySelectorAll('[data-ticker]').forEach(el=>el.onclick=()=>terminal(el.dataset.ticker));root.scrollTop=0
  };
  input.oninput=filter.onchange=ranking.onchange=redraw;redraw();
@@ -441,13 +739,13 @@ function openGraph(){
  const link=location.hash.split('/');
  if(link[0]!=='#graf')return;
  try{let name=decodeURIComponent(link[1]),view=decodeURIComponent(link[2]||'TradingView');
- if(view==='Nordpuls')view='Trendfyr';terminal(name,['TradingView','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'].includes(view)?view:'TradingView')}catch{}
+ if(view==='Nordpuls')view='Trendfyr';terminal(name,['TradingView','Modellanalyse','Trendfyr','Sammenlign','Teknisk analyse','Nøkkeltall','Selskap','Nyheter','Screener','Kalender','Markedskart'].includes(view)?view:'TradingView')}catch{}
 }
 
 if(typeof window!=='undefined')marketMenu()
 const snapshot=$('snapshot').textContent?JSON.parse($('snapshot').textContent):null
 const embedded=snapshot?.markets?.[region]||(snapshot?.stocks&&(snapshot.market??'no')===region?snapshot:null)
-function initMarket(){if(embedded)load(embedded);
+function initMarket(){if(!window.tfStarted){modelSetup();window.tfStarted=true}if(embedded)load(embedded);
 else{page(0);storeDB(s=>s.get(cacheKey)).then(data=>{if(data&&!db.length){let landingOpen=!$('landing').hidden,reopen=!$('desk').hidden,view=moduleName;load(data);if(landingOpen)front(featured);if(reopen)terminal(active,view);$('stored').textContent='Gjenåpnet fra denne nettleseren · kontroller kursdato'}}).catch(()=>{$('msg').textContent='Lokal lagring er utilgjengelig. Du kan fortsatt åpne en kursfil.'})}
 
 
