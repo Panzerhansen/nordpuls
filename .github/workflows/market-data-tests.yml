@@ -1,0 +1,46 @@
+name: Market data tests
+on:
+  pull_request:
+    paths:
+      - 'market-data.mjs'
+      - 'scripts/publish-eod.mjs'
+      - 'server.mjs'
+      - 'index.html'
+      - 'tests/**'
+      - 'package*.json'
+      - '.github/workflows/market-data-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: trendfyr_test
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: trendfyr_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trendfyr_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Unit, membership and PostgreSQL integration tests
+        run: node --test tests/*.test.mjs
+        env:
+          TRENDFYR_TEST_DATABASE_URL: postgresql://trendfyr_test:local_test_only@127.0.0.1:5432/trendfyr_test
