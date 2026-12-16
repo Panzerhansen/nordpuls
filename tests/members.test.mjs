@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {test} from 'node:test'
+// Run in an isolated process. Do not use a network or an external database.
+for(const name of ['VERCEL','DATABASE_URL','TRENDFYR_DATABASE_URL','TRENDFYR_EOD_URL','TRENDFYR_EOD_TOKEN'])delete process.env[name]
+Object.assign(process.env,{PORT:'8713',ORIGIN:'http://127.0.0.1:8713',DB_PATH:':memory:',STRIPE_SECRET_KEY:'sk_live_local_fixture',STRIPE_PRICE_ID:'price_fixture'})
+let active=false,price=19900
+const email='qa@example.invalid',password=randomUUID(),url='https://checkout.example.invalid/'
+global.fetch=async (resource,opts)=>{
+ const u=new URL(resource)
+ assert.equal(u.hostname,'api.stripe.com')
+ const path=u.pathname.slice(4)
+ const routes={
+ 'prices/price_fixture':{active:true,unit_amount:price,currency:'nok',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},
+ customers:{id:'cus_test'},subscriptions:{data:active?[{id:'sub_test'}]:[]},
+ 'checkout/sessions':{url},'billing_portal/sessions':{url}
+ }
+ assert.ok(Object.hasOwn(routes,path))
+ if(path==='checkout/sessions'){
+ assert.equal(opts.body.get('line_items[0][price]'),'price_fixture')
+ assert.equal(opts.body.get('customer'),'cus_test')
+ }
+ return {ok:true,json:async()=>routes[path]}
+}
+const {default:handler}=await import('../server.mjs')
+let cookie=''
+async function request(action,body={},status=200,token=cookie){
+ let result,code
+ await handler({url:'/api/'+action,method:action==='member'?'GET':'POST',body,headers:{origin:process.env.ORIGIN,'content-type':'application/json',cookie:token},socket:{remoteAddress:'local'}},{
+ setHeader(key,val){if(key==='Set-Cookie')cookie=val.split(';')[0]},
+ writeHead(n){code=n},end(value){result=action==='member'?value:JSON.parse(value)}
+ })
+ assert.equal(code,status,action+' '+(result?.error||''))
+ return result
+}
+test('Account, billing gate, independent market revisions and logout',async()=>{
+ await request('member',{},303)
+ await request('signup',{email,password})
+ assert.equal((await request('session')).active,false)
+ await request('member',{},303)
+ await request('prices',{market:'no'},400)
+ price=19901;await request('checkout',{},400)
+ price=19900;assert.equal((await request('checkout')).url,url)
+ active=true
+ assert.match(await request('member'),/function tfModelPanel/)
+ assert.equal((await request('session')).active,true)
+ const data=[['ABC'],{ABC:[2,200]},{ABC:'Oslo'}]
+ const other=[['ABC','VOLV_B'],{ABC:[1,300]},{ABC:'Stockholm'}]
+ const save={owner:email,data,rev:0}
+ await request('profile',save)
+ await request('profile',{...save,region:'se',data:other})
+ await request('profile',{...save,region:'se',data:other},409)
+ await request('profile',{...save,region:'fake'},400)
+ assert.deepEqual((await request('session',{region:'se'})).data,other)
+ assert.deepEqual((await request('session',{region:'no'})).data,data)
+ assert.deepEqual((await request('session',{region:'dk'})).data,[[],{},{}])
+ assert.equal((await request('profile',{...save,region:'se',rev:1,data:other})).rev,2)
+ assert.equal((await request('session')).rev,1)
+ assert.equal((await request('portal')).url,url)
+ const old=cookie,newPassword=randomUUID()
+ await request('password',{current:password,password:newPassword})
+ await request('member',{},303,old)
+ await request('logout')
+ await request('member',{},303)
+ await request('login',{email,password:newPassword})
+ assert.deepEqual((await request('session',{region:'se'})).data,other)
+ active=false
+ await request('member',{},303)
+ await request('profile',{...save,rev:1},400)
+ assert.deepEqual((await request('session')).data,[[],{},{}])
+})

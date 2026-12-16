@@ -175,7 +175,7 @@ Prøv igjen|Försök igen|Prøv igen|Retry|Yritä uudelleen`.split('\n')){let a=
 <section id=welcome><article><h2 id=marketName>Nordiske aksjer</h2><p id=hint>Velg en aksje for å åpne graf, indikatorer, selskapsdata og nyheter. Børsens datatilgang kan begrense enkelte grafer. For å beregne egne signaler og nivåer, velg <b style="font-size:14px">Åpne kursfil</b> én gang. Kursfilen lagres i nettleseren på denne enheten.</p><details id=guide><summary>Hent ferske sluttkurser</summary><p>Last ned <a href="https://github.com/Panzerhansen/nordpuls/blob/main/oslo.py">oslo.py</a> og kjør <code>python3 oslo.py</code> etter 16.45 norsk tid. Krever Python 3.9+ og curl. Velg '+filename+' her. Bruk kun data du har rett til å behandle.</p></details></article></section>
 <div id=catalog hidden></div><div id=app hidden><div id=tools hidden class=row><button onclick="studyMarket()">Historisk test</button><button onclick="ranking()">Topp 50 · tre horisonter</button><small id=stored></small><button onclick="forget()">Glem kursfil</button></div><div id=metrics></div><div id=breadth></div><div id=quick class=flex></div><article><div class=row><h2 id=label></h2><button onclick="reset()">Nullstill filtre</button></div><div class=flex id=filters><select id=tfH aria-label="Tidshorisont" onchange="sort='scoreView';dir=-1;list()"><option>Samlet</option><option>Kort</option><option>Mellomlang</option><option>Lang</option></select><input type=search placeholder="Selskap eller ticker" aria-label="Søk" oninput="list()" id=q><select id=trend aria-label=Trend onchange="list()"><option value="">Alle trender</option><option>Stigende</option><option>Fallende</option><option>Sideveis</option></select><select id=sig aria-label=Signal onchange="list()"><option value="">Alle signaler</option></select><select id=minscore aria-label=Score onchange="list()"><option value="-100">Alle scorer</option><option value="50">Score ≥ 50</option><option value="0">Score ≥ 0</option></select></div><div class=scroll><table><thead id=head></thead><tbody id=rows></tbody></table></div></article></div>
 <section id=market hidden><h2>Nordiske aksjer</h2><p class=muted>Markedsoversikt fra TradingView · Separat datakilde med egen dekning og forsinkelse.</p></section>
-<footer>Aksjekatalog · TradingView og <a href="https://live.euronext.com/en/markets/oslo/equities/euronext/list">Euronext Oslo</a>. Kursfiler · Yahoo Finance. Teknisk analyse til informasjon. Ingen ordre sendes. Prøveporteføljen og favoritter lagres lokalt.</footer></main><section id=desk hidden>
+<footer>Aksjekatalog · TradingView og <a href="https://live.euronext.com/en/markets/oslo/equities/euronext/list">Euronext Oslo</a>. Kursfiler · Yahoo Finance. Teknisk analyse til informasjon. Ingen ordre sendes. Prøveportefølje og favoritter lagres per marked på medlemskontoen.</footer></main><section id=desk hidden>
 <div class=deskhead>
 <button onclick="page(mode)" title="Tilbake til listen">← Liste</button>
 <form id=symForm><input id=sym type=search autocomplete=off placeholder="Søk aksje eller BØRS:TICKER" aria-label="Søk etter instrument"><div id=choices hidden></div></form>
@@ -542,7 +542,7 @@ function noteUI(){
  d.showModal()
 }
 function exportData(){
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='trendfyr-profil.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({marked:region,valuta:currency,favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='trendfyr-profil-'+region+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function load(data){
  if((data.market??'no')!==region||data.currency&&data.currency!==currency)throw Error()
@@ -848,7 +848,7 @@ function scenario(){
  $('modelReport').innerHTML=input.validity.badInput||input.value&&!(v>0)?'—':(input.value?'<b>'+['Scenario','Scenario','Scenario','Scenarie'][l]+' · '+fmt(v)+'</b>':'')+reportFor(selected,l,input.value?v:null)
 }
 async function api(action,fields={}){
- const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
+ const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...fields,region})});
  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Kontotjenesten er utilgjengelig.');
  const data=await res.json();if(!res.ok)throw Error(data.error);return data
 }
@@ -897,7 +897,8 @@ function accountUI(action='login',email=''){
  if(signed){
  $('info').textContent=me.active?me.email+' · Aktivt abonnement · '+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Trendfyr er låst for denne kontoen.';
  if(me.active){
-  btn(controls,'Eksporter mine data',exportData)
+  btn(controls,'Eksporter · '+market.name,exportData)
+  const scope=document.createElement('small');scope.textContent='Favoritter, posisjoner og notater lagres per marked. Tidligere felles data finnes under Norge.';controls.append(scope)
   btn(controls,'Mine favoritter',()=>{d.close();page(2)})
   btn(controls,'Min portefølje',()=>{d.close();page(3)})
   for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})

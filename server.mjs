@@ -15,7 +15,7 @@ const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsW
 let pending
 const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
- const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL)'
+ const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market))'
  if(databaseUrl){
  const {Pool}=await import('pg')
  const pool=new Pool({connectionString:databaseUrl,max:3,connectionTimeoutMillis:5000})
@@ -30,7 +30,7 @@ async function storage(){
  return {run:(q,...args)=>db.prepare(q).run(...args).changes,get:(q,...args)=>db.prepare(q).get(...args)}
 }
 function validProfile(data){
- const ticker=t=>typeof t==='string'&&/^[A-Z0-9.-]{1,18}$/.test(t)
+ const ticker=t=>typeof t==='string'&&/^[A-Z0-9._-]{1,24}$/.test(t)
  const dict=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(ticker)
  return Array.isArray(data)&&data.length===3&&Array.isArray(data[0])&&data[0].every(ticker)&&dict(data[1])&&Object.values(data[1]).every(v=>Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>0))&&dict(data[2])&&Object.values(data[2]).every(v=>typeof v==='string'&&v.length<=1500)
 }
@@ -73,7 +73,8 @@ export default async function handler(req,res){
  let body=req.body?JSON.stringify(req.body):''
  if(!body)for await(const part of req){body+=part;if(body.length>131072)return fail()}
  if(body.length>131072)return fail()
- const {email:addr,password,current,data,rev,owner}=JSON.parse(body)
+ const {email:addr,password,current,data,rev,owner,region='no'}=JSON.parse(body)
+ if(!['no','se','dk','fi','is','ngm','senok','seeur','ngmeur'].includes(region))return fail('Ukjent marked.')
  const action=url.pathname.slice(5),token=digest(req.headers.cookie?.match(/(?:^|; )np=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
  await run('DELETE FROM sessions WHERE expires<=?',Date.now())
  const user=await get('SELECT users.* FROM users JOIN sessions USING(email) WHERE token=?',token)
@@ -132,11 +133,14 @@ export default async function handler(req,res){
  if(action==='profile'){
  if(!active)return fail('Aktivt abonnement kreves.')
  if(owner!==email||!validProfile(data)||!Number.isSafeInteger(rev)||rev<0)return fail('Ugyldig profil')
- const saved=rev===0?await run('INSERT INTO profiles VALUES(?,1,?) ON CONFLICT(email) DO NOTHING',email,JSON.stringify(data)):await run('UPDATE profiles SET rev=rev+1,data=? WHERE email=? AND rev=?',JSON.stringify(data),email,rev)
+ const saved=region!=='no'?(rev===0?
+ await run('INSERT INTO market_profiles(email,market,rev,data) VALUES(?,?,1,?) ON CONFLICT(email,market) DO NOTHING',email,region,JSON.stringify(data)):
+ await run('UPDATE market_profiles SET rev=rev+1,data=? WHERE email=? AND market=? AND rev=?',JSON.stringify(data),email,region,rev)
+ ):rev===0?await run('INSERT INTO profiles VALUES(?,1,?) ON CONFLICT(email) DO NOTHING',email,JSON.stringify(data)):await run('UPDATE profiles SET rev=rev+1,data=? WHERE email=? AND rev=?',JSON.stringify(data),email,rev)
  if(!saved)return send(409,{error:'Endret på en annen enhet. Last siden på nytt før du fortsetter.'})
  return send(200,{rev:rev+1})
  }
- const profile=await get('SELECT rev,data FROM profiles WHERE email=?',email)
+ const profile=action!=='session'||!active?null:region==='no'?await get('SELECT rev,data FROM profiles WHERE email=?',email):await get('SELECT rev,data FROM market_profiles WHERE email=? AND market=?',email,region)
  if(action==='session'&&!active)return send(200,{email,active:false,selling,live:stripeMode==='live',customer:!!customer,data:[[],{},{}],rev:0})
  if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
