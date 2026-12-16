@@ -101,7 +101,7 @@ export function selectSeries(i,candidates){
  return compliant.sort((a,b)=>b.asof.localeCompare(a.asof)||Number(b.provider===prefer)-Number(a.provider===prefer))[0]??null
 }
 const summarize=s=>({status:'validated',asof:s.asof,bars:s.bars.length,scoreAvailable:Number.isFinite(s.score.total),horizonsAvailable:s.score.horizons.map(Number.isFinite),stale:s.stale,identity:s.identity})
-export async function evaluateProviders({keys,fetcher=fetch,now=new Date()}={}){
+export async function evaluateProviders({keys,fetcher=fetch,now=new Date(),onSeries=async()=>{}}={}){
  const results=[]
  // Seven fixed instruments, at most seven calls per provider per evaluation. Bounded concurrency.
  for(let offset=0;offset<INSTRUMENTS.length;offset+=3){
@@ -112,6 +112,7 @@ export async function evaluateProviders({keys,fetcher=fetch,now=new Date()}={}){
    }))
    const available=attempts.flatMap(a=>a.series?[a.series]:[])
    const chosen=selectSeries(i,available)
+   await onSeries(i,available,chosen)
    return {symbol:i.t,market:i.market,currency:i.currency,mic:i.mic,providers:Object.fromEntries(attempts.map(a=>[a.provider,a.diagnostic])),priceComparison:compareLatest(available),selected:chosen?.provider??null,scoreAvailable:!!chosen,asof:chosen?.asof??null}
   }))
   results.push(...rows)

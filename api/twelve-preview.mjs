@@ -1,6 +1,4 @@
-import {createPilotCache,pilotAllowed} from '../twelve-data.mjs'
-import {evaluateProviders} from '../provider-engine.mjs'
-const inspect=createPilotCache({ttl:86400000,inspect:({key,now})=>evaluateProviders({keys:key,now})})
+import {pilotAllowed} from '../twelve-data.mjs'
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -13,7 +11,7 @@ export default async function handler(req,res){
  res.setHeader('Content-Type','application/json; charset=utf-8')
  try{
   // No database, no raw quote output, no client-provided symbol or key.
-  const report=await inspect({'Twelve Data':process.env.TWELVE_DATA_API_KEY,EODHD:process.env.EODHD_API_KEY})
+  const report={state:'daily_worker_required',commercialActivation:false,note:'The diagnostic no longer makes direct provider calls. Use the authenticated isolated daily job.'}
   res.statusCode=200;return res.end(JSON.stringify(report))
  }catch{res.statusCode=503;return res.end(JSON.stringify({error:'evaluation_unavailable'}))}
 }
