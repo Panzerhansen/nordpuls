@@ -3,6 +3,7 @@ import {pathToFileURL} from 'node:url'
 import {randomBytes,createHash,timingSafeEqual,scrypt} from 'node:crypto'
 import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
+import {readPricePage} from './market-data.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
@@ -122,9 +123,11 @@ export default async function handler(req,res){
  if(action==='prices'){
  if(!active)return fail('Aktivt abonnement kreves.')
  const config=process.env.TRENDFYR_EOD_URL
- if(!config)return send(200,{configured:false})
+ const useDatabase=process.env.TRENDFYR_EOD_DATABASE==='1'
+ if(!config&&!useDatabase)return send(200,{configured:false})
  const {market,offset=0,asof}=JSON.parse(body)
  if(!['no','se','dk','fi','is','ngm','senok','seeur','ngmeur'].includes(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!asof||!/^\d{4}-\d{2}-\d{2}$/.test(asof)))return fail('Ugyldig marked eller side')
+ if(useDatabase)return send(200,{configured:true,...await readPricePage(market,offset,asof)})
  const target=new URL(config)
  if(target.protocol!=='https:')throw Error('HTTPS required')
  target.searchParams.set('market',market)
