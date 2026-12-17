@@ -47,11 +47,10 @@ test('full Oslo market passes snapshot validation and gets scores', async()=>{
 })
 
 test('fills an empty latest close from meta of the same session', ()=>{
- const c=chart('EQNR.OL'),r=c.chart.result[0],q=r.indicators.quote[0],i=r.timestamp.length-1
- q.close[i]=null;r.indicators.adjclose[0].adjclose[i]=null
- r.meta.regularMarketPrice=123.4;r.meta.regularMarketTime=r.timestamp[i]+3600
- const bars=parseChart(c,{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now})
+ const empty=offset=>{const c=chart('EQNR.OL'),r=c.chart.result[0],i=r.timestamp.length-1
+  r.indicators.quote[0].close[i]=null;r.indicators.adjclose[0].adjclose[i]=null
+  r.meta.regularMarketPrice=123.4;r.meta.regularMarketTime=r.timestamp[i]+offset;return c}
+ const bars=parseChart(empty(3600),{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now})
  assert.equal(bars.at(-1)[0],'2026-12-16');assert.equal(bars.at(-1)[3],123.4)
- r.meta.regularMarketTime=r.timestamp[i]-day
- assert.equal(parseChart(c,{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now}).at(-1)[0],'2026-12-15')
+ assert.equal(parseChart(empty(-day),{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now}).at(-1)[0],'2026-12-15')
 })
