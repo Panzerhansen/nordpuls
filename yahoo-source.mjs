@@ -25,6 +25,15 @@ export function parseChart(json,{symbol,currency,exchange,now=new Date()}){
  const q=r.indicators?.quote?.[0],adj=r.indicators?.adjclose?.[0]?.adjclose
  if(!q||!Array.isArray(r.timestamp)||!Array.isArray(adj))return null
  const today=zoneDate(now),cutoff=osloHour(now)<18,bars=new Map()
+ // Yahoo often leaves the close of the latest daily bar empty for a day while the final price
+ // sits in meta. Fill it from meta when meta belongs to that same session.
+ const last=r.timestamp.length-1,mt=m.regularMarketTime
+ if(last>=0&&q.close[last]==null&&Number.isFinite(m.regularMarketPrice)&&Number.isFinite(mt)&&zoneDate(new Date(mt*1000))===zoneDate(new Date(r.timestamp[last]*1000))){
+  q.close[last]=m.regularMarketPrice;adj[last]=m.regularMarketPrice
+  if(!Number.isFinite(q.high[last]))q.high[last]=m.regularMarketDayHigh
+  if(!Number.isFinite(q.low[last]))q.low[last]=m.regularMarketDayLow
+  if(!Number.isFinite(q.volume[last]))q.volume[last]=m.regularMarketVolume
+ }
  r.timestamp.forEach((ts,i)=>{
   const h=q.high[i],l=q.low[i],c=q.close[i],v=q.volume[i],a=adj[i],o=q.open[i]
   const d=zoneDate(new Date(ts*1000))

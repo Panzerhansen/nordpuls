@@ -45,3 +45,13 @@ test('full Oslo market passes snapshot validation and gets scores', async()=>{
  const first=JSON.parse(result.pages[0].data)
  assert.ok(first.stocks.every(s=>Number.isFinite(s.score.total)))
 })
+
+test('fills an empty latest close from meta of the same session', ()=>{
+ const c=chart('EQNR.OL'),r=c.chart.result[0],q=r.indicators.quote[0],i=r.timestamp.length-1
+ q.close[i]=null;r.indicators.adjclose[0].adjclose[i]=null
+ r.meta.regularMarketPrice=123.4;r.meta.regularMarketTime=r.timestamp[i]+3600
+ const bars=parseChart(c,{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now})
+ assert.equal(bars.at(-1)[0],'2026-12-16');assert.equal(bars.at(-1)[3],123.4)
+ r.meta.regularMarketTime=r.timestamp[i]-day
+ assert.equal(parseChart(c,{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now}).at(-1)[0],'2026-12-15')
+})
