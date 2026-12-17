@@ -65,7 +65,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
  }
  const configured=()=>keyOK(key)&&secretOK(deliveryKey)&&typeof origin==='string'&&origin.startsWith('https://')
  const publicOrigin='https://trendfyr.no'
- const publicBook=publicOrigin+'/index.php/e-bok/'
+ const publicBook=publicOrigin+'/e-bok/'
  const publicAllowed=req=>req.headers.origin===publicOrigin
  const allowed=req=>req.headers.origin===origin&&String(req.headers['content-type']||'').split(';')[0]==='application/json'
  const throttle=req=>{
@@ -122,7 +122,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
-      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
       'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
       success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
       cancel_url:publicOrder?publicBook+'?kjop=avbrutt#kjop':origin+'/e-bok?avbrutt=1',

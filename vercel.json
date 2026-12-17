@@ -29,47 +29,47 @@
   "redirects": [
     {
       "source": "/om-trendfyr",
-      "destination": "https://trendfyr.no/index.php/om/",
+      "destination": "https://trendfyr.no/om/",
       "statusCode": 301
     },
     {
       "source": "/metode",
-      "destination": "https://trendfyr.no/index.php/slik-beregnes-trendfyr-score/",
+      "destination": "https://trendfyr.no/om/trendfyr-score/",
       "statusCode": 301
     },
     {
       "source": "/ordliste",
-      "destination": "https://trendfyr.no/index.php/ordliste/",
+      "destination": "https://trendfyr.no/aksjeanalyse/ordliste/",
       "statusCode": 301
     },
     {
       "source": "/sporsmal",
-      "destination": "https://trendfyr.no/index.php/sporsmal-og-svar/",
+      "destination": "https://trendfyr.no/sporsmal-og-svar/",
       "statusCode": 301
     },
     {
       "source": "/risiko",
-      "destination": "https://trendfyr.no/index.php/risiko/",
+      "destination": "https://trendfyr.no/risiko/",
       "statusCode": 301
     },
     {
       "source": "/e-bok",
-      "destination": "https://trendfyr.no/index.php/e-bok/",
+      "destination": "https://trendfyr.no/e-bok/",
       "statusCode": 301
     },
     {
       "source": "/personvern",
-      "destination": "https://trendfyr.no/index.php/personvern/",
+      "destination": "https://trendfyr.no/personvern/",
       "statusCode": 301
     },
     {
       "source": "/vilkar",
-      "destination": "https://trendfyr.no/index.php/vilkar/",
+      "destination": "https://trendfyr.no/vilkar/",
       "statusCode": 301
     },
     {
       "source": "/kontakt",
-      "destination": "https://trendfyr.no/index.php/kontakt/",
+      "destination": "https://trendfyr.no/kontakt/",
       "statusCode": 301
     }
   ],
