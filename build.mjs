@@ -15,6 +15,9 @@ const region=!demoHost&&${JSON.stringify(marketIds)}.includes(params.get('marked
 const market={examples:['EQNR','DNB','NHY']},pre='OSL:',syncQueue=Promise.resolve()
 let me=null,enabled=false,featured='EQNR'
 function closeDesk(){}`,
+part('let tfMed63=null','function measure('),
+part('function stale(day){','function tfStats('),
+part('// Visuell forklaring','function tfModelPanel('),
 part('function btn(target','\n'),
 part('function embed(root','function advanced('),
 part('function lockScreen','function ranking(').replaceAll("$('home').hidden=true;","").replace("if(me?.active)page(0);",""),

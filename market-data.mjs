@@ -2,7 +2,7 @@
 // No provider data is bundled with the application.
 import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
-import {modelAt,MODEL_VERSION} from './model-core.mjs'
+import {modelAt,marketMedian63,MODEL_VERSION} from './model-core.mjs'
 import {yahooEnabled,yahooMarket,yahooPageFetcher} from './yahoo-source.mjs'
 
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
@@ -24,6 +24,10 @@ export function validDate(d){
 }
 const osloDate=now=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
 const finitePositive=x=>Number.isFinite(x)&&x>0
+function scoreOf(bars,asof,med){
+ const model=bars.at(-1)[0]===asof?modelAt(bars,med).model:null
+ return {version:MODEL_VERSION,total:model?.c??null,parts:model?.parts?.map(v=>Math.round(v*10)/10)??null}
+}
 export function validatePage(file,market,offset,expectedDate,now=new Date()){
  const info=markets[market]
  if(!info||!file||file.market!==market||file.currency!==info.currency||!validDate(file.asof)||file.asof>osloDate(now)||expectedDate&&file.asof!==expectedDate||typeof file.more!=='boolean'||!Array.isArray(file.stocks)||!file.stocks.length||file.stocks.length>50||file.more&&file.stocks.length!==50||file.more&&offset===950)throw Error('Invalid price page')
@@ -35,9 +39,7 @@ export function validatePage(file,market,offset,expectedDate,now=new Date()){
    if(!Array.isArray(bar)||![5,6].includes(bar.length)||!validDate(bar[0])||bar[0]<=previous||bar[0]>file.asof||!bar.slice(1,4).every(finitePositive)||bar[1]<bar[2]||bar[3]>bar[1]||bar[3]<bar[2]||!Number.isFinite(bar[4])||bar[4]<0||bar[5]!=null&&(!finitePositive(bar[5])||bar[5]<bar[2]||bar[5]>bar[1]))throw Error('Invalid OHLCV')
    previous=bar[0]
   }
-  const current=stock.bars.at(-1)[0]===file.asof
-  const model=current?modelAt(stock.bars):null
-  return {t:stock.t,n:stock.n,bars:stock.bars,score:{version:MODEL_VERSION,total:model?.total??null,horizons:model?.horizons.map(h=>h.c)??[null,null,null]}}
+  return {t:stock.t,n:stock.n,bars:stock.bars,score:scoreOf(stock.bars,file.asof,null)}
  })
  return {market,currency:info.currency,asof:file.asof,more:file.more,stocks}
 }
@@ -75,15 +77,21 @@ export async function collectSnapshot(market,{url,token,fetcher=fetch,now=new Da
    seen.add(stock.t)
    if(stock.bars.at(-1)[0]===asof)latestCount++
   }
+  pages.push({offset,page})
+  if(!page.more)break
+ }
+ if(!asof||latestCount<seen.size*.85||previous?.asof&&asof<previous.asof||previous?.count&&seen.size<previous.count*.9)throw Error('Incomplete or older snapshot')
+ // Relative strength needs the whole market, so final scores are set once all pages are in.
+ const med=marketMedian63(pages.flatMap(({page})=>page.stocks.map(s=>s.bars)))
+ const prepared=pages.map(({offset,page})=>{
+  for(const stock of page.stocks)stock.score=scoreOf(stock.bars,asof,med)
   const data=JSON.stringify(page)
   if(Buffer.byteLength(data)>3950000)throw Error('Prepared page too large')
   totalBytes+=Buffer.byteLength(data)
   if(totalBytes>60000000)throw Error('Snapshot too large')
-  pages.push({offset,data})
-  if(!page.more)break
- }
- if(!asof||latestCount<seen.size*.85||previous?.asof&&asof<previous.asof||previous?.count&&seen.size<previous.count*.9)throw Error('Incomplete or older snapshot')
- return {asof,count:seen.size,pages}
+  return {offset,data}
+ })
+ return {asof,count:seen.size,pages:prepared}
 }
 const head=(db,market)=>db.get('SELECT * FROM price_heads WHERE market=?',market)
 async function refresh(db,market,force){
@@ -127,4 +135,21 @@ export async function readPrices(db,{market,offset=0,asof,snapshot}){
  const data=JSON.parse(page.data)
  if(offset&&data.asof!==asof)throw Error('Snapshot changed')
  return {...data,configured:true,snapshot:version,refreshFailed:!!current.failed}
+}
+
+// Public demo: a few listings from the latest published snapshot, with the market median needed for relative strength.
+export async function readDemo(db,market,tickers){
+ if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
+ const current=await head(db,market)
+ if(!current?.snapshot)return {configured:true,unavailable:true}
+ const stocks=[],all=[]
+ for(let offset=0;offset<1000;offset+=50){
+  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
+  if(!page)break
+  const data=JSON.parse(page.data)
+  for(const s of data.stocks){all.push(s.bars);if(tickers.includes(s.t))stocks.push({t:s.t,n:s.n,bars:s.bars.slice(-800)})}
+  if(!data.more)break
+ }
+ const med=marketMedian63(all),dates=[...med.keys()].sort().slice(-5)
+ return {configured:true,market,asof:current.asof,med63:dates.map(d=>[d,med.get(d)]),stocks}
 }
