@@ -72,5 +72,27 @@
       "destination": "https://trendfyr.no/index.php/kontakt/",
       "statusCode": 301
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/prices-cron?market=no",
+      "schedule": "15 17 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=dk",
+      "schedule": "25 17 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=fi",
+      "schedule": "35 17 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=is",
+      "schedule": "45 17 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=no",
+      "schedule": "15 6 * * 2-6"
+    }
   ]
 }
