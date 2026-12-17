@@ -79,7 +79,7 @@ test('public WordPress purchase form redirects directly to verified Stripe Check
   if(p==='/v1/checkout/sessions'){
    made++;assert.equal(opt.body.get('mode'),'payment');assert.equal(opt.body.get('customer_email'),'public@example.com')
    assert.equal(opt.body.get('allowed_payment_method_types[0]'),'card');assert.equal(opt.body.has('payment_method_types[0]'),false)
-   assert.equal(opt.body.get('cancel_url'),'https://trendfyr.no/index.php/e-bok/?kjop=avbrutt#kjop')
+   assert.equal(opt.body.get('cancel_url'),'https://trendfyr.no/e-bok/?kjop=avbrutt#kjop')
    assert.equal(opt.body.get('success_url'),origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}')
    return Response.json({id:sid,livemode:true,url:'https://checkout.stripe.com/c/pay/cs_live_SIMULATED'})
   }
