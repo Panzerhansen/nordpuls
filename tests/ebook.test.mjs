@@ -22,6 +22,14 @@ test('checkout requires exact paid live one-time product, amount, browser bindin
  s=>s.metadata.binding='c'.repeat(64), s=>s.line_items.data[0].quantity=2,s=>s.line_items.data[0].price={...price,product:'other'},s=>s.payment_intent.latest_charge.refunded=true,s=>s.payment_intent.latest_charge.amount_refunded=1,s=>s.payment_intent.latest_charge.disputed=true,s=>s.payment_intent.latest_charge=null
  ]){const s=structuredClone(paid(b));mutate(s);assert.equal(validPaidSession(s,b),false)}
 })
+test('local-currency purchases validate against the fixed SEK, DKK and EUR amounts',()=>{
+ const b='b'.repeat(64)
+ const local=(cur,amt)=>{const s=structuredClone(paid(b));s.currency=cur;s.amount_total=amt;s.line_items.data[0].currency=cur;s.line_items.data[0].amount_total=amt;s.payment_intent.currency=cur;s.payment_intent.amount_received=amt;return s}
+ for(const [cur,amt] of Object.entries(BOOK.local))assert.equal(validPaidSession(local(cur,amt),b),true)
+ assert.equal(validPaidSession(local('sek',4500),b),false)
+ assert.equal(validPaidSession(local('eur',6900),b),false)
+ const mixed=local('sek',BOOK.local.sek);mixed.payment_intent.currency='nok';assert.equal(validPaidSession(mixed,b),false)
+})
 test('end-to-end checkout, unpaid denial, browser binding, verified PDF download and invoice',async()=>{
  let session,binding,priceCreated=0,productCreated=0
  const stripe=async(url,options)=>{

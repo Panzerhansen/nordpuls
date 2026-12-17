@@ -1,7 +1,10 @@
 import {createDecipheriv, createHash, randomBytes, timingSafeEqual} from 'node:crypto'
 import payload from './ebook-payload.mjs'
 
-export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok'})
+export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok',local:Object.freeze({sek:6900,dkk:4500,eur:590})})
+// Beløp (inkl. avgifter) per valuta. NOK er grunnprisen; SEK/DKK/EUR ligger som currency_options på samme Stripe-pris.
+const optionsOK=p=>Object.entries(p?.currency_options||{}).every(([c,o])=>amountFor(c)===o?.unit_amount)
+const amountFor=c=>c===BOOK.currency?BOOK.amount:(Object.hasOwn(BOOK.local,c)?BOOK.local[c]:null)
 const sha=s=>createHash('sha256').update(s).digest('hex')
 const match=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b))
 const cookieValue=req=>req.headers.cookie?.match(/(?:^|; *)tfebook=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -17,16 +20,16 @@ export function decryptBook(key,data=payload){
  return pdf
 }
 function validPrice(p){
- return p?.active===true && p.livemode===true && p.type==='one_time' && !p.recurring && p.currency===BOOK.currency && p.unit_amount===BOOK.amount && p.product===BOOK.product && p.lookup_key===BOOK.lookup
+ return p?.active===true && p.livemode===true && p.type==='one_time' && !p.recurring && p.currency===BOOK.currency && p.unit_amount===BOOK.amount && p.product===BOOK.product && p.lookup_key===BOOK.lookup && optionsOK(p)
 }
 export function validPaidSession(s,binding,expectedProduct=BOOK.product){
- if(!sidOK(s?.id)||s.livemode!==true||s.mode!=='payment'||s.status!=='complete'||s.payment_status!=='paid'||s.amount_total!==BOOK.amount||s.currency!==BOOK.currency||s.metadata?.sku!==BOOK.sku||!match(s.metadata?.binding,binding))return false
+ if(!sidOK(s?.id)||s.livemode!==true||s.mode!=='payment'||s.status!=='complete'||s.payment_status!=='paid'||!amountFor(s.currency)||s.amount_total!==amountFor(s.currency)||s.metadata?.sku!==BOOK.sku||!match(s.metadata?.binding,binding))return false
  const lines=s.line_items?.data, item=Array.isArray(lines)&&lines.length===1&&lines[0]
- if(!item||s.line_items.has_more||item.quantity!==1||item.amount_total!==BOOK.amount||item.currency!==BOOK.currency||item.price?.id!==s.metadata.price_id || item.price?.product!==expectedProduct || item.price?.unit_amount!==BOOK.amount || item.price?.currency!==BOOK.currency || item.price?.type!=='one_time')return false
+ if(!item||s.line_items.has_more||item.quantity!==1||item.amount_total!==amountFor(s.currency)||item.currency!==s.currency||item.price?.id!==s.metadata.price_id || item.price?.product!==expectedProduct || item.price?.unit_amount!==BOOK.amount || item.price?.currency!==BOOK.currency || item.price?.type!=='one_time')return false
  const pi=s.payment_intent,ch=pi?.latest_charge
- return pi?.status==='succeeded' && pi.currency===BOOK.currency && pi.amount_received===BOOK.amount && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
+ return pi?.status==='succeeded' && pi.currency===s.currency && pi.amount_received===amountFor(s.currency) && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
 }
-export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product,bookTaxRate=process.env.STRIPE_TAX_RATE_EBOOK||''}={}){
+export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product,bookTaxRate=process.env.STRIPE_TAX_RATE_EBOOK||'',automaticTax=process.env.STRIPE_EBOOK_AUTOMATIC_TAX==='1'}={}){
  let pricePromise=null
  const rate=new Map()
  async function stripe(path,params,id){
@@ -37,11 +40,11 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
  async function lookupPrice(){
   if(configuredPrice){
    if(!/^price_[A-Za-z0-9]+$/.test(configuredPrice))throw Error('Invalid configured price')
-   const p=await stripe('prices/'+configuredPrice)
-   if(!(p?.active&&p.livemode&&p.type==='one_time'&&!p.recurring&&p.currency===BOOK.currency&&p.unit_amount===BOOK.amount&&p.product===configuredProduct))throw Error('Configured price misconfigured')
+   const p=await stripe('prices/'+configuredPrice+'?expand[]=currency_options')
+   if(!(p?.active&&p.livemode&&p.type==='one_time'&&!p.recurring&&p.currency===BOOK.currency&&p.unit_amount===BOOK.amount&&p.product===configuredProduct&&optionsOK(p)))throw Error('Configured price misconfigured')
    return p
   }
-  const q=new URLSearchParams({'lookup_keys[]':BOOK.lookup,active:'true',limit:'2'})
+  const q=new URLSearchParams({'lookup_keys[]':BOOK.lookup,active:'true',limit:'2','expand[]':'data.currency_options'})
   const list=await stripe('prices?'+q)
   if(list.data?.length===1){
    if(!validPrice(list.data[0]))throw Error('Price misconfigured')
@@ -58,7 +61,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
   if(prod.id!==BOOK.product||prod.livemode!==true||prod.active!==true||prod.metadata?.sku!==BOOK.sku)throw Error('Product misconfigured')
   let price
   try{
-   price=await stripe('prices',{product:BOOK.product,currency:BOOK.currency,unit_amount:String(BOOK.amount),lookup_key:BOOK.lookup,'metadata[sku]':BOOK.sku,tax_behavior:'inclusive'},BOOK.sku+'-price')
+   price=await stripe('prices',{product:BOOK.product,currency:BOOK.currency,unit_amount:String(BOOK.amount),lookup_key:BOOK.lookup,'metadata[sku]':BOOK.sku,tax_behavior:'inclusive',...Object.fromEntries(Object.entries(BOOK.local).flatMap(([c,a])=>[['currency_options['+c+'][unit_amount]',String(a)],['currency_options['+c+'][tax_behavior]','inclusive']]))},BOOK.sku+'-price')
   }catch(e){if(e.status!==400&&e.status!==409)throw e;const list=await stripe('prices?'+q);price=list.data?.[0]}
   if(!validPrice(price))throw Error('Price misconfigured')
   return price
@@ -118,13 +121,13 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       mode:'payment','allowed_payment_method_types[0]':'card',customer_email:email,
       'line_items[0][price]':p.id,'line_items[0][quantity]':'1',
       // E-bøker har nullsats (mval. § 6-4). En 0 %-sats gjør at kvitteringen viser MVA 0 %.
-      ...(bookTaxRate?{'line_items[0][tax_rates][0]':bookTaxRate}:{}),
+      ...(automaticTax?{'automatic_tax[enabled]':'true','billing_address_collection':'required'}:bookTaxRate?{'line_items[0][tax_rates][0]':bookTaxRate}:{}),
       'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
-      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 69 NOK, engangskjøp.',
+      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). Engangskjøp.',
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
-      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 MVA · E-bok fritatt for merverdiavgift (mval. § 6-4) · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 MVA · Kjøp i Norge: e-bok fritatt for MVA (mval. § 6-4). Kjøp i EU: moms etter kjøperlandets sats er inkludert · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
       'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
       success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
       cancel_url:publicOrder?publicBook+'?kjop=avbrutt#kjop':origin+'/e-bok?avbrutt=1',
