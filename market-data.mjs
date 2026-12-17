@@ -3,6 +3,7 @@
 import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {modelAt,MODEL_VERSION} from './model-core.mjs'
+import {yahooEnabled,yahooMarket,yahooPageFetcher} from './yahoo-source.mjs'
 
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
 const catalog=JSON.parse(html.slice(html.indexOf('const markets=')+14,html.indexOf(';/*endmarkets*/')))
@@ -12,6 +13,9 @@ CREATE TABLE IF NOT EXISTS price_pages(snapshot TEXT NOT NULL,market TEXT NOT NU
 const HOUR=3600000, RETENTION=48*HOUR
 const inflight=new Map()
 export const knownMarket=m=>typeof m==='string'&&Object.hasOwn(markets,m)
+// A licensed adapter (TRENDFYR_EOD_URL) always wins. TRENDFYR_EOD_SOURCE=yahoo is the free test-phase source.
+const useYahoo=market=>!process.env.TRENDFYR_EOD_URL&&yahooEnabled()&&yahooMarket(market)
+export const sourceConfigured=market=>!!process.env.TRENDFYR_EOD_URL||useYahoo(market)
 const datePattern=/^\d{4}-\d{2}-\d{2}$/
 export function validDate(d){
  if(typeof d!=='string'||!datePattern.test(d))return false
@@ -86,7 +90,7 @@ async function refresh(db,market,force){
  const started=Date.now(),previous=await head(db,market)
  if(!force&&previous&&started-Number(previous.checked)<HOUR)return previous
  try{
-  const result=await collectSnapshot(market,{url:process.env.TRENDFYR_EOD_URL,token:process.env.TRENDFYR_EOD_TOKEN,previous})
+  const result=await collectSnapshot(market,useYahoo(market)?{url:'https://yahoo.trendfyr.invalid/eod',fetcher:yahooPageFetcher(market),previous}:{url:process.env.TRENDFYR_EOD_URL,token:process.env.TRENDFYR_EOD_TOKEN,previous})
   const snapshot=randomUUID()
   for(const page of result.pages)await db.run('INSERT INTO price_pages(snapshot,market,offset_num,created,data) VALUES(?,?,?,?,?)',snapshot,market,page.offset,started,page.data)
   // Publish only once all pages are stored. Concurrent refreshes cannot roll dates back.
@@ -104,7 +108,7 @@ async function refresh(db,market,force){
 }
 export async function refreshMarket(db,market,force=false){
  if(!knownMarket(market))throw Error('Unknown market')
- if(!process.env.TRENDFYR_EOD_URL)return null
+ if(!sourceConfigured(market))return null
  if(inflight.has(market))return inflight.get(market)
  const job=refresh(db,market,force).finally(()=>inflight.delete(market))
  inflight.set(market,job)
@@ -112,8 +116,10 @@ export async function refreshMarket(db,market,force=false){
 }
 export async function readPrices(db,{market,offset=0,asof,snapshot}){
  if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!validDate(asof)||typeof snapshot!=='string'||!/^[a-f0-9-]{36}$/.test(snapshot)))throw Error('Invalid price request')
- if(!process.env.TRENDFYR_EOD_URL)return {configured:false}
- const current=offset?await head(db,market):await refreshMarket(db,market)
+ if(!sourceConfigured(market))return {configured:false}
+ // The Yahoo test source is refreshed by the daily cron. Readers only trigger a fetch when no snapshot exists yet.
+ const stored=offset||useYahoo(market)?await head(db,market):null
+ const current=offset||stored?.snapshot?stored:await refreshMarket(db,market)
  if(!current?.snapshot){if(offset)throw Error('Snapshot unavailable');return {configured:true,unavailable:true}}
  const version=offset?snapshot:current.snapshot
  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',version,market,offset)

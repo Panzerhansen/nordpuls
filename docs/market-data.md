@@ -12,6 +12,17 @@ Trendfyr skiller TradingView-visning fra sin egen analyse. Widgetene leverer ikk
 
 Støttede markedskoder: no, se, dk, fi, is, ngm, senok, seeur, ngmeur. Valutamapping og tickerkatalog følger appen uendret.
 
+## Testfase: Yahoo uten lisens
+
+For en gratis testfase kan serveren hente daglige sluttkurser fra Yahoo Finance selv. Yahoo tillater ikke kommersiell bruk, så kilden skal byttes til en lisensiert leverandør før noen betaler for tilgang.
+
+- Slå på med `TRENDFYR_EOD_SOURCE=yahoo` i Vercel. En satt `TRENDFYR_EOD_URL` går alltid foran.
+- Dekker no, se, dk, fi og is. ngm, senok og EUR-listene får fortsatt ingen sentral kilde.
+- Kurser fra dagens handelsdag tas bare med etter kl. 18 norsk tid. Mangler Yahoo sluttkursen i dagsbaren, brukes sluttkursen fra samme handelsdag i Yahoos metadata.
+- Vercel Cron kjører `/api/prices-cron` hverdager kl. 17:15-17:55 UTC (18:15-18:55 norsk vintertid, 19:15-19:55 sommertid), og Oslo på nytt kl. 06:15 UTC morgenen etter som sikkerhetsnett. Krever `CRON_SECRET` i Vercel.
+- Med Yahoo som kilde utløser ikke medlemmer egne oppdateringer når et snapshot finnes, så appen laster raskt. Cron står for oppdateringen.
+- Testet mot Yahoo 17.12.2026: Oslo 285 av 286 aksjer på ca. 4 sekunder, Stockholm 727 av 727 på ca. 9 sekunder. Yahoo kan strupe skyservere; sjekk første kjøring i Vercel-loggen.
+
 ## Leverandørkontrakt
 
 GET med `market=no&offset=0&limit=50`. Senere sider har også `asof` i format ÅÅÅÅ-MM-DD. Returner JSON med market, currency, asof, more (boolsk) og stocks. Hver aksje har t (katalogticker), n (navn), bars sortert stigende etter dato. Hver rad har [dato, høy, lav, slutt, volum, valgfri åpning]. Bruk dagskurser justert for kapitalhendelser, alle priser på samme skala som siste sluttkurs. Femtiraders sider unntatt siste, maks 3,9 MB aksjedata per svar, 60 MB per marked. Send ikke brukerdata til adapteren.

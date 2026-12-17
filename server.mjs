@@ -5,7 +5,7 @@ import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {makeBookHandler} from './ebook.mjs'
 import {siteFooter,siteFooterCSS} from './info-pages.mjs'
-import {schema as marketSchema,knownMarket,refreshMarket,readPrices} from './market-data.mjs'
+import {schema as marketSchema,knownMarket,refreshMarket,readPrices,sourceConfigured} from './market-data.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
@@ -76,7 +76,7 @@ export default async function handler(req,res){
   if(!secret||!timingSafeEqual(Buffer.from(digest(req.headers.authorization||'')),Buffer.from(digest('Bearer '+secret))))return send(403,{error:'Avvist'})
   const market=url.searchParams.get('market')||'no'
   if(!knownMarket(market))return fail('Ukjent marked.')
-  if(!process.env.TRENDFYR_EOD_URL)return send(503,{configured:false})
+  if(!sourceConfigured(market))return send(503,{configured:false})
   const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
   const current=await refreshMarket(db,market,true)
   return send(current?.failed?503:200,{market,asof:current?.asof,count:current?.count,refreshFailed:!!current?.failed})
