@@ -79,16 +79,20 @@
       "schedule": "15 17 * * 1-5"
     },
     {
-      "path": "/api/prices-cron?market=dk",
+      "path": "/api/prices-cron?market=se",
       "schedule": "25 17 * * 1-5"
     },
     {
-      "path": "/api/prices-cron?market=fi",
+      "path": "/api/prices-cron?market=dk",
       "schedule": "35 17 * * 1-5"
     },
     {
-      "path": "/api/prices-cron?market=is",
+      "path": "/api/prices-cron?market=fi",
       "schedule": "45 17 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=is",
+      "schedule": "55 17 * * 1-5"
     },
     {
       "path": "/api/prices-cron?market=no",
