@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {test} from 'node:test'
 import {runInNewContext} from 'node:vm'
-import {collectSnapshot,validatePage,validDate,refreshMarket,readPrices,schema} from '../market-data.mjs'
+import {collectSnapshot,validatePage,validDate,refreshMarket,readPrices,readDemo,schema} from '../market-data.mjs'
 import {modelAt} from '../model-core.mjs'
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
@@ -93,6 +93,9 @@ test('Published versions are atomic, shared, pinned during paging and retained a
   assert.equal(results[0].snapshot,results[1].snapshot)
   const p0=await readPrices(storage,{market:'no'})
   assert.equal(calls,2)
+  const demo=await readDemo(storage,'no',[instruments[0][0],instruments[51][0]])
+  assert.deepEqual(demo.stocks.map(x=>x.t),[instruments[0][0],instruments[51][0]])
+  assert.ok(demo.med63.length>0&&demo.stocks[0].bars.length<=800)
   assert.equal(p0.stocks.length,50)
   assert.equal(p0.more,true)
   revision=1;last=next

@@ -5,7 +5,7 @@ import {promisify} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {makeBookHandler} from './ebook.mjs'
 import {siteFooter,siteFooterCSS} from './info-pages.mjs'
-import {schema as marketSchema,knownMarket,refreshMarket,readPrices,sourceConfigured} from './market-data.mjs'
+import {schema as marketSchema,knownMarket,refreshMarket,readPrices,sourceConfigured,readDemo} from './market-data.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
@@ -80,6 +80,13 @@ export default async function handler(req,res){
   const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
   const current=await refreshMarket(db,market,true)
   return send(current?.failed?503:200,{market,asof:current?.asof,count:current?.count,refreshFailed:!!current?.failed})
+ }
+ if(req.method==='GET'&&url.pathname==='/api/demo'){
+  const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
+  const data=await readDemo(db,'no',['EQNR','DNB','NHY'])
+  res.setHeader('Cache-Control','public, s-maxage=1800, stale-while-revalidate=3600')
+  res.setHeader('Access-Control-Allow-Origin','https://demo.trendfyr.no')
+  return send(data.stocks?.length?200:503,data)
  }
  if(req.method==='GET'&&url.pathname==='/api/member'){
  const redirect=()=>{res.writeHead(303,{Location:'/'});res.end()}

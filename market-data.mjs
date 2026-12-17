@@ -136,3 +136,20 @@ export async function readPrices(db,{market,offset=0,asof,snapshot}){
  if(offset&&data.asof!==asof)throw Error('Snapshot changed')
  return {...data,configured:true,snapshot:version,refreshFailed:!!current.failed}
 }
+
+// Public demo: a few listings from the latest published snapshot, with the market median needed for relative strength.
+export async function readDemo(db,market,tickers){
+ if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
+ const current=await head(db,market)
+ if(!current?.snapshot)return {configured:true,unavailable:true}
+ const stocks=[],all=[]
+ for(let offset=0;offset<1000;offset+=50){
+  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
+  if(!page)break
+  const data=JSON.parse(page.data)
+  for(const s of data.stocks){all.push(s.bars);if(tickers.includes(s.t))stocks.push({t:s.t,n:s.n,bars:s.bars.slice(-800)})}
+  if(!data.more)break
+ }
+ const med=marketMedian63(all),dates=[...med.keys()].sort().slice(-5)
+ return {configured:true,market,asof:current.asof,med63:dates.map(d=>[d,med.get(d)]),stocks}
+}
