@@ -5,7 +5,7 @@
 (function (w, d) {
   if (w.trendfyrSamtykke) return;
   var NAVN = 'tf_samtykke', MAKS = 60 * 60 * 24 * 365;
-  var personvern = 'https://trendfyr.no/index.php/personvern/';
+  var personvern = 'https://trendfyr.no/personvern/';
   function les() { var m = d.cookie.match(/(?:^|; )tf_samtykke=(ja|nei)/); return m ? m[1] : null; }
   function domene() { var h = location.hostname; return /(^|\.)trendfyr\.no$/.test(h) ? '; domain=.trendfyr.no' : ''; }
   function lagre(v) { d.cookie = NAVN + '=' + v + '; max-age=' + MAKS + '; path=/' + domene() + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); }
