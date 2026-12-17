@@ -79,7 +79,7 @@ test('Whole snapshot rejects duplicates and shrinking or older coverage',async()
  assert.equal(current.pages.length,2)
  const first=JSON.parse(current.pages[0].data)
  assert.equal(first.stocks[0].privateField,undefined)
- assert.equal(first.stocks[0].score.version,'1.1')
+ assert.equal(first.stocks[0].score.version,'2.0')
 })
 
 test('Published versions are atomic, shared, pinned during paging and retained after outages',async()=>{
