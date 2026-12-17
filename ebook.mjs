@@ -1,7 +1,7 @@
 import {createDecipheriv, createHash, randomBytes, timingSafeEqual} from 'node:crypto'
 import payload from './ebook-payload.mjs'
 
-export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_49',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:4900,currency:'nok'})
+export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok'})
 const sha=s=>createHash('sha256').update(s).digest('hex')
 const match=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b))
 const cookieValue=req=>req.headers.cookie?.match(/(?:^|; *)tfebook=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -26,7 +26,7 @@ export function validPaidSession(s,binding,expectedProduct=BOOK.product){
  const pi=s.payment_intent,ch=pi?.latest_charge
  return pi?.status==='succeeded' && pi.currency===BOOK.currency && pi.amount_received===BOOK.amount && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
 }
-export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product}={}){
+export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product,bookTaxRate=process.env.STRIPE_TAX_RATE_EBOOK||''}={}){
  let pricePromise=null
  const rate=new Map()
  async function stripe(path,params,id){
@@ -117,12 +117,14 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     const session=await stripe('checkout/sessions',{
       mode:'payment','allowed_payment_method_types[0]':'card',customer_email:email,
       'line_items[0][price]':p.id,'line_items[0][quantity]':'1',
+      // E-bøker har nullsats (mval. § 6-4). En 0 %-sats gjør at kvitteringen viser MVA 0 %.
+      ...(bookTaxRate?{'line_items[0][tax_rates][0]':bookTaxRate}:{}),
       'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
-      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 49 NOK, engangskjøp.',
+      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 69 NOK, engangskjøp.',
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
-      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 MVA · E-bok fritatt for merverdiavgift (mval. § 6-4) · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
       'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
       success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
       cancel_url:publicOrder?publicBook+'?kjop=avbrutt#kjop':origin+'/e-bok?avbrutt=1',

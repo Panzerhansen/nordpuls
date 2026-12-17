@@ -33,3 +33,19 @@ Production billing still needs a verified webhook endpoint for subscription life
 ## Complimentary access
 
 Set `TRENDFYR_COMPLIMENTARY_EMAILS` to a comma-separated list of existing account email addresses in the server environment only. These accounts have access without a Stripe subscription; the application still requires their existing login. New signups for reserved addresses are blocked to prevent someone else from claiming the entitlement. Remove an address and redeploy to revoke complimentary access. Do not grant access to an address until the account owner has established their account.
+
+## Merverdiavgift (MVA)
+
+MV Hansen Consult (org.nr. 934 227 115) er registrert i Merverdiavgiftsregisteret. Prisene til forbrukere er oppgitt inkludert MVA.
+
+- Trendfyr Premium (SaaS): 25 % MVA, inkludert i 199 kr (159,20 kr + 39,80 kr MVA).
+- E-boken: nullsats for elektroniske bøker (mval. § 6-4), 0 % MVA.
+
+Opprett to faste skattesatser i Stripe (Product catalog → Tax rates), begge «inclusive», land Norge, type VAT:
+
+- `MVA 25 %` → sett ID-en (`txr_…`) i Vercel som `STRIPE_TAX_RATE_PREMIUM`
+- `MVA 0 % (e-bok)` → sett ID-en i Vercel som `STRIPE_TAX_RATE_EBOOK`
+
+Når variablene er satt, legger Checkout satsen på linjen, slik at kvittering og faktura viser MVA-beløpet. Uten variablene oppfører Checkout seg som før. Legg også inn org.nr. og MVA-nummer (NO934227115MVA) under Settings → Business → Tax details, og «Org.nr. 934 227 115 MVA» i standard bunntekst for fakturaer.
+
+Faste satser forutsetter salg til kunder i Norge. Salg av digitale tjenester til forbrukere i EU har moms i kjøperens land fra første krone og krever registrering i ordningen for ikke-EU-selgere (non-Union OSS) eller Stripe Tax med registreringer.

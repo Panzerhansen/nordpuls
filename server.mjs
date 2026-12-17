@@ -10,6 +10,8 @@ process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
 const price=process.env.STRIPE_PRICE_ID||process.env.STRIPE_TEST_PRICE||'price_1Un3Ns1dUUf2xfAhOMGGbw4A'
+// Norsk MVA 25 % (inkludert i prisen) på abonnementet: ID til en Stripe Tax Rate, settes i Vercel.
+const taxRate=process.env.STRIPE_TAX_RATE_PREMIUM||''
 const origin=process.env.ORIGIN||'http://127.0.0.1:'+PORT
 const secure=origin.startsWith('https://')
 const ebook=makeBookHandler({origin})
@@ -177,7 +179,7 @@ export default async function handler(req,res){
  if(!item.active||item.unit_amount!==19900||item.currency!=='nok'||item.recurring?.interval!=='month'||item.recurring.interval_count!==1||item.recurring.usage_type!=='licensed')return fail('Feil prisoppsett.')
  const cid=customer||(await stripe('customers',{email},digest(email))).id
  if(!customer)await run('UPDATE users SET customer=? WHERE email=?',cid,email)
- const result=await stripe('checkout/sessions',{mode:'subscription',customer:cid,'line_items[0][price]':price,'line_items[0][quantity]':1,success_url:origin+'/?account',cancel_url:origin+'/?account'},cid+'-'+Math.floor(Date.now()/1800000))
+ const result=await stripe('checkout/sessions',{mode:'subscription',customer:cid,'line_items[0][price]':price,'line_items[0][quantity]':1,...(taxRate?{'line_items[0][tax_rates][0]':taxRate}:{}),success_url:origin+'/?account',cancel_url:origin+'/?account'},cid+'-'+Math.floor(Date.now()/1800000))
  return send(200,{url:result.url})
  }
  return fail('Utilgjengelig')
