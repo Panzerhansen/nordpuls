@@ -1,7 +1,7 @@
 import {createDecipheriv, createHash, randomBytes, timingSafeEqual} from 'node:crypto'
 import payload from './ebook-payload.mjs'
 
-export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_49',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:4900,currency:'nok'})
+export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok'})
 const sha=s=>createHash('sha256').update(s).digest('hex')
 const match=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b))
 const cookieValue=req=>req.headers.cookie?.match(/(?:^|; *)tfebook=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -120,7 +120,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       // E-bøker har nullsats (mval. § 6-4). En 0 %-sats gjør at kvitteringen viser MVA 0 %.
       ...(bookTaxRate?{'line_items[0][tax_rates][0]':bookTaxRate}:{}),
       'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
-      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 49 NOK, engangskjøp.',
+      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). 69 NOK, engangskjøp.',
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
