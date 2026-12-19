@@ -114,12 +114,14 @@ test('public WordPress purchase form redirects directly to verified Stripe Check
   assert.match(ok.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/)
  }finally{server.close()}
 })
-test('EPUB is decrypted with the derived key and delivered as application/epub+zip',async()=>{
- const {epubKeyFrom,decryptEpub}=await import('../ebook.mjs')
- const epub=Buffer.concat([Buffer.from('PK\x03\x04','latin1'),Buffer.from('mimetypeapplication/epub+zip')])
- const iv2=randomBytes(12),c2=createCipheriv('aes-256-gcm',Buffer.from(epubKeyFrom(secret),'hex'),iv2);c2.setAAD(Buffer.from(BOOK.sku+':epub'))
- const encE=Buffer.concat([iv2,c2.update(epub),c2.final(),c2.getAuthTag()]).toString('base64')
- assert.equal(decryptEpub(secret,encE).toString('latin1'),epub.toString('latin1'))
- assert.equal(decryptEpub(secret,''),null)
- assert.throws(()=>decryptEpub('0'.repeat(64),encE))
+test('edition 2 PDF and EPUB open through the wrapped content key',async()=>{
+ const {wrapContentKey,openV2}=await import('../ebook.mjs')
+ const ck=randomBytes(32),seal=(buf,aad)=>{const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',ck,iv);c.setAAD(Buffer.from(aad));return Buffer.concat([iv,c.update(buf),c.final(),c.getAuthTag()]).toString('base64')}
+ const epub=Buffer.from('PK\x03\x04mimetypeapplication/epub+zip','latin1'),pdf2=Buffer.from('%PDF-1.7 v2')
+ const v2={wrapped:wrapContentKey(secret,ck),pdf:seal(pdf2,BOOK.sku+':pdf-v2'),epub:seal(epub,BOOK.sku+':epub-v2')}
+ assert.equal(openV2(secret,'epub',v2).toString('latin1'),epub.toString('latin1'))
+ assert.equal(openV2(secret,'pdf',v2).toString(),pdf2.toString())
+ assert.equal(openV2(secret,'epub',{wrapped:'',pdf:'',epub:''}),null)
+ assert.throws(()=>openV2('0'.repeat(64),'pdf',v2))
+ assert.throws(()=>openV2(secret,'pdf',{...v2,pdf:v2.epub}))
 })
