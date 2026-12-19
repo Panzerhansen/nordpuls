@@ -5,7 +5,7 @@ export const MARKETS={
  da:{currency:'dkk',locale:'da',country:'DK',prices:{'t-skjorter':249,hoodies:499,capser:199},free:599,ship:59,home:45,base:'/da/'},
  fi:{currency:'eur',locale:'fi',country:'FI',prices:{'t-skjorter':34,hoodies:69,capser:29},free:79,ship:7,home:5,base:'/fi/'}
 }
-export const SIZES={'t-skjorter':['XS','S','M','L','XL','XXL'],hoodies:['S','M','L','XL','XXL'],capser:['One size']}
+export const SIZES={'t-skjorter':['S','M','L','XL','XXL'],hoodies:['S','M','L','XL','XXL'],capser:['One size']}
 export const DARK=new Set(['navy','svart','skog'])
 // id: [kategori, motiv, farger, navn per språk]
 export const PRODUCTS={
@@ -26,16 +26,21 @@ export const PRODUCTS={
 export const COLOR_NAMES={navy:'navy',svart:'black',hvit:'white',gra:'heather grey',skog:'forest green',sand:'sand'}
 // Gelato productUid per kategori og farge. {size} byttes med størrelsen (små bokstaver).
 // Fylles inn fra Gelato-katalogen når kontoen er klar. Tom verdi = ordren stoppes og logges.
+const TEE='apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_heavy-weight_gsi_{size}_gco_{c}_gpr_4-0_gildan_5000'
+const HOOD='apparel_product_gca_hoodie_gsc_pullover_gcu_unisex_gqa_classic_gsi_{size}_gco_{c}_gpr_4-0_gildan_18500'
+const CAP='apparel_product_gca_hat_gsc_dad-hat_gcu_unisex_gqa_classic_gsi_onesize_gco_{c}_gpr_4-0-emb_flexfit_6245cm'
+const map=(t,m)=>Object.fromEntries(Object.entries(m).map(([k,v])=>[k,t.replace('{c}',v)]))
+// Gildan 5000 / 18500 og Flexfit 6245CM, hentet fra Gelato-katalogen 19. des 2026.
 export const GELATO_UID={
- 't-skjorter':{},
- hoodies:{},
- capser:{}
+ 't-skjorter':map(TEE,{navy:'navy',svart:'black',hvit:'white',gra:'sport-grey',skog:'forest-green',sand:'sand'}),
+ hoodies:map(HOOD,{navy:'navy',svart:'black',hvit:'white',gra:'sport-grey',skog:'forest-green',sand:'sand'}),
+ capser:map(CAP,{navy:'navy',svart:'black',hvit:'white',gra:'dark-grey',skog:'spruce',sand:'stone'})
 }
 export const PRINT_BASE='https://app.trendfyr.no/nettbutikk/print/'
 export function printUrl(lang,art,color){return PRINT_BASE+lang+'/'+art+'-'+(DARK.has(color)?'dark':'light')+'.png'}
 export function gelatoUid(cat,color,size){
  const t=GELATO_UID[cat]?.[color];if(!t)return ''
- return t.replace('{size}',size==='One size'?'one-size':size.toLowerCase())
+ return t.replace('{size}',size==='XXL'?'2xl':size.toLowerCase())
 }
 // Gjør en kurv fra nettleseren om til sikre linjer med pris fra katalogen.
 export function priceCart(lang,items){
