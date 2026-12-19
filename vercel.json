@@ -122,17 +122,5 @@
       "path": "/api/prices-cron?market=no",
       "schedule": "15 6 * * 2-6"
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "nettbutikk.trendfyr.no"
-        }
-      ],
-      "destination": "/nettbutikk/index.html"
-    }
   ]
 }
