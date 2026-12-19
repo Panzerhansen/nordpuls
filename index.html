@@ -20,7 +20,8 @@ nav strong{font-family:Manrope,Inter,Arial,sans-serif!important;font-weight:800;
 #landing~.tf-site-footer{margin-top:0}
 </style><style id="tf-dn">
 /* Avisoppsett inspirert av DN, i Trendfyr-stil (samme som trendfyr.no, 19.12.2026) */
-header{background-color:#11132c!important;background-image:radial-gradient(at 78% 0%,#3a3e70,rgba(0,0,0,0) 55%)!important}
+html,body{overflow-x:clip;max-width:100%}
+header{max-width:100vw;overflow-x:clip;background-color:#11132c!important;background-image:radial-gradient(at 78% 0%,#3a3e70,rgba(0,0,0,0) 55%)!important}
 header nav{position:relative;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important;padding-top:28px!important;padding-bottom:22px!important;min-height:0!important}
 header nav strong{flex:0 0 100%;display:flex!important;justify-content:center;align-items:center;gap:12px;margin:0 0 10px!important;font-size:54px!important;letter-spacing:-.035em!important;line-height:1;color:#fff}
 header nav strong svg{width:60px;height:60px}
@@ -43,7 +44,7 @@ body.demo header nav #tfLanguage{right:4%}
 @media (max-width:900px){
  header nav{justify-content:flex-start!important;flex-wrap:wrap!important;gap:8px!important;padding-top:70px!important;padding-bottom:14px!important}
  header nav::before{display:none}
- header nav strong{position:absolute;left:4%;top:16px;flex:none;font-size:28px!important;gap:8px;margin:0!important}
+ header nav strong{position:absolute;left:4%;right:auto;top:16px;flex:none!important;width:auto!important;justify-content:flex-start!important;font-size:26px!important;gap:8px;margin:0!important}
  header nav strong svg{width:32px;height:32px}
  header nav>button:not(#login),header nav>.tf-book-link{flex:none;min-height:40px;padding:0 14px!important;font-size:14px!important}
  header nav #login{top:16px;padding:8px 12px!important;font-size:13px!important}
