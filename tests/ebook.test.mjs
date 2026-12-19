@@ -55,7 +55,7 @@ test('end-to-end checkout, unpaid denial, browser binding, verified PDF download
  const server=createServer(async(req,res)=>{if(!await handler(req,res,new URL(req.url,origin))){res.writeHead(404);res.end()}})
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port
  try{
-  assert.deepEqual(await (await fetch(url+'/api/ebook-config')).json(),{available:true})
+  assert.deepEqual(await (await fetch(url+'/api/ebook-config')).json(),{available:true,edition:1,epub:false})
   const checkout=(body,o=origin)=>fetch(url+'/api/ebook-checkout',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify(body)})
   assert.equal((await checkout({email:'test@example.com',accept:false})).status,400)
   assert.equal((await checkout({email:'test@example.com',accept:true},'https://evil.example')).status,403)

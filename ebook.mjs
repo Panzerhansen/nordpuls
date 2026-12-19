@@ -136,7 +136,9 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     if(!configured())return send(200,{available:false})
     decryptBook(deliveryKey,bookData)
     await (pricePromise??=lookupPrice().catch(e=>{pricePromise=null;throw e}))
-    return send(200,{available:true})
+    let edition=1,epub=false
+    try{if(openV2(deliveryKey,'pdf',v2))edition=2;epub=!!openV2(deliveryKey,'epub',v2)}catch(e){console.error('ebook v2 check failed',e.name)}
+    return send(200,{available:true,edition,epub})
    }
    if(publicOrder&&(!publicAllowed(req)||req.method!=='POST'||String(req.headers['content-type']||'').split(';')[0]!=='application/x-www-form-urlencoded'))return send(403,{error:'Avvist'})
    if(!configured())return publicOrder?publicRedirect('utilgjengelig'):send(503,{error:'Kjøp er midlertidig utilgjengelig.'})
