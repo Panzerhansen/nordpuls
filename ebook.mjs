@@ -98,7 +98,14 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
  async function verify(req,url){
   const id=url.searchParams.get('session_id'),b=cookieValue(req)
   if(!sidOK(id)||!b)return {error:'Åpne bekreftelsen i samme nettleser som du brukte ved kjøpet. Kontakt oss hvis du trenger hjelp.',status:403}
-  const s=await stripe('checkout/sessions/'+encodeURIComponent(id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge&expand[]=invoice')
+  const base='checkout/sessions/'+encodeURIComponent(id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge'
+  let s
+  try{s=await stripe(base+'&expand[]=invoice')}catch(e){
+   // Nøkler uten lesetilgang til fakturaer skal ikke stoppe leveringen: prøv uten kvitteringen.
+   if(e.status!==400&&e.status!==403&&e.status!==404)throw e
+   console.error('ebook confirm retry without invoice',e.status,e.stripeCode||'-')
+   s=await stripe(base)
+  }
   if(!validPaidSession(s,sha(b),configuredProduct))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
   return {s}
  }
@@ -173,7 +180,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
    console.error('ebook service error',path,e.status||e.name||'error',e.stripeStage||'-',e.stripeCode||'-')
    if(path==='/api/ebook-config')return send(200,{available:false})
    if(publicOrder)return publicRedirect('utilgjengelig')
-   return send(503,{error:'Boktjenesten er midlertidig utilgjengelig. Kontakt marius@vestlien.no hvis du har betalt.'})
+   return send(503,{error:'Boktjenesten er midlertidig utilgjengelig. Kontakt marius@vestlien.no hvis du har betalt.',ref:[e.status||e.name||'error',e.stripeStage||'-',e.stripeCode||'-'].join('/')})
   }
  }
 }
