@@ -113,6 +113,94 @@ td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{c
 #chartbox{height:100%}.split{display:grid;grid-template-columns:1fr 1fr}.split>div{min-width:0;min-height:0}
 #desk .hint{padding:25px;line-height:1.7}.plus{color:#008268}.minus{color:#b33b52}
 @media(max-width:950px){#layout{grid-template-columns:minmax(0,1fr)}#rail{display:none}#canvasArea{height:62dvh;min-height:440px}#tvLink{font-size:12px}.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#canvasArea.split{height:950px}#desk button{padding:8px}#symForm{width:calc(100% - 86px)}#instrument strong{font-size:18px}#desk{padding:10px}#modules button{padding:11px 9px}}
+</style><style id="tf-gate">
+/* Salgsside på innloggingsvinduet (app.trendfyr.no, 19.12.2026) */
+#gate{max-width:1390px!important;padding:5vh 0 40px!important;color:#f6f5ff}
+#gate .gHero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+#gate .gCopy .tag{display:inline-block;margin-bottom:6px}
+#gate h1.gH1{font-size:clamp(44px,5vw,78px)!important;line-height:1!important;margin:14px 0 20px!important}
+#gate h1.gH1 i{display:block;padding-bottom:.1em;background:linear-gradient(90deg,#a4ecd9,#ffab81);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#gate .gLead{font-size:18px!important;max-width:520px!important;color:#d3d5ec!important}
+#gate .gPrice{display:flex;align-items:baseline;gap:10px;margin:26px 0 18px;flex-wrap:wrap}
+#gate .gPrice b{font:800 46px/1 Manrope,Inter,sans-serif;letter-spacing:-.03em;color:#fff}
+#gate .gPrice span{color:#c4c7e0;font-size:16px}
+#gate .gPrice em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#11132c;background:#a4ecd9;border-radius:99px;padding:5px 11px}
+#gate .gBtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#gate a.gBuy{display:inline-flex;align-items:center;gap:8px;background:#ffab81;color:#1d1528!important;font-weight:800;font-size:17px;border-radius:40px;padding:17px 30px;text-decoration:none;box-shadow:0 10px 34px #ffab8155;transition:transform .15s,box-shadow .15s}
+#gate a.gBuy:hover{transform:translateY(-2px);box-shadow:0 14px 40px #ffab8177}
+#gate .gBtns button{padding:15px 24px}
+#gate .gMsg{font-size:14px!important;margin:16px 0 0!important;color:#a9acc9!important}
+#gate .gTicks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;color:#d3d5ec;font-size:15px}
+#gate .gTicks li{display:flex;gap:10px;align-items:center}
+#gate .gTicks li:before{content:"";flex:0 0 18px;height:18px;border-radius:50%;background:#a4ecd9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' fill='none' stroke='%2311132c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+#gate .gHome{display:inline-block;margin-top:14px;font-size:14px}
+/* Grafkort */
+#gate .gCard{position:relative;border-radius:22px;background:linear-gradient(160deg,#20244a,#161935 60%);border:1px solid #3d4370;box-shadow:0 30px 80px #05061a99,0 0 0 1px #ffffff08 inset;padding:20px 20px 14px;overflow:hidden}
+#gate .gCard:before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;height:90%;background:radial-gradient(closest-side,#a4ecd922,transparent);pointer-events:none}
+#gate .gTop{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;position:relative}
+#gate .gName small{display:block;color:#9ea2c6;font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#gate .gName b{display:block;font:800 26px/1.15 Manrope,Inter,sans-serif;letter-spacing:-.02em;margin:4px 0}
+#gate .gName span{color:#d3d5ec;font-size:15px}
+#gate .up{color:#7ff0c2!important}#gate .down{color:#ff8d7a!important}
+#gate .gScore{text-align:center;min-width:132px}
+#gate .gScore svg{display:block;width:132px;height:auto}
+#gate .gScore small{display:block;color:#9ea2c6;font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:-4px}
+#gate .gTabs{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap;position:relative}
+#gate .gTabs button{padding:7px 14px!important;font-size:13px;border-color:#4b5180}
+#gate .gTabs button[aria-pressed=true]{background:#a4ecd9;color:#11132c;border-color:#a4ecd9}
+#gate .gSvg{display:block;width:100%;height:auto;margin-top:4px}
+#gate .gLine{animation:gDraw 1.8s cubic-bezier(.6,0,.2,1) forwards}
+#gate .gFade{opacity:0;animation:gIn .7s 1.2s forwards}
+@keyframes gDraw{to{stroke-dashoffset:0}}@keyframes gIn{to{opacity:1}}
+#gate .gChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#gate .gChip{font-size:13px;border-radius:99px;padding:6px 12px;background:#ffffff0f;border:1px solid #ffffff1c;color:#e6e7f7}
+#gate .gChip b{color:#fff}
+#gate .gNote{font-size:12px!important;color:#8c90b4!important;margin:10px 0 0!important;max-width:none!important}
+/* Seksjoner */
+#gate .gStats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#ffffff14;border:1px solid #ffffff14;border-radius:18px;overflow:hidden;margin:64px 0 0}
+#gate .gStats div{background:#14173a;padding:24px 22px}
+#gate .gStats b{display:block;font:800 38px/1 Manrope,Inter,sans-serif;letter-spacing:-.03em;color:#a4ecd9}
+#gate .gStats span{display:block;margin-top:8px;color:#c4c7e0;font-size:15px}
+#gate .gSec{margin-top:88px}
+#gate .gSec>.tag{display:block;text-align:center}
+#gate .gSec>h2{text-align:center;font-size:clamp(32px,3.6vw,52px)!important;line-height:1.05!important;margin:12px auto 14px!important;max-width:880px}
+#gate .gSec>h2+.gGrid{margin-top:34px}
+#gate .gSec>p.gSub{text-align:center;margin:0 auto 34px!important;max-width:680px!important}
+#gate .gGrid{display:grid;gap:16px}
+#gate .g2{grid-template-columns:repeat(2,minmax(0,1fr))}#gate .g3{grid-template-columns:repeat(3,minmax(0,1fr))}#gate .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gate .gBox{background:#1b1f40;border:1px solid #363b66;border-radius:18px;padding:22px;position:relative;overflow:hidden}
+#gate .gBox h3{font:800 20px/1.2 Manrope,Inter,sans-serif;margin:10px 0 6px;color:#fff;letter-spacing:-.01em}
+#gate .gBox p{font-size:15px!important;margin:0!important;max-width:none!important}
+#gate .gBox .gKicker{font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a4ecd9}
+#gate .gBox svg{display:block;width:100%;height:auto;margin:4px 0 6px}
+#gate .gEff{position:absolute;top:18px;right:18px;font:800 14px Manrope,Inter,sans-serif;border-radius:99px;padding:4px 10px;background:#ffffff12}
+/* Faktorer */
+#gate .gFactors{display:grid;gap:12px}
+#gate .gF{display:grid;grid-template-columns:190px minmax(0,1fr) 70px;gap:14px;align-items:center}
+#gate .gF b{font-size:15px;color:#fff}#gate .gF small{display:block;color:#9ea2c6;font-size:12px}
+#gate .gF .gTr{height:12px;border-radius:99px;background:#ffffff12;position:relative}
+#gate .gF .gTr:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#ffffff40}
+#gate .gF .gTr i{position:absolute;top:0;bottom:0;border-radius:99px;transition:all .8s}
+#gate .gF span{text-align:right;font:800 16px Manrope,Inter,sans-serif}
+/* Eksempelkort */
+#gate .gEx{cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;font:inherit;color:inherit;width:100%}
+#gate .gEx:hover{transform:translateY(-3px);border-color:#a4ecd9}
+#gate .gEx .gExTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#gate .gEx .gBig{font:800 34px/1 Manrope,Inter,sans-serif;letter-spacing:-.03em}
+#gate .gEx dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0 0;font-size:13px}
+#gate .gEx dt{color:#9ea2c6}#gate .gEx dd{margin:0;color:#fff;font-weight:700;text-align:right}
+#gate .gUse{display:flex;gap:14px;align-items:flex-start}
+#gate .gUse .gIco{flex:0 0 44px;height:44px;border-radius:12px;background:#a4ecd91f;color:#a4ecd9;display:grid;place-items:center;font-size:20px}
+#gate .gUse h3{margin:0 0 4px!important;font-size:17px!important}
+#gate .gFinal{margin-top:88px;text-align:center;border-radius:26px;padding:56px 24px;background:radial-gradient(ellipse at 50% 0%,#3a3f7a,transparent 70%),#181b3d;border:1px solid #3d4370}
+#gate .gFinal h2{font-size:clamp(32px,4vw,56px)!important;margin:10px 0!important}
+#gate .gFinal p{margin:0 auto 26px!important;max-width:560px!important}
+#gate .gFinal .gBtns{justify-content:center}
+#gate .gRisk{text-align:center;font-size:13px!important;color:#8c90b4!important;max-width:760px!important;margin:26px auto 0!important}
+#gate.gPlain .gSell,#gate.gPlain .gCardWrap,#gate.gPlain .gBuy,#gate.gPlain .gPrice,#gate.gPlain .gTicks{display:none!important}
+#gate.gPlain .gHero{grid-template-columns:minmax(0,680px);justify-content:center}
+@media(max-width:1020px){#gate .gHero{grid-template-columns:minmax(0,1fr);gap:34px}#gate .g4{grid-template-columns:repeat(2,minmax(0,1fr))}#gate .g3{grid-template-columns:minmax(0,1fr)}#gate .gStats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){#gate{padding-top:3vh!important}#gate .g2,#gate .g4{grid-template-columns:minmax(0,1fr)}#gate .gF{grid-template-columns:minmax(0,1fr) 56px}#gate .gF .gTr{grid-column:1/-1;grid-row:2}#gate .gStats b{font-size:30px}#gate .gCard{padding:16px 12px 12px}#gate .gScore{min-width:104px}#gate .gScore svg{width:104px}#gate .gName b{font-size:21px}#gate a.gBuy{width:100%;justify-content:center}#gate .gSec,#gate .gFinal{margin-top:60px}}
 </style></head><body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPXT6VQG" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><header><nav><strong tabindex="0" role="button" onclick="front()" onkeydown="if(event.key==='Enter')front()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g transform="translate(-3 0)"><path d="M37 17 L59 6 L59 24 Z" fill="#ffab81" opacity=".3"/><path d="M38 19 L45 15 L50 17 L57 9" fill="none" stroke="#ffab81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14 L32 7 L40 14 Z" fill="#a4ecd9"/><rect x="27" y="14" width="10" height="7" rx="1.2" fill="#ffab81"/><rect x="24" y="21" width="16" height="3" rx="1" fill="#a4ecd9"/><path d="M26.5 24 H37.5 L41 54 H23 Z" fill="#a4ecd9"/><path d="M25.6 32 H38.4 L39.1 38 H24.9 Z M24.3 44 H39.7 L40.3 49 H23.7 Z" fill="#5fd6b6"/><rect x="16" y="54" width="32" height="3.2" rx="1.6" fill="#a4ecd9"/><circle cx="57" cy="9" r="2.6" fill="#ffab81"/></g></svg><span>Trend<span style="color:#a4ecd9">fyr</span></span></strong><button data-p=0 onclick="page(0)">Marked</button><button data-p=2 onclick="page(2)">Favoritter</button><button data-p=3 onclick="page(3)">Portefølje</button><button data-p=4 onclick="page(4)">Signaler</button><button onclick="terminal()">TradingView ↗</button><a class="tf-book-link" href="https://trendfyr.no/index.php/e-bok/">E-bok</a><button id=login onclick="accountUI()">Logg inn</button></nav><div class="tf-ticker"><div class="tf-tin"><span class="tf-tick-lbl">Markeder →</span><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>{"symbols": [{"proName": "OSL:OSEBX", "title": "Oslo Børs"}, {"proName": "OMXSTO:OMXS30", "title": "OMXS30"}, {"proName": "OMXCOP:OMXC25", "title": "OMXC25"}, {"proName": "OMXHEX:OMXH25", "title": "OMXH25"}, {"proName": "TVC:UKOIL", "title": "Brent"}, {"proName": "FX_IDC:USDNOK", "title": "USD/NOK"}, {"proName": "FX_IDC:EURNOK", "title": "EUR/NOK"}, {"proName": "FX_IDC:SEKNOK", "title": "SEK/NOK"}], "showSymbolLogo": false, "isTransparent": true, "displayMode": "adaptive", "colorTheme": "dark", "locale": "no"}</script></div></div></div><div id=sync role=status style="padding:0 4%;font-size:13px;color:#9ef7df"></div><div id="countries"><span>Marked</span><div id="marketsList"></div><select aria-label="Flere noteringsvalutaer" id="secondary"><option value="">Andre valutaer</option></select></div></header><style>
 #countries,#marketsList{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#countries{max-width:1380px;margin:auto;padding:11px 4% 16px;border-top:1px solid #ffffff12}#countries>span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#b6bada;margin-right:8px}
 #countries button,#secondary{background:#20243f;color:#dde2fa;border:1px solid #424969;border-radius:8px;font-size:13px;padding:8px 12px;cursor:pointer}
@@ -240,7 +328,7 @@ Prøv igjen|Försök igen|Prøv igen|Retry|Yritä uudelleen`.split('\n')){let a=
  })
 })()
 </script><section id=landing hidden>
-<div id=gate hidden><span class=tag>TRENDFYR · MEDLEMSOMRÅDE</span><h1>Trendfyr</h1><p id=gateMessage role=status></p><div class=flex><button class=buy id=gateAction></button><button id=register onclick="accountUI('signup')">Opprett konto</button><a href="https://trendfyr.no/">Til forsiden</a></div></div>
+<div id=gate hidden><div class=gHero><div class=gCopy><span class=tag>TRENDFYR · MEDLEMSOMRÅDE</span><h1 class=gH1 id=gH1>Handle på trend.<i>Ikke på magefølelse.</i></h1><p class=gLead id=gLead></p><div class=gPrice id=gPrice></div><div class=gBtns><a class=gBuy id=gBuy href="https://app.trendfyr.no/?checkout=1">Kjøp tilgang ↗</a><button id=gateAction></button><button id=register onclick="accountUI('signup')">Opprett konto</button></div><p id=gateMessage class=gMsg role=status></p><ul class=gTicks id=gTicks></ul><a class=gHome href="https://trendfyr.no/">Til forsiden</a></div><div class=gCardWrap id=gCardWrap></div></div><div class=gSell id=gSell></div></div>
 <div id=hero><div style="padding-right:5%">
 <span class=tag>TEKNISK ANALYSE &nbsp; / &nbsp; <span id="place">NORDEN</span></span>
 <h1>Se trenden.<br><i style="color:#a4ecd9">Finn nivåene.</i></h1>
@@ -1167,6 +1255,168 @@ function lockScreen(message,retry=false){
  $('register').hidden=retry||!!me?.email
  $('gateAction').textContent=retry?'Prøv igjen':me?.email?'Min side':'Logg inn'
  $('gateAction').onclick=retry?()=>session():()=>accountUI()
+ const plain=retry||/Stripe|betaling/.test(message);$('gate').classList?.toggle('gPlain',plain)
+ if(!plain)try{gateSell()}catch(e){console.error(e)}
+}
+// Salgsvindu på innloggingen: ekte Trendfyr-graf fra /api/demo, faktorer, signaler, eksempler og USP-er.
+const G_TXT={
+ h1:['Handle på trend.','Handla på trend.','Handl på trend.','Trade the trend.','Seuraa trendiä.'],
+ h1b:['Ikke på magefølelse.','Inte på magkänsla.','Ikke på mavefornemmelse.','Not your gut feeling.','Älä vatsatuntumaa.'],
+ lead:['Trendfyr gir over 1 600 nordiske aksjer en score fra −100 til +100 hver kveld etter børsslutt. Støtte, motstand og signal tegnes rett i grafen, så du ser hva som skjer før du handler.','Trendfyr ger över 1 600 nordiska aktier ett betyg från −100 till +100 varje kväll efter börsens stängning. Stöd, motstånd och signal ritas direkt i grafen.','Trendfyr giver over 1 600 nordiske aktier en score fra −100 til +100 hver aften efter børslukning. Støtte, modstand og signal tegnes direkte i grafen.','Trendfyr scores more than 1,600 Nordic stocks from −100 to +100 every evening after the close. Support, resistance and signals are drawn right on the chart.','Trendfyr pisteyttää yli 1 600 pohjoismaista osaketta asteikolla −100…+100 joka ilta pörssin sulkeuduttua. Tuki, vastus ja signaali piirretään suoraan kaavioon.'],
+ month:['/ måned','/ månad','/ måned','/ month','/ kk'],
+ noBind:['Ingen binding','Ingen bindning','Ingen binding','No lock-in','Ei sitoutumista'],
+ buy:['Kjøp tilgang ↗','Köp åtkomst ↗','Køb adgang ↗','Get access ↗','Osta pääsy ↗'],
+ ticks:[['Norge, Sverige, Danmark, Finland og Island','Oppdatert hver hverdagskveld etter børsslutt','Betaling via Stripe. Avslutt når du vil'],['Norge, Sverige, Danmark, Finland och Island','Uppdateras varje vardagskväll efter stängning','Betalning via Stripe. Avsluta när du vill'],['Norge, Sverige, Danmark, Finland og Island','Opdateres hver hverdagsaften efter lukning','Betaling via Stripe. Opsig når du vil'],['Norway, Sweden, Denmark, Finland and Iceland','Updated every weekday evening after the close','Paid via Stripe. Cancel anytime'],['Norja, Ruotsi, Tanska, Suomi ja Islanti','Päivitetään joka arki-ilta pörssin jälkeen','Maksu Stripen kautta. Peru milloin vain']],
+ close:['Sluttkurs','Stängningskurs','Lukkekurs','Close','Päätöskurssi'],
+ score:['Trendfyr-score','Trendfyr-betyg','Trendfyr-score','Trendfyr score','Trendfyr-pisteet'],
+ sup:['Støtte','Stöd','Støtte','Support','Tuki'],res:['Motstand','Motstånd','Modstand','Resistance','Vastus'],
+ trendL:['Trend 120 d','Trend 120 d','Trend 120 d','Trend 120 d','Trendi 120 pv'],
+ signal:['Signal','Signal','Signal','Signal','Signaali'],trend:['Trend','Trend','Trend','Trend','Trendi'],
+ calc:['Ekte data: beregnet etter børsslutt','Riktiga data: beräknat efter stängning','Ægte data: beregnet efter lukning','Real data: calculated after the close','Oikeaa dataa: laskettu pörssin jälkeen'],
+ illu:['Illustrasjon med eksempeldata. Medlemmer ser ekte kurser.','Illustration med exempeldata.','Illustration med eksempeldata.','Illustration with sample data. Members see real prices.','Kuvitus esimerkkidatalla.'],
+ stats:[['1 600+','aksjer i Norden','aktier i Norden','aktier i Norden','Nordic stocks','pohjoismaista osaketta'],['6','børslister i 5 land','börslistor i 5 länder','børslister i 5 lande','exchange lists in 5 countries','pörssilistaa 5 maassa'],['6','faktorer i én score','faktorer i ett betyg','faktorer i én score','factors in one score','tekijää yhdessä luvussa'],['±100','scoreskala, ny hver kveld','betygsskala, ny varje kväll','scoreskala, ny hver aften','score scale, new every evening','asteikko, uusi joka ilta']],
+ fK:['SLIK LESES SCOREN','SÅ LÄSES BETYGET','SÅDAN LÆSES SCOREN','HOW THE SCORE WORKS','NÄIN PISTEET LUETAAN'],
+ fH:['Seks faktorer. Én tydelig score.','Sex faktorer. Ett tydligt betyg.','Seks faktorer. Én tydelig score.','Six factors. One clear score.','Kuusi tekijää. Yksi selkeä luku.'],
+ fP:['Hver stolpe viser hvor mye faktoren trekker opp eller ned for aksjen i grafen. Bytt aksje over, så endrer tallene seg.','Varje stapel visar hur mycket faktorn drar upp eller ned för aktien i grafen.','Hver bjælke viser, hvor meget faktoren trækker op eller ned for aktien i grafen.','Each bar shows how much the factor pulls the stock in the chart up or down. Switch stock above and the numbers change.','Jokainen palkki näyttää, kuinka paljon tekijä nostaa tai laskee kaavion osaketta.'],
+ sK:['FIRE SIGNALER','FYRA SIGNALER','FIRE SIGNALER','FOUR SIGNALS','NELJÄ SIGNAALIA'],
+ sH:['Se bruddet. Se testen.','Se brottet. Se testet.','Se bruddet. Se testen.','Spot the breakout. Spot the test.','Näe murto. Näe testi.'],
+ sP:['Trendfyr finner nivåene der aksjen har snudd før, og varsler når kursen bryter gjennom eller tester dem.','Trendfyr hittar nivåerna där aktien vänt förut och flaggar när kursen bryter igenom eller testar dem.','Trendfyr finder niveauerne, hvor aktien har vendt før, og markerer brud og test.','Trendfyr finds the levels where a stock has turned before and flags when the price breaks through or tests them.','Trendfyr löytää tasot, joilla osake on kääntynyt aiemmin, ja merkitsee murrot ja testit.'],
+ sig:[
+  ['Brudd opp','Bryter upp','Brud op','Breakout','Murto ylös','Kursen lukker klart over motstand. Gammelt tak kan bli nytt gulv.','Kursen stänger klart över motståndet.','Kursen lukker klart over modstand.','The price closes clearly above resistance. The old ceiling can become the new floor.','Kurssi sulkeutuu selvästi vastuksen yläpuolelle.','+10'],
+  ['Test av støtte','Test av stöd','Test af støtte','Support test','Tuen testi','Kursen faller ned mot et gulv som har holdt før, og snur.','Kursen faller mot ett golv som hållit förut.','Kursen falder ned mod et gulv, der har holdt før.','The price dips into a floor that has held before.','Kurssi laskee aiemmin pitäneelle tuelle.','+5'],
+  ['Test av motstand','Test av motstånd','Test af modstand','Resistance test','Vastuksen testi','Kursen stanger mot taket. Klarer den ikke å bryte, kan den snu.','Kursen når taket men bryter inte.','Kursen rammer loftet uden at bryde.','The price hits the ceiling but fails to break it.','Kurssi osuu kattoon murtamatta sitä.','−5'],
+  ['Brudd ned','Bryter ned','Brud ned','Breakdown','Murto alas','Kursen lukker klart under støtte. Gulvet er borte.','Kursen stänger klart under stödet.','Kursen lukker klart under støtte.','The price closes clearly below support. The floor is gone.','Kurssi sulkeutuu selvästi tuen alle.','−10']],
+ eK:['EKTE EKSEMPLER','RIKTIGA EXEMPEL','ÆGTE EKSEMPLER','REAL EXAMPLES','OIKEITA ESIMERKKEJÄ'],
+ eH:['Slik ser scoren ut i dag','Så ser betyget ut idag','Sådan ser scoren ud i dag','Today’s scores','Tämän päivän pisteet'],
+ eP:['Tre av Oslo Børs’ største aksjer, beregnet fra siste sluttkurs. Trykk på et kort for å se grafen.','Tre av Oslo Börs största aktier, beräknade från senaste stängningskurs.','Tre af Oslo Børs’ største aktier, beregnet fra seneste lukkekurs.','Three of Oslo Børs’ largest stocks, from the latest close. Tap a card to see the chart.','Kolme Oslon pörssin suurinta osaketta viimeisimmästä päätöskurssista.'],
+ day:['I dag','Idag','I dag','Today','Tänään'],
+ uK:['HVA DU KAN GJØRE','VAD DU KAN GÖRA','HVAD DU KAN GØRE','WHAT YOU CAN DO','MITÄ VOIT TEHDÄ'],
+ uH:['Alt du trenger. Ett sted.','Allt du behöver. På ett ställe.','Alt du behøver. Ét sted.','Everything you need. One place.','Kaikki tarvittava. Yhdessä paikassa.'],
+ use:[
+  ['🏆','Topp 50 hver kveld','Topp 50 varje kväll','Top 50 hver aften','Top 50 every evening','Top 50 joka ilta','Se hvilke aksjer som leder på Oslo Børs, i Stockholm, København, Helsinki og Reykjavík.','Se vilka aktier som leder i Norden.','Se hvilke aktier der fører i Norden.','See which stocks lead in Oslo, Stockholm, Copenhagen, Helsinki and Reykjavík.','Näe johtavat osakkeet koko Pohjolassa.'],
+  ['⚡','Dagens brudd','Dagens brott','Dagens brud','Today’s breakouts','Päivän murrot','Filtrer på aksjer som brøt motstand i dag, med volum og trend i samme bilde.','Filtrera på aktier som bröt motstånd idag.','Filtrer på aktier, der brød modstand i dag.','Filter for stocks that broke resistance today, with volume and trend in one view.','Suodata tänään vastuksen murtaneet osakkeet.'],
+  ['🎯','Sjekk din aksje','Kolla din aktie','Tjek din aktie','Check your stock','Tarkista osakkeesi','Søk opp aksjen og se hvor langt det er til neste støtte og motstand.','Sök aktien och se avståndet till stöd och motstånd.','Søg aktien og se afstanden til støtte og modstand.','Look up a stock and see the distance to the next support and resistance.','Hae osake ja näe etäisyys tukeen ja vastukseen.'],
+  ['📈','Proffgrafer','Proffsgrafer','Prografer','Pro charts','Ammattikaaviot','TradingView-grafer med tegneverktøy, indikatorer og sammenligning av to aksjer.','TradingView-grafer med ritverktyg och indikatorer.','TradingView-grafer med tegneværktøjer og indikatorer.','TradingView charts with drawing tools, indicators and side-by-side comparison.','TradingView-kaaviot piirtotyökaluineen.'],
+  ['🗺️','Markedskart','Marknadskarta','Markedskort','Heatmap','Markkinakartta','Se hele børsen i ett bilde: hvem stiger og hvem faller i dag.','Hela börsen i en bild.','Hele børsen i ét billede.','The whole exchange at a glance: who rises, who falls.','Koko pörssi yhdellä silmäyksellä.'],
+  ['💼','Test en idé','Testa en idé','Test en idé','Test an idea','Testaa ideaa','Kjøp med virtuelle penger i porteføljen og følg resultatet uten å risikere en krone.','Köp med virtuella pengar och följ resultatet.','Køb med virtuelle penge og følg resultatet.','Buy with virtual money and track the result without risking a cent.','Osta virtuaalirahalla ja seuraa tulosta.'],
+  ['⭐','Favoritter og notater','Favoriter och anteckningar','Favoritter og noter','Favourites and notes','Suosikit ja muistiinpanot','Følg aksjene dine og skriv ned hvorfor du kjøpte. Lagret på kontoen din.','Följ dina aktier och skriv ned varför du köpte.','Følg dine aktier og skriv ned, hvorfor du købte.','Follow your stocks and note why you bought. Saved to your account.','Seuraa osakkeitasi ja kirjaa ostosyy.'],
+  ['🧪','Historisk test','Historiskt test','Historisk test','Backtest','Historiallinen testi','Se hvordan scoren har truffet tidligere på børsen du følger.','Se hur betyget träffat historiskt.','Se, hvordan scoren har ramt historisk.','See how the score has performed historically on your exchange.','Näe, miten pisteet ovat osuneet aiemmin.'],
+  ['📰','Nyheter og kalender','Nyheter och kalender','Nyheder og kalender','News and calendar','Uutiset ja kalenteri','Nyheter, nøkkeltall og kommende rapporter for selskapet du ser på.','Nyheter, nyckeltal och kommande rapporter.','Nyheder, nøgletal og kommende regnskaber.','News, financials and upcoming reports for the company you’re viewing.','Uutiset, tunnusluvut ja tulevat raportit.']],
+ fin:['Klar for å se trenden?','Redo att se trenden?','Klar til at se trenden?','Ready to see the trend?','Valmis näkemään trendin?'],
+ finP:['Full tilgang til alle markeder, signaler og verktøy for 199 kr i måneden. Ingen binding.','Full åtkomst till alla marknader, signaler och verktyg för 199 kr i månaden.','Fuld adgang til alle markeder, signaler og værktøjer for 199 kr om måneden.','Full access to every market, signal and tool for NOK 199 a month. No lock-in.','Täysi pääsy kaikkiin markkinoihin ja työkaluihin 199 kruunulla kuussa.'],
+ have:['Har du konto?','Har du konto?','Har du en konto?','Have an account?','Onko sinulla tili?'],
+ risk:['Trendfyr viser tekniske signaler beregnet fra historiske kurser. Det er ikke investeringsråd, og historisk avkastning er ingen garanti for fremtidig avkastning.','Trendfyr visar tekniska signaler. Det är inte investeringsråd.','Trendfyr viser tekniske signaler. Det er ikke investeringsrådgivning.','Trendfyr shows technical signals calculated from historical prices. It is not investment advice, and past returns do not guarantee future returns.','Trendfyr näyttää teknisiä signaaleja. Ne eivät ole sijoitusneuvontaa.']
+}
+const gL=()=>Math.max(0,['no','sv','da','en','fi'].indexOf(tfLang()))
+const gT=k=>G_TXT[k][gL()]
+const gLoc=()=>['nb','sv','da','en-GB','fi'][gL()]
+const gN=(v,d=2)=>Number.isFinite(v)?v.toLocaleString(gLoc(),{minimumFractionDigits:d,maximumFractionDigits:d}):'—'
+const gSigName=s=>{const i=['Brudd opp','Test av støtte','Test av motstand','Brudd ned'].indexOf(s);return i<0?(s==='Ingen treff'?['Ingen i dag','Ingen idag','Ingen i dag','None today','Ei tänään'][gL()]:s):G_TXT.sig[i][gL()]}
+const gTrendName=t=>({Stigende:['Stigende','Stigande','Stigende','Rising','Nouseva'],Fallende:['Fallende','Fallande','Faldende','Falling','Laskeva'],Sideveis:['Sideveis','Sidledes','Sidelæns','Sideways','Sivuttainen']}[t]||[t,t,t,t,t])[gL()]
+const gLv=(v,up)=>Number.isFinite(v)?gN(v):(up?['Fri bane','Fri väg','Fri bane','Clear','Vapaa']:['Ingen','Inget','Ingen','None','Ei'])[gL()]
+const gCol=c=>c>25?'#7ff0c2':c< -25?'#ff8d7a':'#c9cde8'
+let gDemo=null,gStocks=[],gPick=0,gBuilt=false
+function gIllustration(){
+ // Deterministiske eksempeldata hvis /api/demo ikke svarer. Merkes tydelig som illustrasjon.
+ let seed=7,p=100,bars=[],d=new Date(Date.UTC(2025,5,2))
+ const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+ for(let i=0;i<340;i++){
+  const drift=i<120?.0004:i<200?-.0012:i<300?.0026:.0015
+  p*=1+drift+(rnd()-.5)*.028
+  const h=p*(1+rnd()*.012),l=p*(1-rnd()*.012)
+  do d=new Date(d.getTime()+864e5);while([0,6].includes(d.getUTCDay()))
+  bars.push([d.toISOString().slice(0,10),h,l,p,2e6*(.6+rnd())])
+ }
+ return {stocks:[{t:'DEMO',n:['Eksempelaksje','Exempelaktie','Eksempelaktie','Sample stock','Esimerkkiosake'][gL()],bars}],illu:true}
+}
+function gPrep(d){
+ if(d?.med63)tfMed63=new Map(d.med63)
+ return (d?.stocks||[]).filter(s=>s.bars?.length>=300).map(s=>({...s,o:modelAt(s.bars).model}))
+}
+function gGauge(v){
+ const a=x=>Math.PI*(1-(x+100)/200),P=x=>[66+50*Math.cos(a(x)),62-50*Math.sin(a(x))]
+ const arc=(f,t,c,w=10)=>{const [x1,y1]=P(f),[x2,y2]=P(t);return '<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' A50 50 0 0 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'}
+ let s='<svg viewBox="0 0 132 78" aria-hidden="true">'+arc(-100,-50,'#ff8d7a55')+arc(-50,-25,'#ff8d7a33')+arc(-25,25,'#ffffff22')+arc(25,50,'#7ff0c233')+arc(50,100,'#7ff0c255')
+ if(Number.isFinite(v)){s+=arc(-100,Math.max(-99,v),gCol(v),10).replace('<path','<path stroke-linecap="round" opacity=".95"');const [x,y]=P(v);s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="#fff"/>'}
+ return s+'<text x="66" y="60" text-anchor="middle" font-family="Manrope,Inter,sans-serif" font-weight="800" font-size="28" fill="'+gCol(v)+'">'+(v>0?'+':'')+(v??'—')+'</text></svg>'
+}
+function gChart(s){
+ const o=s.o,all=s.bars,N=Math.min(170,all.length),seg=all.slice(-N),W=700,H=400,X0=14,X1=598,Y0=26,Y1=300,V0=318,V1=372
+ const last=seg.at(-1),C=seg.map(b=>b[3])
+ let lo=Math.min(...seg.map(b=>b[2])),hi=Math.max(...seg.map(b=>b[1]))
+ for(const v of [o.sup,o.res])if(Number.isFinite(v)&&v>last[3]*.75&&v<last[3]*1.3){lo=Math.min(lo,v-(o.a||0));hi=Math.max(hi,v+(o.a||0))}
+ const pad=(hi-lo)*.08;lo-=pad;hi+=pad
+ const x=i=>X0+i*(X1-X0)/(N-1),y=p=>Y1-(p-lo)/(hi-lo)*(Y1-Y0)
+ const line=C.map((c,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(c).toFixed(1)).join('')
+ let g='<svg class=gSvg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+s.n+'"><defs><linearGradient id=gA x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#a4ecd9" stop-opacity=".38"/><stop offset=1 stop-color="#a4ecd9" stop-opacity="0"/></linearGradient><linearGradient id=gS x1=0 x2=1><stop offset=0 stop-color="#7bd8c0"/><stop offset=1 stop-color="#c8fff0"/></linearGradient><filter id=gGl><feGaussianBlur stdDeviation="4"/></filter></defs>'
+ for(let k=0;k<=4;k++){const p=lo+(hi-lo)*(k+.5)/5;g+='<line x1="'+X0+'" x2="'+X1+'" y1="'+y(p).toFixed(1)+'" y2="'+y(p).toFixed(1)+'" stroke="#ffffff10"/><text x="'+(X1+8)+'" y="'+(y(p)+4).toFixed(1)+'" font-size="11" fill="#7f84ab" font-family="Inter,sans-serif">'+gN(p,p<100?1:0)+'</text>'}
+ let m=-1;seg.forEach((b,i)=>{const mm=+b[0].slice(5,7);if(mm!==m&&i>3){g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#7f84ab" font-family="Inter,sans-serif">'+new Date(b[0]+'T12:00:00Z').toLocaleDateString(gLoc(),{month:'short'})+'</text>'}m=mm})
+ const vmax=Math.max(...seg.map(b=>b[4]||0))||1
+ seg.forEach((b,i)=>{const h=(b[4]||0)/vmax*(V1-V0),up=i&&b[3]>=seg[i-1][3];g+='<rect x="'+(x(i)-1.2).toFixed(1)+'" y="'+(V1-h).toFixed(1)+'" width="2.4" height="'+h.toFixed(1)+'" fill="'+(up?'#7ff0c2':'#ff8d7a')+'" opacity=".35"/>'})
+ for(const p of o.levels||[])if(p>lo&&p<hi&&p!==o.sup&&p!==o.res)g+='<line class=gFade x1="'+X0+'" x2="'+X1+'" y1="'+y(p).toFixed(1)+'" y2="'+y(p).toFixed(1)+'" stroke="#ffffff30" stroke-dasharray="2 5"/>'
+ const band=(p,c,label)=>{if(!Number.isFinite(p)||p<lo||p>hi)return '';const a=Math.max(o.a||0,(hi-lo)*.012)*.35,yt=y(p+a),yb=y(p-a);return '<g class=gFade><rect x="'+X0+'" y="'+yt.toFixed(1)+'" width="'+(X1-X0)+'" height="'+(yb-yt).toFixed(1)+'" fill="'+c+'" opacity=".16"/><line x1="'+X0+'" x2="'+X1+'" y1="'+y(p).toFixed(1)+'" y2="'+y(p).toFixed(1)+'" stroke="'+c+'" stroke-width="1.4" stroke-dasharray="6 4"/><rect x="'+(X0+6)+'" y="'+(y(p)-21).toFixed(1)+'" rx="6" width="'+(label.length*6.6+16).toFixed(0)+'" height="18" fill="'+c+'"/><text x="'+(X0+14)+'" y="'+(y(p)-8).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#11132c" font-family="Inter,sans-serif">'+label+'</text></g>'}
+ g+=band(o.res,'#ffab81',gT('res')+' '+gN(o.res))+band(o.sup,'#7ff0c2',gT('sup')+' '+gN(o.sup))
+ if(o.fit&&N>=120){const i0=N-120;g+='<line class=gFade x1="'+x(i0).toFixed(1)+'" y1="'+y(o.fit[0]).toFixed(1)+'" x2="'+x(N-1).toFixed(1)+'" y2="'+y(o.fit[1]).toFixed(1)+'" stroke="#c9b8ff" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/><text class=gFade x="'+(x(i0)+4).toFixed(1)+'" y="'+(y(o.fit[0])+16).toFixed(1)+'" font-size="11" fill="#c9b8ff" font-family="Inter,sans-serif">'+gT('trendL')+'</text>'}
+ g+='<path class=gFade d="'+line+'L'+x(N-1).toFixed(1)+' '+Y1+'L'+X0+' '+Y1+'Z" fill="url(#gA)"/>'
+ g+='<path d="'+line+'" fill="none" stroke="#a4ecd9" stroke-width="6" opacity=".25" filter="url(#gGl)"/><path class=gLine d="'+line+'" fill="none" stroke="url(#gS)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
+ const lx=x(N-1),ly=y(last[3])
+ g+='<g class=gFade><circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5" fill="#a4ecd9"><animate attributeName="r" values="5;15;5" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5" fill="#fff" stroke="#a4ecd9" stroke-width="3"/><rect x="'+(X1+2)+'" y="'+(ly-11).toFixed(1)+'" rx="5" width="'+(W-X1-4)+'" height="22" fill="#a4ecd9"/><text x="'+(X1+8)+'" y="'+(ly+4).toFixed(1)+'" font-size="12" font-weight="800" fill="#11132c" font-family="Inter,sans-serif">'+gN(last[3],last[3]<100?2:1)+'</text></g>'
+ return g+'</svg>'
+}
+function gFixText(root){for(const t of root.querySelectorAll('svg text'))Object.assign(t.style,{fill:t.getAttribute('fill')||'#7f84ab',fontSize:(t.getAttribute('font-size')||11)+'px',fontWeight:t.getAttribute('font-weight')||'400',fontFamily:t.getAttribute('font-family')||'Inter,sans-serif'})}
+function gDraw(){
+ const s=gStocks[gPick],box=$('gCardWrap');if(!s||!box)return
+ const o=s.o,last=s.bars.at(-1),day=new Date(last[0]+'T12:00:00Z').toLocaleDateString(gLoc(),{day:'numeric',month:'long',year:'numeric'})
+ box.innerHTML='<div class=gCard><div class=gTop><div class=gName><small>'+gT('score')+' · '+(gDemo.illu?'DEMO':'OSL:'+s.t)+'</small><b>'+s.n+'</b><span>'+gT('close')+' '+gN(last[3])+(gDemo.illu?'':' NOK')+' · <span class='+(o.d>=0?'up':'down')+'>'+(o.d>0?'+':'')+gN(o.d)+' %</span></span></div><div class=gScore>'+gGauge(o.c)+'<small>'+verdict(o.c)+'</small></div></div>'
+  +(gStocks.length>1?'<div class=gTabs>'+gStocks.map((x,i)=>'<button type=button aria-pressed='+(i===gPick)+' data-i='+i+'>'+x.t+'</button>').join('')+'</div>':'')
+  +gChart(s)
+  +'<div class=gChips><span class=gChip>'+gT('signal')+': <b>'+gSigName(o.sig)+'</b></span><span class=gChip>'+gT('trend')+': <b>'+gTrendName(o.trend)+'</b></span><span class=gChip>RSI 14: <b>'+gN(o.rsi,0)+'</b></span><span class=gChip>'+gT('sup')+' / '+gT('res')+': <b>'+gLv(o.sup)+' / '+gLv(o.res,1)+'</b></span></div>'
+  +'<p class=gNote>'+(gDemo.illu?gT('illu'):gT('calc')+' '+day+'.')+'</p></div>'
+ gFixText(box)
+ box.querySelectorAll('.gTabs button').forEach(b=>b.onclick=()=>{gPick=+b.dataset.i;gDraw();gFactors()})
+ const p=box.querySelector('.gLine');if(p){const len=Math.ceil(p.getTotalLength?.()||2000);p.style.strokeDasharray=len;p.style.strokeDashoffset=len}
+}
+function gFactors(){
+ const s=gStocks[gPick],box=$('gFactors');if(!s||!box)return
+ box.innerHTML=TF_FACTORS.map((f,j)=>{const v=s.o.parts?.[j]??0,w=Math.min(f.max,Math.abs(v))/35*50;return '<div class=gF><div><b>'+f.name()+'</b><small>maks ±'.replace('maks',['maks','max','maks','max','maks'][gL()])+f.max+'</small></div><div class=gTr><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v<0?'#ff8d7a':'#7ff0c2')+'"></i></div><span style="color:'+(v<0?'#ff8d7a':'#7ff0c2')+'">'+(v>0?'+':'')+gN(v,1)+'</span></div>'}).join('')
+ +'<div class=gF><div><b>= '+gT('score')+'</b><small>'+s.n+'</small></div><div></div><span style="color:'+gCol(s.o.c)+';font-size:22px">'+(s.o.c>0?'+':'')+s.o.c+'</span></div>'
+}
+function gSigSvg(k){
+ const P={0:'M10 78 L40 70 L62 74 L88 62 L110 66 L130 44 L150 30 L178 22',1:'M10 30 L36 40 L58 52 L82 64 L100 70 L118 58 L142 46 L178 36',2:'M10 74 L38 62 L60 50 L84 38 L104 30 L124 44 L148 52 L178 60',3:'M10 22 L40 30 L62 26 L88 38 L110 34 L130 56 L150 70 L178 80'}[k]
+ const lv=[46,70,30,46][k],c=['#7ff0c2','#7ff0c2','#ff8d7a','#ff8d7a'][k],dot=[[130,44],[100,70],[104,30],[130,56]][k]
+ return '<svg viewBox="0 0 190 92" aria-hidden="true"><line x1="6" x2="184" y1="'+lv+'" y2="'+lv+'" stroke="'+(k===1?'#7ff0c2':k===2?'#ffab81':k===0?'#ffab81':'#7ff0c2')+'" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"/><path d="'+P+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="9" fill="'+c+'" opacity=".25"/><circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="4.5" fill="#fff"/></svg>'
+}
+function gSpark(s){
+ const C=s.bars.slice(-90).map(b=>b[3]),lo=Math.min(...C),hi=Math.max(...C),c=gCol(s.o.c)
+ const pts=C.map((v,i)=>(i?'L':'M')+(i*200/(C.length-1)).toFixed(1)+' '+(52-(v-lo)/(hi-lo||1)*46).toFixed(1)).join('')
+ return '<svg viewBox="0 0 200 56" aria-hidden="true"><path d="'+pts+'L200 56L0 56Z" fill="'+c+'" opacity=".12"/><path d="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+}
+function gSell(){
+ const L=gL(),buy='<a class=gBuy href="https://app.trendfyr.no/?checkout=1">'+gT('buy')+'</a>'
+ const sec=(k,h,p,body)=>'<section class=gSec><span class=tag>'+gT(k)+'</span><h2>'+gT(h)+'</h2>'+(p?'<p class=gSub>'+gT(p)+'</p>':'')+body+'</section>'
+ let h='<div class=gStats>'+G_TXT.stats.map(s=>'<div><b>'+s[0]+'</b><span>'+s[1+L]+'</span></div>').join('')+'</div>'
+ h+=sec('fK','fH','fP','<div class="gBox"><div class=gFactors id=gFactors></div></div>')
+ h+=sec('sK','sH','sP','<div class="gGrid g4">'+G_TXT.sig.map((s,k)=>'<div class=gBox><span class=gEff style="color:'+(k<2?'#7ff0c2':'#ff8d7a')+'">'+s[10]+'</span>'+gSigSvg(k)+'<h3>'+s[L]+'</h3><p>'+s[5+L]+'</p></div>').join('')+'</div>')
+ if(!gDemo.illu)h+=sec('eK','eH','eP','<div class="gGrid g3">'+gStocks.map((s,i)=>'<button type=button class="gBox gEx" data-i='+i+'><div class=gExTop><div><span class=gKicker>OSL:'+s.t+'</span><h3>'+s.n+'</h3></div><div class=gBig style="color:'+gCol(s.o.c)+'">'+(s.o.c>0?'+':'')+s.o.c+'</div></div>'+gSpark(s)+'<dl><dt>'+gT('signal')+'</dt><dd>'+gSigName(s.o.sig)+'</dd><dt>'+gT('trend')+'</dt><dd>'+gTrendName(s.o.trend)+'</dd><dt>'+gT('sup')+'</dt><dd>'+gLv(s.o.sup)+'</dd><dt>'+gT('res')+'</dt><dd>'+gLv(s.o.res,1)+'</dd><dt>'+gT('day')+'</dt><dd class='+(s.o.d>=0?'up':'down')+'>'+(s.o.d>0?'+':'')+gN(s.o.d)+' %</dd></dl></button>').join('')+'</div>')
+ h+=sec('uK','uH',null,'<div class="gGrid g3">'+G_TXT.use.map(u=>'<div class="gBox gUse"><span class=gIco>'+u[0]+'</span><div><h3>'+u[1+L]+'</h3><p>'+u[6+L]+'</p></div></div>').join('')+'</div>')
+ h+='<div class=gFinal><span class=tag>TRENDFYR</span><h2>'+gT('fin')+'</h2><p>'+gT('finP')+'</p><div class=gBtns>'+buy+'<button type=button onclick="accountUI(\'login\')">'+gT('have')+' '+['Logg inn','Logga in','Log ind','Sign in','Kirjaudu'][L]+'</button></div></div><p class=gRisk>'+gT('risk')+'</p>'
+ $('gSell').innerHTML=h
+ $('gSell').querySelectorAll('.gEx').forEach(b=>b.onclick=()=>{gPick=+b.dataset.i;gDraw();gFactors();$('gCardWrap').scrollIntoView({behavior:'smooth',block:'center'})})
+ gFactors();gFixText($('gSell'))
+}
+function gateSell(){
+ if(gBuilt)return;gBuilt=true
+ $('gH1').innerHTML=gT('h1')+'<i>'+gT('h1b')+'</i>'
+ $('gLead').textContent=gT('lead')
+ $('gPrice').innerHTML='<b>199 kr</b><span>'+gT('month')+'</span><em>'+gT('noBind')+'</em>'
+ $('gBuy').textContent=gT('buy')
+ $('gTicks').innerHTML=G_TXT.ticks[gL()].map(t=>'<li>'+t+'</li>').join('')
+ fetch('/api/demo').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+  gStocks=gPrep(d);gDemo=d||{}
+  if(!gStocks.length){gDemo=gIllustration();gStocks=gPrep(gDemo)}
+  gPick=Math.max(0,gStocks.reduce((b,s,i,a)=>s.o.c>a[b].o.c?i:b,0))
+  gDraw();gSell()
+ })
 }
 // Demo: Trendfyr-score for Equinor, DNB og Norsk Hydro fra siste kveldskjøring.
 let demoData=null
