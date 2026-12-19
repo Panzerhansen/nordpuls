@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Produktfeed for Google Merchant Center (trendfyr.no). KUN gratisoppføringer: Google tillater ikke e-bøker i Shopping-annonser. Oppdater pris her hvis den endres på trendfyr.no/e-bok/. -->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Trendfyr</title>
+    <link>https://trendfyr.no/</link>
+    <description>E-bok fra Trendfyr</description>
+    <item>
+      <g:id>teknisk-analyse-av-aksjer</g:id>
+      <g:title>Teknisk analyse av aksjer (e-bok, PDF og EPUB)</g:title>
+      <g:description>Norsk e-bok på 78 sider om teknisk analyse av aksjer. 31 kapitler om lysestaker, støtte og motstand, brudd, volum, RSI og MACD, og hvordan du gjør analysen til en fast rutine. Hvert kapittel har forklaring, figur, «Prøv selv» og «Husk», og boka har formelark, ordliste og arbeidsark. Leveres som PDF og EPUB rett etter kjøpet. Les kapittel 1 og 2 gratis.</g:description>
+      <g:link>https://trendfyr.no/e-bok/</g:link>
+      <g:image_link>https://app.trendfyr.no/ebook-cover.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>69.00 NOK</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Trendfyr</g:brand>
+      <g:google_product_category>543543</g:google_product_category>
+      <g:product_type>Bøker &gt; E-bøker &gt; Fagbok</g:product_type>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:shipping><g:country>NO</g:country><g:price>0.00 NOK</g:price></g:shipping>
+    </item>
+  </channel>
+</rss>
