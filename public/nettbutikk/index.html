@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trendfyr Butikk - merch for aksjenerder (demo)</title>
+<meta name="description" content="Demobutikk for Trendfyr: t-skjorter, hoodies og capser for aksjenerder. Trykkes på bestilling.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#11132c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--navy:#11132c;--navy2:#0a0b1d;--ink:#e9ecf5;--mute:#9aa0b8;--line:rgba(255,255,255,.1);--mint:#a4ecd9;--mint2:#5fd6b6;--peach:#ffab81;--red:#ff7a7a;--card:#171a3a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;background:radial-gradient(ellipse at 50% 0,rgba(164,236,217,.13),transparent 60%);pointer-events:none;z-index:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,.logo{font-family:Manrope,Inter,Arial,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.wrap{max-width:1280px;margin:0 auto;padding:0 4%;position:relative;z-index:1}
+.demo-bar{background:var(--peach);color:var(--navy);text-align:center;font-size:13.5px;font-weight:600;padding:7px 4%;position:relative;z-index:2}
+/* Masthead */
+header{position:relative;z-index:5;border-bottom:1px solid var(--line)}
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 0 14px}
+.tag{font-size:14px;color:var(--mute);max-width:260px}
+.tag b{color:var(--mint);font-weight:600}
+.logo{display:flex;align-items:center;gap:10px;font-size:40px;text-decoration:none;color:#fff;letter-spacing:-1.5px}
+.logo span span{color:var(--mint)}
+.logo small{font:700 12px Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);background:var(--mint);border-radius:6px;padding:4px 7px;margin-left:2px;align-self:center}
+.acts{display:flex;justify-content:flex-end;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;font-weight:600;font-size:15px;transition:.15s}
+.btn:hover{border-color:var(--mint);color:var(--mint)}
+.btn.peach{background:var(--peach);border-color:var(--peach);color:var(--navy)}
+.btn.peach:hover{filter:brightness(1.06);color:var(--navy)}
+.btn.mint{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+.btn.mint:hover{color:var(--navy);filter:brightness(1.05)}
+.btn.big{padding:15px 26px;font-size:16px}
+.count{background:var(--peach);color:var(--navy);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:800;padding:0 6px}
+.pills{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:4px 0 18px}
+.pills a{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;font-size:14.5px;font-weight:600;color:#d6dae8}
+.pills a:hover,.pills a.on{background:var(--mint);border-color:var(--mint);color:var(--navy)}
+.ticker{background:var(--navy2);border-bottom:1px solid var(--line)}
+.ticker .wrap{display:flex;align-items:center;gap:18px;padding-top:4px;padding-bottom:4px}
+.ticker .lbl{font:600 15px Inter,Arial,sans-serif;white-space:nowrap}
+.ticker .tradingview-widget-container{flex:1;min-width:0;min-height:46px}
+/* Sections */
+main{position:relative;z-index:1;min-height:60vh}
+.sec{padding:46px 0}
+.sec-h{display:flex;align-items:center;gap:16px;margin:0 0 24px}
+.sec-h h2{margin:0;font-size:28px;white-space:nowrap}
+.sec-h::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--mint),transparent)}
+.sec-h a{order:2;font-size:14px;font-weight:600;color:var(--mint);text-decoration:none;white-space:nowrap}
+/* Hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:56px 0 30px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(164,236,217,.2);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(164,236,217,0)}}
+.hero h1{font-size:clamp(40px,6vw,76px);margin:14px 0 18px;letter-spacing:-.045em}
+.hero h1 em{font-style:normal;color:var(--mint)}
+.hero p{font-size:19px;color:#c4c9db;max-width:520px;margin:0 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.stage{position:relative;aspect-ratio:1/1;border-radius:28px;background:radial-gradient(circle at 50% 40%,#252a5c,#151838 70%);border:1px solid var(--line);overflow:hidden}
+.stage .g{position:absolute;transition:transform .5s}
+.stage .g1{width:62%;left:6%;top:16%;transform:rotate(-6deg)}
+.stage .g2{width:52%;right:3%;top:8%;transform:rotate(5deg)}
+.stage .g3{width:36%;right:12%;bottom:5%;transform:rotate(-4deg)}
+.stage:hover .g1{transform:rotate(-3deg) translateY(-6px)}
+.stage:hover .g2{transform:rotate(2deg) translateY(-8px)}
+.chip{position:absolute;left:5%;bottom:6%;background:rgba(10,11,29,.85);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;backdrop-filter:blur(6px)}
+.chip b{display:block;font:800 20px Manrope,Inter,sans-serif;color:var(--mint)}
+.usp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:10px 0 6px}
+.usp div{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02);font-size:14px;color:#c4c9db}
+.usp b{display:block;color:#fff;font-size:15.5px;margin-bottom:2px}
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;position:relative;transition:.2s;border-top:3px solid var(--c,var(--mint))}
+.card:hover{transform:translateY(-4px);border-color:rgba(164,236,217,.5);border-top-color:var(--c,var(--mint))}
+.card .img{aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,#262b5e,#161937 75%);display:grid;place-items:center;padding:8%}
+.card .img svg{width:100%;height:100%}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .tk{font:700 12px Inter,sans-serif;letter-spacing:.08em;color:var(--mute);display:flex;justify-content:space-between}
+.card .tk .up{color:var(--mint)}
+.card h3{font-size:17.5px;margin:2px 0;letter-spacing:-.02em}
+.card .pr{margin-top:auto;padding-top:6px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.badge{position:absolute;top:12px;left:12px;background:var(--peach);color:var(--navy);font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;z-index:2}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cat{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#1d2150,#121430);padding:26px;text-decoration:none;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.cat svg{position:absolute;right:-8%;top:-10%;width:58%;opacity:.9;transition:.3s}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#121430 30%,transparent 75%)}
+.cat h3,.cat p{z-index:1}
+.cat:hover svg{transform:scale(1.05) rotate(-3deg)}
+.cat h3{font-size:28px;margin:0 0 4px;position:relative}
+.cat p{margin:0;color:var(--mute);position:relative;font-size:14.5px}
+.manifest{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:36px;background:linear-gradient(120deg,rgba(164,236,217,.08),rgba(255,171,129,.06))}
+.manifest h2{font-size:34px;margin:0 0 12px}
+.manifest p{color:#c4c9db;margin:0 0 10px}
+.quote{font:800 26px/1.25 Manrope,Inter,sans-serif;letter-spacing:-.02em;border-left:3px solid var(--peach);padding-left:20px}
+.quote small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:10px}
+/* Listing */
+.listhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:40px 0 22px}
+.listhead h1{font-size:44px;margin:0}
+.listhead p{margin:6px 0 0;color:var(--mute)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+select,input[type=search],input[type=text],input[type=email],input[type=tel]{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+select:focus,input:focus{border-color:var(--mint)}
+select option{background:var(--navy)}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+/* Product */
+.crumbs{font-size:14px;color:var(--mute);padding:26px 0 0}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{color:var(--mint)}
+.pdp{display:grid;grid-template-columns:1.1fr 1fr;gap:46px;padding:20px 0 30px}
+.pimg{border-radius:26px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#2a2f66,#161937 72%);aspect-ratio:1/1;display:grid;place-items:center;padding:9%;position:sticky;top:20px}
+.pimg svg{width:100%;height:100%;transition:.25s}
+.pinfo h1{font-size:40px;margin:8px 0 6px}
+.pinfo .tkline{display:flex;gap:12px;align-items:center;font:700 13px Inter,sans-serif;letter-spacing:.08em;color:var(--mute)}
+.pinfo .tkline .up{color:var(--mint);background:rgba(164,236,217,.1);border-radius:6px;padding:3px 8px}
+.price{font:800 30px Manrope,Inter,sans-serif;margin:14px 0 4px}
+.price small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.lead{color:#c4c9db;font-size:17px}
+.opt{margin:22px 0 0}
+.opt .l{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+.opt .l span{color:var(--mute);font-weight:500}
+.opt .l button{background:none;border:0;color:var(--mint);cursor:pointer;font-weight:600;font-size:14px;padding:0;text-decoration:underline}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px var(--navy);outline:1px solid rgba(255,255,255,.3)}
+.sw button.on{border-color:var(--mint);outline-color:var(--mint)}
+.sz{display:flex;gap:8px;flex-wrap:wrap}
+.sz button{min-width:54px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;font-weight:700}
+.sz button.on{background:var(--mint);color:var(--navy);border-color:var(--mint)}
+.buy{display:flex;gap:12px;margin:26px 0 10px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.qty button{background:none;border:0;width:42px;height:48px;cursor:pointer;font-size:20px}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.buy .btn{flex:1}
+.note{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.note i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.acc{margin-top:24px;border-top:1px solid var(--line)}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+.acc summary::after{content:"+";color:var(--mint);font-size:20px;line-height:1}
+.acc details[open] summary::after{content:"−"}
+.acc details p,.acc details ul{margin:0 0 16px;color:#c4c9db;font-size:15px}
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,6,18,.6);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(440px,100vw);background:#141734;border-left:1px solid var(--line);transform:translateX(100%);transition:.3s;z-index:41;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:22px}
+.x{background:none;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:18px}
+.items{flex:1;overflow:auto;padding:8px 22px}
+.it{display:grid;grid-template-columns:78px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.it .th{background:#1f2350;border-radius:12px;aspect-ratio:1/1;padding:8px}
+.it .th svg{width:100%;height:100%}
+.it h4{margin:0;font-size:15px}
+.it small{color:var(--mute);font-size:13px;display:block}
+.it .qty{margin-top:6px;width:max-content}
+.it .qty button{width:32px;height:32px;font-size:16px}
+.it .rm{background:none;border:0;color:var(--mute);cursor:pointer;font-size:13px;text-decoration:underline;margin-top:6px;padding:0}
+.df{padding:18px 22px;border-top:1px solid var(--line);display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;font-size:15px}
+.row.tot{font:800 20px Manrope,Inter,sans-serif}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint2),var(--mint))}
+.ship{font-size:13.5px;color:#c4c9db}
+/* Checkout */
+.co{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;padding:30px 0 50px}
+.co h1{font-size:40px;margin:0 0 6px}
+.box{border:1px solid var(--line);border-radius:20px;padding:24px;background:rgba(255,255,255,.02);margin-bottom:18px}
+.box h3{margin:0 0 14px;font-size:19px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:#c4c9db}
+.f label.w{grid-column:1/-1}
+.f input{width:100%}
+.radio{display:grid;gap:10px}
+.radio label{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.radio label:has(input:checked){border-color:var(--mint);background:rgba(164,236,217,.06)}
+.radio input{accent-color:var(--mint)}
+.radio span{flex:1}
+.radio small{display:block;color:var(--mute)}
+.demo-pay{border:1px dashed var(--peach);border-radius:14px;padding:14px 16px;color:#ffd2bb;font-size:14px}
+.ok{text-align:center;padding:70px 0 80px;max-width:640px;margin:0 auto}
+.ok .ring{width:86px;height:86px;border-radius:50%;background:var(--mint);color:var(--navy);display:grid;place-items:center;font-size:44px;margin:0 auto 20px;font-weight:800}
+.ok h1{font-size:44px;margin:0 0 10px}
+.ok p{color:#c4c9db}
+/* Modal */
+dialog{background:#141734;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:26px;max-width:560px;width:92vw}
+dialog::backdrop{background:rgba(5,6,18,.65)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mint)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;background:var(--mint);color:var(--navy);font-weight:700;border-radius:999px;padding:12px 22px;transition:.3s;z-index:60;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+/* Footer */
+footer{border-top:1px solid var(--line);margin-top:30px;background:var(--navy2);position:relative;z-index:1}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px;padding:44px 0 26px}
+.fg h4{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fg a{display:block;text-decoration:none;color:#d6dae8;font-size:15px;margin-bottom:8px}
+.fg a:hover{color:var(--mint)}
+.fg p{color:var(--mute);font-size:14.5px;max-width:330px}
+.fb{border-top:1px solid var(--line);padding:16px 0 24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.fb a{color:var(--mint);font-weight:700;text-decoration:none}
+@media (max-width:980px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .hero,.pdp,.co,.manifest{grid-template-columns:1fr}
+ .usp{grid-template-columns:repeat(2,1fr)}
+ .cats{grid-template-columns:1fr}
+ .pimg{position:relative;top:0}
+ .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+ .mast{grid-template-columns:1fr auto;padding:16px 0 10px}
+ .tag{display:none}
+ .logo{font-size:28px}
+ .logo svg{width:32px;height:32px}
+ .acts .btn{padding:9px 13px;font-size:14px}
+ .acts .hide-s{display:none}
+ .pills{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:14px}
+ .pills a{white-space:nowrap}
+ .ticker .lbl{display:none}
+ .grid{gap:12px}
+ .card .body{padding:12px}
+ .card h3{font-size:15.5px}
+ .f{grid-template-columns:1fr}
+ .sec{padding:34px 0}
+ .listhead h1,.co h1,.pinfo h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar">Demobutikk: produktene er eksempler, og ingen bestillinger blir sendt eller belastet.</div>
+<header>
+ <div class="wrap mast">
+  <div class="tag">Merch for folk som sjekker <b>Oslo Børs</b> før kaffen.</div>
+  <a class="logo" href="#/" aria-label="Trendfyr Butikk, forsiden"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><g transform="translate(-3 0)"><path d="M37 17 L59 6 L59 24 Z" fill="#ffab81" opacity=".3"/><path d="M38 19 L45 15 L50 17 L57 9" fill="none" stroke="#ffab81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14 L32 7 L40 14 Z" fill="#a4ecd9"/><rect x="27" y="14" width="10" height="7" rx="1.2" fill="#ffab81"/><rect x="24" y="21" width="16" height="3" rx="1" fill="#a4ecd9"/><path d="M26.5 24 H37.5 L41 54 H23 Z" fill="#a4ecd9"/><path d="M25.6 32 H38.4 L39.1 38 H24.9 Z M24.3 44 H39.7 L40.3 49 H23.7 Z" fill="#5fd6b6"/><rect x="16" y="54" width="32" height="3.2" rx="1.6" fill="#a4ecd9"/><circle cx="57" cy="9" r="2.6" fill="#ffab81"/></g></svg><span>Trend<span>fyr</span></span><small>Butikk</small></a>
+  <div class="acts"><a class="btn hide-s" href="#/sok" aria-label="Søk">Søk</a><button class="btn peach" id="cartBtn" aria-label="Handlekurv">Kurv <span class="count" id="cnt">0</span></button></div>
+ </div>
+ <nav class="wrap pills" id="pills" aria-label="Kategorier">
+  <a href="#/" data-k="">Forside</a><a href="#/kategori/alle" data-k="alle">Alle produkter</a><a href="#/kategori/t-skjorter" data-k="t-skjorter">T-skjorter</a><a href="#/kategori/hoodies" data-k="hoodies">Hoodies</a><a href="#/kategori/capser" data-k="capser">Capser</a><a href="#/kategori/nyheter" data-k="nyheter">Nyheter</a><a href="https://trendfyr.no/">Trendfyr.no ↗</a>
+ </nav>
+ <div class="ticker"><div class="wrap"><span class="lbl">Markeder →</span><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>{"symbols":[{"proName":"OSL:OSEBX","title":"Oslo Børs"},{"proName":"OMXSTO:OMXS30","title":"OMXS30"},{"proName":"OMXCOP:OMXC25","title":"OMXC25"},{"proName":"OMXHEX:OMXH25","title":"OMXH25"},{"proName":"TVC:UKOIL","title":"Brent"},{"proName":"FX_IDC:USDNOK","title":"USD/NOK"},{"proName":"FX_IDC:EURNOK","title":"EUR/NOK"}],"showSymbolLogo":false,"isTransparent":true,"displayMode":"adaptive","colorTheme":"dark","locale":"no"}</script></div></div></div>
+</header>
+<main id="app"></main>
+<footer>
+ <div class="wrap fg">
+  <div><a class="logo" href="#/" style="font-size:28px">Trend<span style="color:var(--mint)">fyr</span></a><p>Merch for aksjenerder. Hvert plagg trykkes når du bestiller, så vi har ingen lager som må på salg.</p></div>
+  <div><h4>Butikk</h4><a href="#/kategori/t-skjorter">T-skjorter</a><a href="#/kategori/hoodies">Hoodies</a><a href="#/kategori/capser">Capser</a><a href="#/kategori/nyheter">Nyheter</a></div>
+  <div><h4>Hjelp</h4><a href="#/info/frakt">Frakt og levering</a><a href="#/info/retur">Bytte og retur</a><a href="#/info/storrelser">Størrelsesguide</a><a href="mailto:marius@vestlien.no">Kontakt oss</a></div>
+  <div><h4>Trendfyr</h4><a href="https://trendfyr.no/">Trendfyr.no</a><a href="https://app.trendfyr.no/">Åpne appen</a><a href="https://trendfyr.no/index.php/e-bok/">E-bok</a><a href="https://trendfyr.no/index.php/vilkar/">Vilkår</a></div>
+ </div>
+ <div class="wrap fb"><span>© 2026 Trendfyr · MV Hansen Consult · Ikke finansiell rådgivning, bare klær.</span><span>Utviklet av <a href="https://vestlien.no">vestlien.no</a></span></div>
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Handlekurv"><div class="dh"><h2>Handlekurven</h2><button class="x" id="closeCart" aria-label="Lukk">✕</button></div><div class="items" id="items"></div><div class="df" id="cartFoot"></div></aside>
+<dialog id="sizes"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Størrelsesguide</h3><button class="x" onclick="this.closest('dialog').close()" aria-label="Lukk">✕</button></div><div id="sizeTable"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const KR=n=>n.toLocaleString('nb-NO')+' kr'
+const FREE=799,SHIP=79
+const COLORS={navy:['Marine','#1b1f4a',1],svart:['Svart','#16171c',1],hvit:['Hvit','#f3f2ee',0],gra:['Gråmelert','#a7abb2',0],skog:['Skoggrønn','#2c4a3c',1],sand:['Sand','#d9cbb0',0],mint:['Mint','#a4ecd9',0]}
+const SIZES={'t-skjorter':['XS','S','M','L','XL','XXL'],hoodies:['S','M','L','XL','XXL'],capser:['One size']}
+const CAT={'t-skjorter':['T-skjorter','Økologisk bomull, myk og tung nok til at den holder formen.','tee',349],hoodies:['Hoodies','Børstet innside for lange kvelder med kursgrafer.','hood',699],capser:['Capser','Brodert foran, justerbar bak, passer de fleste hoder.','cap',299]}
+// art: d = lys tekst på mørkt plagg
+const ART={
+dip:d=>`<path d="M20 60 L55 78 L80 120 L105 150 L125 112 L150 92 L180 40" fill="none" stroke="${d?'#a4ecd9':'#1a7d62'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="105" cy="150" r="12" fill="#ffab81"/><text x="100" y="192" text-anchor="middle" font-family="Manrope,Inter,sans-serif" font-weight="800" font-size="30" fill="${d?'#fff':'#11132c'}">KJØP DIPPEN</text>`,
+kaffe:d=>{const c=d?'#fff':'#11132c';return `<line x1="15" y1="48" x2="185" y2="48" stroke="#ff7a7a" stroke-width="3" stroke-dasharray="9 7"/><line x1="15" y1="132" x2="185" y2="132" stroke="${d?'#a4ecd9':'#1a7d62'}" stroke-width="3" stroke-dasharray="9 7"/><path d="M20 120 L50 60 L75 125 L105 55 L130 128 L160 62 L180 90" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><text x="100" y="170" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="18" fill="${c}">STØTTE. MOTSTAND.</text><text x="100" y="197" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="25" fill="#ffab81">KAFFE.</text>`},
+klokke:d=>{const c=d?'#fff':'#11132c';return `<circle cx="100" cy="72" r="58" fill="none" stroke="${c}" stroke-width="7"/><line x1="100" y1="72" x2="100" y2="34" stroke="${c}" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="72" x2="128" y2="90" stroke="#ffab81" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="72" r="6" fill="${c}"/><text x="100" y="168" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="40" fill="${c}">16:20</text><text x="100" y="193" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" letter-spacing="3" fill="${d?'#a4ecd9':'#1a7d62'}">BØRSEN STENGER</text>`},
+nfa:d=>{const c=d?'#fff':'#11132c';return `<rect x="14" y="40" width="172" height="120" rx="10" fill="none" stroke="${c}" stroke-width="5"/><text x="100" y="86" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="20" fill="${c}">IKKE FINANSIELL</text><text x="100" y="118" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="20" fill="${c}">RÅDGIVNING*</text><text x="100" y="146" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" fill="${d?'#a4ecd9':'#1a7d62'}">*men se på denne grafen</text>`},
+utbytte:d=>{const g=d?'#a4ecd9':'#1a7d62';let b='';[[40,40],[62,70],[84,95],[106,95],[128,70],[150,40]].forEach(([x,h],i)=>b+=`<rect x="${x}" y="${120-h}" width="16" height="${h}" rx="3" fill="${i%2?'#ffab81':g}"/>`);return b+`<text x="100" y="160" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="23" fill="${d?'#fff':'#11132c'}">UTBYTTE ER MITT</text><text x="100" y="188" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="19" fill="${d?'#fff':'#11132c'}">KJÆRLIGHETSSPRÅK</text>`},
+gronn:d=>{let s='';const cs=[[20,120,90,135,80],[45,100,75,118,65],[70,85,95,105,70],[95,70,50,90,40],[120,55,62,78,45],[145,40,30,60,22],[170,30,20,45,12]];cs.forEach(([x,o,c,l,h],i)=>{const up=c<o,col=up?'#a4ecd9':'#ff7a7a';s+=`<line x1="${x}" y1="${h}" x2="${x}" y2="${l+20}" stroke="${col}" stroke-width="3"/><rect x="${x-8}" y="${Math.min(o,c)}" width="16" height="${Math.abs(o-c)+6}" rx="2" fill="${col}"/>`});return s+`<text x="100" y="185" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="34" fill="${d?'#fff':'#11132c'}">GRØNN DAG</text>`},
+diamant:d=>`<path d="M60 40 H140 L170 75 L100 150 L30 75 Z" fill="none" stroke="${d?'#a4ecd9':'#1a7d62'}" stroke-width="6" stroke-linejoin="round"/><path d="M30 75 H170 M60 40 L80 75 L100 150 L120 75 L140 40 M80 75 L100 40 L120 75" fill="none" stroke="${d?'#a4ecd9':'#1a7d62'}" stroke-width="4" stroke-linejoin="round"/><text x="100" y="190" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="22" fill="${d?'#fff':'#11132c'}">DIAMANTHENDER</text>`,
+lang:d=>{const c=d?'#fff':'#11132c';return `<path d="M15 130 L35 122 L50 128 L70 104 L85 110 L105 84 L120 92 L145 60 L160 66 L185 30" fill="none" stroke="${d?'#a4ecd9':'#1a7d62'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="100" y="168" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="18" fill="${c}">LANGSIKTIG INVESTOR</text><text x="100" y="192" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="15" fill="#ffab81">siden i går</text>`},
+dca:d=>{const c=d?'#fff':'#11132c';return `<text x="100" y="62" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="46" fill="${c}">SNITTPRIS</text><path d="M60 82 L100 140 L140 82" fill="none" stroke="#ffab81" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="186" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="16" letter-spacing="2" fill="${d?'#a4ecd9':'#1a7d62'}">ETT KJØP OM GANGEN</text>`},
+bull:d=>`<text x="100" y="128" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="74" fill="${d?'#a4ecd9':'#1a7d62'}">BULL</text><path d="M70 150 L100 135 L130 150" fill="none" stroke="#ffab81" stroke-width="6" stroke-linecap="round"/>`,
+bear:d=>`<text x="100" y="128" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="74" fill="#ff7a7a">BEAR</text><path d="M70 138 L100 153 L130 138" fill="none" stroke="${d?'#fff':'#11132c'}" stroke-width="6" stroke-linecap="round"/>`,
+fyr:d=>`<g transform="translate(36 18) scale(2.1)"><path d="M37 17 L59 6 L59 24 Z" fill="#ffab81" opacity=".3"/><path d="M38 19 L45 15 L50 17 L57 9" fill="none" stroke="#ffab81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 14 L32 7 L40 14 Z" fill="#a4ecd9"/><rect x="27" y="14" width="10" height="7" rx="1.2" fill="#ffab81"/><rect x="24" y="21" width="16" height="3" rx="1" fill="#a4ecd9"/><path d="M26.5 24 H37.5 L41 54 H23 Z" fill="#a4ecd9"/><path d="M25.6 32 H38.4 L39.1 38 H24.9 Z M24.3 44 H39.7 L40.3 49 H23.7 Z" fill="#5fd6b6"/><rect x="16" y="54" width="32" height="3.2" rx="1.6" fill="#a4ecd9"/></g>`,
+stenger:d=>`<text x="100" y="125" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="64" fill="${d?'#fff':'#11132c'}">16:20</text><circle cx="100" cy="152" r="7" fill="#ffab81"/>`
+}
+const P=[
+{id:'kjop-dippen',n:'Kjøp dippen',tk:'DIP',k:'t-skjorter',a:'dip',c:['navy','svart','hvit','gra'],ch:'+4,2',tag:'Bestselger',d:'For deg som ser et fall på 8 prosent og tenker «salg». Grafen er generisk, følelsen er ekte.'},
+{id:'stotte-motstand-kaffe',n:'Støtte. Motstand. Kaffe.',tk:'KAFE',k:'t-skjorter',a:'kaffe',c:['svart','navy','sand'],ch:'+2,7',tag:'Ny',d:'De tre nivåene som styrer en børsdag. Bare ett av dem holder hver gang.'},
+{id:'borsen-stenger-1620',n:'Børsen stenger 16:20',tk:'OSE',k:'t-skjorter',a:'klokke',c:['navy','hvit','skog'],ch:'+1,9',d:'Klokkeslettet alle på Oslo Børs kan utenat. Perfekt til fredagspilsen etter sluttauksjonen.'},
+{id:'ikke-finansiell-radgivning',n:'Ikke finansiell rådgivning',tk:'NFA',k:'t-skjorter',a:'nfa',c:['hvit','svart','gra'],ch:'+3,1',d:'Ansvarsfraskrivelsen du uansett sier høyt i alle middagsselskap. Nå på brystet.'},
+{id:'utbytte-kjaerlighetssprak',n:'Utbytte er mitt kjærlighetsspråk',tk:'UTB',k:'t-skjorter',a:'utbytte',c:['sand','hvit','navy'],ch:'+0,8',d:'For utbyttejegeren som har kalenderen full av eks-datoer.'},
+{id:'gronn-dag-hoodie',n:'Grønn dag',tk:'GRNN',k:'hoodies',a:'gronn',c:['svart','navy','skog'],ch:'+6,4',tag:'Bestselger',d:'Lysestaker som bare går én vei. Tung hoodie for dagene alt stemmer.'},
+{id:'diamanthender-hoodie',n:'Diamanthender',tk:'HODL',k:'hoodies',a:'diamant',c:['navy','svart','gra'],ch:'+5,0',d:'Du selger ikke. Ikke ved minus 20, ikke ved minus 40. Du har en hoodie som minner deg på det.'},
+{id:'langsiktig-investor-hoodie',n:'Langsiktig investor',tk:'LANG',k:'hoodies',a:'lang',c:['gra','sand','navy'],ch:'+2,2',tag:'Ny',d:'Planen er tjue år. Erfaringen er én dag. Ærlig merch for nye investorer.'},
+{id:'snittpris-ned-hoodie',n:'Snittpris ned',tk:'DCA',k:'hoodies',a:'dca',c:['skog','svart','navy'],ch:'+1,4',d:'Månedlig sparing, kledd for vinteren. For deg som kjøper litt hver måned uansett hva kursen gjør.'},
+{id:'bull-caps',n:'Bull caps',tk:'BULL',k:'capser',a:'bull',c:['navy','svart','hvit'],ch:'+7,3',tag:'Bestselger',d:'Brodert optimisme. Bruk den når OSEBX går mot ny topp.'},
+{id:'bear-caps',n:'Bear caps',tk:'BEAR',k:'capser',a:'bear',c:['svart','navy','gra'],ch:'−1,2',d:'For de som shortet i tide. Eller som bare liker å ha rett om fire år.'},
+{id:'trendfyr-caps',n:'Trendfyr fyrtårn caps',tk:'TFYR',k:'capser',a:'fyr',c:['navy','svart','skog'],ch:'+3,8',tag:'Ny',d:'Fyrtårnet fra Trendfyr, brodert i mint og fersken. Lyser opp også på røde dager.'},
+{id:'1620-caps',n:'16:20 caps',tk:'STNG',k:'capser',a:'stenger',c:['hvit','sand','navy'],ch:'+0,6',d:'Minimalistisk caps for de innvidde. Den som vet, vet.'}
+]
+const NEW=new Set(['stotte-motstand-kaffe','langsiktig-investor-hoodie','trendfyr-caps'])
+function garment(type,color,art,small){
+ const [,hex,dark]=COLORS[color]||COLORS.navy,s='rgba(0,0,0,.22)',hl='rgba(255,255,255,.08)',a=ART[art](dark)
+ if(type==='tee')return `<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="T-skjorte"><path d="M132 28 Q200 66 268 28 L352 64 L394 150 L330 176 L318 146 L318 404 Q200 414 82 404 L82 146 L70 176 L6 150 L48 64 Z" fill="${hex}" stroke="${s}" stroke-width="2"/><path d="M132 28 Q200 74 268 28 L256 24 Q200 58 144 24 Z" fill="${s}"/><path d="M82 146 L82 404" stroke="${hl}" stroke-width="10"/><path d="M48 64 L6 150 L70 176" fill="none" stroke="${s}" stroke-width="2"/><svg x="125" y="105" width="150" height="150" viewBox="0 0 200 200">${a}</svg></svg>`
+ if(type==='hood')return `<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hoodie"><path d="M140 40 Q200 0 260 40 L346 72 Q372 90 380 140 L396 360 L346 366 L326 178 L326 404 Q200 416 74 404 L74 178 L54 366 L4 360 L20 140 Q28 90 54 72 Z" fill="${hex}" stroke="${s}" stroke-width="2"/><path d="M146 44 Q200 6 254 44 Q246 96 200 104 Q154 96 146 44Z" fill="${s}"/><path d="M160 50 Q200 22 240 50 Q232 84 200 90 Q168 84 160 50Z" fill="rgba(0,0,0,.25)"/><line x1="188" y1="96" x2="184" y2="150" stroke="${dark?'#cfd3e6':'#555'}" stroke-width="3" stroke-linecap="round"/><line x1="212" y1="96" x2="216" y2="150" stroke="${dark?'#cfd3e6':'#555'}" stroke-width="3" stroke-linecap="round"/><path d="M120 300 H280 L300 370 H100 Z" fill="none" stroke="${s}" stroke-width="3"/><rect x="74" y="390" width="252" height="14" fill="${s}"/><svg x="128" y="140" width="144" height="144" viewBox="0 0 200 200">${a}</svg></svg>`
+ return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Caps"><path d="M60 200 Q56 60 200 46 Q344 60 340 200 Z" fill="${hex}" stroke="${s}" stroke-width="2"/><path d="M200 46 L200 200 M128 64 Q150 130 146 200 M272 64 Q250 130 254 200" stroke="${s}" stroke-width="2" fill="none"/><circle cx="200" cy="48" r="9" fill="${hex}" stroke="${s}" stroke-width="2"/><path d="M40 200 Q200 170 360 200 Q370 250 330 262 Q200 236 70 262 Q30 250 40 200Z" fill="${hex}" stroke="${s}" stroke-width="2"/><path d="M50 214 Q200 190 350 214" stroke="${s}" stroke-width="3" fill="none"/><svg x="135" y="88" width="130" height="110" viewBox="0 10 200 180">${a}</svg></svg>`
+}
+const price=p=>CAT[p.k][3]
+const img=(p,c)=>garment(CAT[p.k][2],c||p.c[0],p.a)
+const find=id=>P.find(p=>p.id===id)
+const $=id=>document.getElementById(id),app=$('app')
+let cart=[];try{cart=JSON.parse(localStorage.getItem('tf_shop_cart')||'[]')}catch{cart=[]}
+function save(){try{localStorage.setItem('tf_shop_cart',JSON.stringify(cart))}catch{}renderCart()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function card(p){const up=!p.ch.startsWith('−');return `<a class="card" href="#/produkt/${p.id}" style="--c:${up?'var(--mint)':'var(--red)'}">${p.tag?`<span class="badge">${p.tag}</span>`:''}<div class="img">${img(p)}</div><div class="body"><div class="tk"><span>$${p.tk}</span><span class="${up?'up':''}" style="${up?'':'color:var(--red)'}">${up?'▲':'▼'} ${p.ch.replace('−','')} %</span></div><h3>${p.n}</h3><div class="pr"><span>${KR(price(p))}</span><span class="dots">${p.c.map(c=>`<i style="background:${COLORS[c][1]}"></i>`).join('')}</span></div></div></a>`}
+function home(){
+ const best=P.filter(p=>p.tag==='Bestselger'),rest=['stotte-motstand-kaffe','diamanthender-hoodie','trendfyr-caps','ikke-finansiell-radgivning'].map(find)
+ app.innerHTML=`<div class="wrap"><section class="hero"><div><span class="eyebrow"><i></i>Ny kolleksjon · vinter 2026</span><h1>Kle deg for <em>grønne dager.</em></h1><p>T-skjorter, hoodies og capser for aksjenerder. Trykket på bestilling og sendt rett hjem til deg, uten lager og uten svinn.</p><div class="cta"><a class="btn peach big" href="#/kategori/alle">Se hele kolleksjonen</a><a class="btn big" href="#/kategori/hoodies">Hoodies til vinteren</a></div></div><div class="stage"><div class="g g2">${img(find('gronn-dag-hoodie'),'svart')}</div><div class="g g1">${img(find('kjop-dippen'),'navy')}</div><div class="g g3">${img(find('bull-caps'),'hvit')}</div><div class="chip">Dagens vinner<b>$BULL ▲ 7,3 %</b></div></div></section>
+<div class="usp"><div><b>Trykkes på bestilling</b>Ingen overproduksjon</div><div><b>Fri frakt over ${FREE} kr</b>Ellers ${SHIP} kr</div><div><b>5 til 9 virkedager</b>Sporing på e-post</div><div><b>Bytte av størrelse</b>Innen 30 dager</div></div>
+<section class="sec"><div class="sec-h"><h2>Bestselgere</h2><a href="#/kategori/alle">Se alle →</a></div><div class="grid">${[...best,find('borsen-stenger-1620')].map(card).join('')}</div></section>
+<section class="sec"><div class="sec-h"><h2>Handle etter kategori</h2></div><div class="cats">${Object.entries(CAT).map(([k,[t,d,g]])=>{const p=P.find(x=>x.k===k);return `<a class="cat" href="#/kategori/${k}">${garment(g,p.c[0],p.a)}<h3>${t}</h3><p>${d}</p><p style="color:var(--mint);font-weight:700;margin-top:6px">Fra ${KR(CAT[k][3])} →</p></a>`}).join('')}</div></section>
+<section class="sec"><div class="manifest"><div><h2>Laget av folk som leser kursgrafer for moro skyld</h2><p>Trendfyr er en app for teknisk aksjeanalyse i Norden. Butikken er for alle som kjenner seg igjen i støtte, motstand og en litt for stor interesse for sluttauksjonen.</p><p>Plaggene produseres hos en trykkpartner i Europa først når du bestiller. Det gir mindre svinn og lar oss lansere nye motiver når markedet gir oss nye vitser.</p><a class="btn mint" href="https://app.trendfyr.no/" style="margin-top:8px">Prøv Trendfyr-appen ↗</a></div><div class="quote">«Historisk avkastning er ingen garanti for fremtidig avkastning. Men en god hoodie er det.»<small>Fritt etter alle fondsprospekter</small></div></div></section>
+<section class="sec"><div class="sec-h"><h2>Flere favoritter</h2></div><div class="grid">${rest.map(card).join('')}</div></section></div>`
+}
+function list(k,q){
+ const sort=list.sort||'pop'
+ let items=k==='alle'||!k?P.slice():k==='nyheter'?P.filter(p=>NEW.has(p.id)):P.filter(p=>p.k===k)
+ if(q){const s=q.toLowerCase();items=P.filter(p=>(p.n+' '+p.tk+' '+p.d+' '+CAT[p.k][0]).toLowerCase().includes(s))}
+ if(sort==='lav')items.sort((a,b)=>price(a)-price(b));if(sort==='hoy')items.sort((a,b)=>price(b)-price(a));if(sort==='trend')items.sort((a,b)=>parseFloat(b.ch.replace(',','.').replace('−','-'))-parseFloat(a.ch.replace(',','.').replace('−','-')))
+ const title=q!==undefined?'Søk':k==='alle'?'Alle produkter':k==='nyheter'?'Nyheter':CAT[k]?.[0]||'Produkter',sub=q!==undefined?'Søk etter motiv, ticker eller plagg.':k==='nyheter'?'Ferske motiver fra denne uken.':CAT[k]?.[1]||'Hele kolleksjonen samlet.'
+ app.innerHTML=`<div class="wrap"><div class="listhead"><div><h1>${title}</h1><p>${sub} ${items.length} produkter.</p></div><div class="tools">${q!==undefined?`<input type="search" id="q" placeholder="Prøv «dip» eller «BULL»" value="${q.replace(/"/g,'&quot;')}" aria-label="Søk">`:''}<select id="sort" aria-label="Sorter"><option value="pop">Mest populære</option><option value="trend">Største stigning</option><option value="lav">Pris lav til høy</option><option value="hoy">Pris høy til lav</option></select></div></div>${items.length?`<div class="grid">${items.map(card).join('')}</div>`:`<div class="empty">Ingen treff. Markedet er stengt for det søket.</div>`}<div style="height:40px"></div></div>`
+ $('sort').value=sort;$('sort').onchange=e=>{list.sort=e.target.value;list(k,q===undefined?undefined:$('q').value)}
+ if($('q')){const i=$('q');i.focus();i.setSelectionRange(i.value.length,i.value.length);i.oninput=()=>{clearTimeout(list.t);list.t=setTimeout(()=>{history.replaceState(null,'','#/sok/'+encodeURIComponent(i.value));list(undefined,i.value)},250)}}
+}
+function sizeTable(k){
+ const t=k==='hoodies'?[['S',54,68],['M',57,70],['L',60,72],['XL',63,74],['XXL',66,76]]:[['XS',45,67],['S',48,69],['M',51,72],['L',54,74],['XL',57,76],['XXL',60,78]]
+ return k==='capser'?'<p>Én størrelse med justerbar stropp bak. Passer hodeomkrets fra 54 til 61 cm.</p>':`<p style="color:var(--mute)">Mål på plagget i cm, liggende flatt. Normal passform, velg din vanlige størrelse.</p><table><tr><th>Str.</th><th>Bredde</th><th>Lengde</th></tr>${t.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`
+}
+function product(id){
+ const p=find(id);if(!p)return notFound()
+ let color=p.c[0],size=SIZES[p.k].length===1?SIZES[p.k][0]:null,qty=1
+ const up=!p.ch.startsWith('−'),[cn]=CAT[p.k]
+ const mat=p.k==='capser'?'Bomullstwill med brodert motiv foran. Justerbar stropp med metallspenne.':p.k==='hoodies'?'80 % økologisk bomull og 20 % resirkulert polyester, ca. 300 g/m². Børstet innside, dobbel hette og kengurulomme.':'100 % økologisk ringspunnet bomull, ca. 180 g/m². Trykket med vannbasert blekk som tåler vask på 30 grader.'
+ app.innerHTML=`<div class="wrap"><div class="crumbs"><a href="#/">Butikk</a> / <a href="#/kategori/${p.k}">${cn}</a> / ${p.n}</div><div class="pdp"><div><div class="pimg" id="pimg">${img(p,color)}</div></div><div class="pinfo"><div class="tkline"><span>$${p.tk}</span><span class="up" style="${up?'':'color:var(--red);background:rgba(255,122,122,.1)'}">${up?'▲':'▼'} ${p.ch.replace('−','')} % i dag</span>${p.tag?`<span style="color:var(--peach)">${p.tag.toUpperCase()}</span>`:''}</div><h1>${p.n}</h1><div class="price">${KR(price(p))}<small>inkl. mva</small></div><p class="lead">${p.d}</p>
+<div class="opt"><div class="l">Farge <span id="cname">${COLORS[color][0]}</span></div><div class="sw" id="sw">${p.c.map(c=>`<button data-c="${c}" class="${c===color?'on':''}" style="background:${COLORS[c][1]}" aria-label="${COLORS[c][0]}"></button>`).join('')}</div></div>
+<div class="opt"><div class="l">Størrelse <button id="sg">Størrelsesguide</button></div><div class="sz" id="sz">${SIZES[p.k].map(s=>`<button data-s="${s}" class="${s===size?'on':''}">${s}</button>`).join('')}</div></div>
+<div class="buy"><div class="qty"><button id="qm" aria-label="Færre">−</button><span id="qv">1</span><button id="qp" aria-label="Flere">+</button></div><button class="btn peach big" id="add">Legg i kurven</button></div>
+<div class="note"><i></i>Trykkes på bestilling. Sendes innen 2 til 4 virkedager, levert på 5 til 9.</div>
+<div class="acc"><details open><summary>Om plagget</summary><p>${mat}</p></details><details><summary>Frakt og levering</summary><p>Fri frakt over ${FREE} kr, ellers ${SHIP} kr. Plagget produseres hos trykkpartner i EU og sendes med sporing. Du får sporingslenke på e-post.</p></details><details><summary>Bytte og retur</summary><p>Feil størrelse? Bytt innen 30 dager. Som forbruker har du 14 dagers angrerett. Feil på trykk eller plagg erstattes uten kostnad.</p></details><details><summary>Vask og stell</summary><p>Vask på vrangen på 30 grader. Ikke tørketrommel og ikke stryk rett på trykket.</p></details></div></div></div>
+<section class="sec"><div class="sec-h"><h2>Passer sammen med</h2></div><div class="grid">${P.filter(x=>x.id!==p.id).sort((a,b)=>(b.k!==p.k)-(a.k!==p.k)).slice(0,4).map(card).join('')}</div></section></div>`
+ $('sw').onclick=e=>{const c=e.target.dataset.c;if(!c)return;color=c;$('pimg').innerHTML=img(p,c);$('cname').textContent=COLORS[c][0];[...$('sw').children].forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+ $('sz').onclick=e=>{const s=e.target.dataset.s;if(!s)return;size=s;[...$('sz').children].forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('add').textContent='Legg i kurven'}
+ $('qm').onclick=()=>{qty=Math.max(1,qty-1);$('qv').textContent=qty};$('qp').onclick=()=>{qty=Math.min(9,qty+1);$('qv').textContent=qty}
+ $('sg').onclick=()=>{$('sizeTable').innerHTML=sizeTable(p.k);$('sizes').showModal()}
+ $('add').onclick=()=>{if(!size){$('add').textContent='Velg størrelse først';$('sz').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300});return}
+  const key=p.id+'|'+color+'|'+size,ex=cart.find(i=>i.key===key);if(ex)ex.q=Math.min(9,ex.q+qty);else cart.push({key,id:p.id,c:color,s:size,q:qty});save();openCart();toast('Lagt i kurven')}
+}
+const sum=()=>cart.reduce((t,i)=>t+price(find(i.id))*i.q,0)
+function renderCart(){
+ const n=cart.reduce((t,i)=>t+i.q,0);$('cnt').textContent=n
+ $('items').innerHTML=cart.length?cart.map((i,ix)=>{const p=find(i.id);return `<div class="it"><div class="th">${img(p,i.c)}</div><div><h4>${p.n}</h4><small>${COLORS[i.c][0]} · ${i.s}</small><div class="qty"><button data-a="m" data-i="${ix}" aria-label="Færre">−</button><span>${i.q}</span><button data-a="p" data-i="${ix}" aria-label="Flere">+</button></div><button class="rm" data-a="r" data-i="${ix}">Fjern</button></div><strong>${KR(price(p)*i.q)}</strong></div>`}).join(''):'<div class="empty">Kurven er tom.<br>Porteføljen også?<br><br><a class="btn mint" href="#/kategori/alle" onclick="closeCart()">Se produktene</a></div>'
+ const s=sum(),left=Math.max(0,FREE-s)
+ $('cartFoot').innerHTML=cart.length?`<div class="ship">${left?`Handle for ${KR(left)} til for fri frakt.`:'Du har fri frakt.'}</div><div class="bar"><i style="width:${Math.min(100,s/FREE*100)}%"></i></div><div class="row"><span>Delsum</span><span>${KR(s)}</span></div><div class="row"><span>Frakt</span><span>${left?KR(SHIP):'Gratis'}</span></div><div class="row tot"><span>Totalt</span><span>${KR(s+(left?SHIP:0))}</span></div><a class="btn peach big" href="#/kasse" onclick="closeCart()">Til kassen</a>`:''
+}
+$('items').onclick=e=>{const a=e.target.dataset.a,i=+e.target.dataset.i;if(!a)return;if(a==='p')cart[i].q=Math.min(9,cart[i].q+1);if(a==='m')cart[i].q--;if(a==='r'||cart[i].q<1)cart.splice(i,1);save()}
+function openCart(){$('drawer').classList.add('on');$('scrim').classList.add('on')}
+function closeCart(){$('drawer').classList.remove('on');$('scrim').classList.remove('on')}
+$('cartBtn').onclick=openCart;$('closeCart').onclick=closeCart;$('scrim').onclick=closeCart
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()})
+function checkout(){
+ if(!cart.length){app.innerHTML=`<div class="wrap ok"><h1>Kurven er tom</h1><p>Legg noe i kurven før du går til kassen.</p><a class="btn peach big" href="#/kategori/alle">Se produktene</a></div>`;return}
+ const s=sum()
+ app.innerHTML=`<div class="wrap co"><form id="cof"><h1>Kassen</h1><p style="color:var(--mute);margin:0 0 20px">Demo: skjemaet sendes ikke noe sted, og ingen kort blir belastet.</p>
+<div class="box"><h3>1. Kontakt</h3><div class="f"><label class="w">E-post<input type="email" required autocomplete="email" placeholder="navn@eksempel.no"></label><label class="w">Mobil<input type="tel" autocomplete="tel" placeholder="400 00 000"></label></div></div>
+<div class="box"><h3>2. Leveringsadresse</h3><div class="f"><label>Fornavn<input type="text" required autocomplete="given-name"></label><label>Etternavn<input type="text" required autocomplete="family-name"></label><label class="w">Adresse<input type="text" required autocomplete="street-address"></label><label>Postnummer<input type="text" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="postal-code"></label><label>Poststed<input type="text" required autocomplete="address-level2"></label></div></div>
+<div class="box"><h3>3. Levering</h3><div class="radio" id="ship"><label><input type="radio" name="sh" value="pak" checked><span>Hentested<small>Posten eller Bring, 5 til 9 virkedager</small></span><b>${s>=FREE?'Gratis':KR(SHIP)}</b></label><label><input type="radio" name="sh" value="hjem"><span>Hjemlevering<small>På døra på kvelden, 5 til 9 virkedager</small></span><b>${KR(s>=FREE?60:SHIP+60)}</b></label></div></div>
+<div class="box"><h3>4. Betaling</h3><div class="radio"><label><input type="radio" name="pay" checked><span>Kort<small>Visa og Mastercard</small></span></label><label><input type="radio" name="pay"><span>Vipps<small>Godkjenn i appen</small></span></label></div><p class="demo-pay" style="margin-top:14px">Dette er en demo. Betalingsløsningen kobles på når butikken får ekte produkter.</p></div>
+<button class="btn peach big" style="width:100%">Fullfør demobestilling</button></form>
+<div><div class="box" style="position:sticky;top:20px"><h3>Din ordre</h3>${cart.map(i=>{const p=find(i.id);return `<div class="it" style="grid-template-columns:62px 1fr auto"><div class="th">${img(p,i.c)}</div><div><h4>${p.n}</h4><small>${COLORS[i.c][0]} · ${i.s} · ${i.q} stk</small></div><strong>${KR(price(p)*i.q)}</strong></div>`}).join('')}<div style="display:grid;gap:8px;margin-top:16px"><div class="row"><span>Delsum</span><span>${KR(s)}</span></div><div class="row"><span>Frakt</span><span id="shv"></span></div><div class="row tot"><span>Totalt</span><span id="tov"></span></div><small style="color:var(--mute)">Herav mva ${KR(Math.round(s*.2))}</small></div></div></div></div>`
+ const upd=()=>{const h=document.querySelector('[name=sh]:checked').value==='hjem',f=(s>=FREE?0:SHIP)+(h?60:0);$('shv').textContent=f?KR(f):'Gratis';$('tov').textContent=KR(s+f)};upd();$('ship').onchange=upd
+ $('cof').onsubmit=e=>{e.preventDefault();const nr='TF-'+String(Date.now()).slice(-6);cart=[];save();location.hash='#/takk/'+nr}
+}
+function thanks(nr){app.innerHTML=`<div class="wrap ok"><div class="ring">✓</div><h1>Takk for demobestillingen!</h1><p>Ordrenummer <b style="color:var(--mint)">${nr}</b>. I den ekte butikken ville du nå fått bekreftelse på e-post, og trykkpartneren ville startet produksjonen.</p><p>Ingenting er sendt og ingenting er belastet.</p><a class="btn peach big" href="#/">Tilbake til butikken</a></div>`}
+const INFO={frakt:['Frakt og levering',`<p>Alle plagg trykkes på bestilling hos vår trykkpartner i EU. Produksjon tar 2 til 4 virkedager, og levering til Norge tar normalt 5 til 9 virkedager totalt.</p><p>Frakt koster ${SHIP} kr. Over ${FREE} kr er frakten gratis. Hjemlevering koster 60 kr ekstra. Du får sporingslenke på e-post når pakken er sendt.</p>`],retur:['Bytte og retur','<p>Feil størrelse kan byttes innen 30 dager. Som forbruker har du 14 dagers angrerett etter angrerettloven. Er det feil på trykket eller plagget, lager vi et nytt uten kostnad for deg.</p><p>Send e-post til <a href="mailto:marius@vestlien.no">marius@vestlien.no</a> med ordrenummer og bilde ved reklamasjon.</p>'],storrelser:['Størrelsesguide','<h3>T-skjorter</h3>'+sizeTable('t-skjorter')+'<h3>Hoodies</h3>'+sizeTable('hoodies')+'<h3>Capser</h3>'+sizeTable('capser')]}
+function info(k){const i=INFO[k];if(!i)return notFound();app.innerHTML=`<div class="wrap" style="max-width:760px;padding-top:40px;padding-bottom:50px"><h1 style="font-size:40px">${i[0]}</h1><div style="color:#c4c9db">${i[1]}</div></div>`}
+function notFound(){app.innerHTML=`<div class="wrap ok"><h1>Siden er delistet</h1><p>Vi fant ikke det du lette etter.</p><a class="btn peach big" href="#/">Til forsiden</a></div>`}
+function route(){
+ const h=decodeURIComponent(location.hash.slice(2)),[a,b]=h.split('/')
+ document.querySelectorAll('#pills a[data-k]').forEach(x=>x.classList.toggle('on',a==='kategori'?x.dataset.k===b:(!a&&x.dataset.k==='')))
+ if(!a)home();else if(a==='kategori')list(b);else if(a==='sok')list(undefined,b||'');else if(a==='produkt')product(b);else if(a==='kasse')checkout();else if(a==='takk')thanks(b);else if(a==='info')info(b);else notFound()
+ const t={kategori:CAT[b]?.[0],produkt:find(b)?.n,kasse:'Kassen',sok:'Søk'}[a];document.title=(t?t+' | ':'')+'Trendfyr Butikk (demo)'
+ if(!route.first)window.scrollTo(0,0);route.first=0
+}
+route.first=1
+window.addEventListener('hashchange',route);renderCart();route()
+</script>
+</body>
+</html>

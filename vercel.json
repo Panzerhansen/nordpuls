@@ -18,6 +18,30 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "nettbutikk.trendfyr.no"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/nettbutikk/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "functions": {
@@ -97,6 +121,18 @@
     {
       "path": "/api/prices-cron?market=no",
       "schedule": "15 6 * * 2-6"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "nettbutikk.trendfyr.no"
+        }
+      ],
+      "destination": "/nettbutikk/index.html"
     }
   ]
 }
