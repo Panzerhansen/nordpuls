@@ -1,5 +1,6 @@
-import {createDecipheriv, createHash, randomBytes, timingSafeEqual} from 'node:crypto'
+import {createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual} from 'node:crypto'
 import payload from './ebook-payload.mjs'
+import epubPayload from './ebook-epub-payload.mjs'
 
 export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok',local:Object.freeze({sek:6900,dkk:4500,eur:590})})
 // Beløp (inkl. avgifter) per valuta. NOK er grunnprisen; SEK/DKK/EUR ligger som currency_options på samme Stripe-pris.
@@ -11,6 +12,17 @@ const cookieValue=req=>req.headers.cookie?.match(/(?:^|; *)tfebook=([a-f0-9]{64}
 const keyOK=k=>typeof k==='string'&&/^(?:sk|rk)_live_/.test(k)
 const secretOK=k=>typeof k==='string'&&/^[a-f0-9]{64}$/.test(k)
 const sidOK=s=>typeof s==='string'&&/^cs_live_[A-Za-z0-9_]{8,180}$/.test(s)
+// EPUB-utgaven krypteres med en nøkkel avledet fra leveringsnøkkelen (samme hemmelighet i Vercel, ingen ny variabel).
+export const epubKeyFrom=k=>createHmac('sha256',Buffer.from(k,'hex')).update('trendfyr-epub-2027').digest('hex')
+export function decryptEpub(key,data=epubPayload){
+ if(!secretOK(key))throw Error('Delivery not configured')
+ if(!data)return null
+ const b=Buffer.from(data,'base64'),d=createDecipheriv('aes-256-gcm',Buffer.from(epubKeyFrom(key),'hex'),b.subarray(0,12))
+ d.setAAD(Buffer.from(BOOK.sku+':epub'));d.setAuthTag(b.subarray(-16))
+ const epub=Buffer.concat([d.update(b.subarray(12,-16)),d.final()])
+ if(!epub.subarray(0,4).equals(Buffer.from('PK\x03\x04','latin1')))throw Error('Invalid epub')
+ return epub
+}
 export function decryptBook(key,data=payload){
  if(!secretOK(key))throw Error('Delivery not configured')
  const b=Buffer.from(data,'base64'),d=createDecipheriv('aes-256-gcm',Buffer.from(key,'hex'),b.subarray(0,12))
@@ -29,7 +41,7 @@ export function validPaidSession(s,binding,expectedProduct=BOOK.product){
  const pi=s.payment_intent,ch=pi?.latest_charge
  return pi?.status==='succeeded' && pi.currency===s.currency && pi.amount_received===amountFor(s.currency) && ch?.paid===true && ch.status==='succeeded' && ch.refunded===false && ch.amount_refunded===0 && !ch.disputed
 }
-export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product,bookTaxRate=process.env.STRIPE_TAX_RATE_EBOOK||'',automaticTax=process.env.STRIPE_EBOOK_AUTOMATIC_TAX==='1'}={}){
+export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||process.env.STRIPE_SECRET_KEY,deliveryKey=process.env.TRENDFYR_EBOOK_KEY_2027,origin=process.env.ORIGIN,request=fetch,now=Date.now,bookData=payload,epubData=epubPayload,configuredPrice=process.env.STRIPE_EBOOK_PRICE_ID,configuredProduct=process.env.STRIPE_EBOOK_PRODUCT_ID||BOOK.product,bookTaxRate=process.env.STRIPE_TAX_RATE_EBOOK||'',automaticTax=process.env.STRIPE_EBOOK_AUTOMATIC_TAX==='1'}={}){
  let pricePromise=null
  const rate=new Map()
  async function stripe(path,params,id){
@@ -142,7 +154,14 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     if(v.error)return send(v.status,{error:v.error})
     if(path==='/api/ebook-confirm'){
      const link=v.s.invoice?.hosted_invoice_url
-     return send(200,{paid:true,receipt:typeof link==='string'&&new URL(link).protocol==='https:'&&new URL(link).hostname.endsWith('.stripe.com')?link:null})
+     let epub=false;try{epub=!!decryptEpub(deliveryKey,epubData)}catch{}
+     return send(200,{paid:true,epub,receipt:typeof link==='string'&&new URL(link).protocol==='https:'&&new URL(link).hostname.endsWith('.stripe.com')?link:null})
+    }
+    if(url.searchParams.get('format')==='epub'){
+     const epub=decryptEpub(deliveryKey,epubData)
+     if(!epub)return send(404,{error:'EPUB er ikke tilgjengelig ennå.'})
+     res.writeHead(200,{'Content-Type':'application/epub+zip','Content-Disposition':'attachment; filename="Trendfyr-Teknisk-analyse-av-aksjer.epub"','Content-Length':epub.length})
+     res.end(epub);return true
     }
     const pdf=decryptBook(deliveryKey,bookData)
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Trendfyr-Teknisk-analyse-av-aksjer.pdf"','Content-Length':pdf.length})

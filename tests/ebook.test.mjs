@@ -71,7 +71,7 @@ test('end-to-end checkout, unpaid denial, browser binding, verified PDF download
   const result=await fetch(url+link,{headers:{cookie}})
   assert.equal(result.status,200);assert.equal(result.headers.get('content-type'),'application/pdf')
   assert.equal(Buffer.from(await result.arrayBuffer()).toString(),pdf.toString())
-  assert.deepEqual(await (await fetch(url+'/api/ebook-confirm?session_id='+sid,{headers:{cookie}})).json(),{paid:true,receipt:'https://invoice.stripe.com/i/xyz'})
+  assert.deepEqual(await (await fetch(url+'/api/ebook-confirm?session_id='+sid,{headers:{cookie}})).json(),{paid:true,epub:false,receipt:'https://invoice.stripe.com/i/xyz'})
   assert.equal((await fetch(url+'/ebook-payload.mjs')).status,404)
   session.payment_intent.latest_charge.amount_refunded=6900
   assert.equal((await fetch(url+link,{headers:{cookie}})).status,403)
@@ -111,4 +111,13 @@ test('public WordPress purchase form redirects directly to verified Stripe Check
   assert.equal(ok.status,303);assert.equal(made,1);assert.equal(ok.headers.get('location'),'https://checkout.stripe.com/c/pay/cs_live_SIMULATED')
   assert.match(ok.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/)
  }finally{server.close()}
+})
+test('EPUB is decrypted with the derived key and delivered as application/epub+zip',async()=>{
+ const {epubKeyFrom,decryptEpub}=await import('../ebook.mjs')
+ const epub=Buffer.concat([Buffer.from('PK\x03\x04','latin1'),Buffer.from('mimetypeapplication/epub+zip')])
+ const iv2=randomBytes(12),c2=createCipheriv('aes-256-gcm',Buffer.from(epubKeyFrom(secret),'hex'),iv2);c2.setAAD(Buffer.from(BOOK.sku+':epub'))
+ const encE=Buffer.concat([iv2,c2.update(epub),c2.final(),c2.getAuthTag()]).toString('base64')
+ assert.equal(decryptEpub(secret,encE).toString('latin1'),epub.toString('latin1'))
+ assert.equal(decryptEpub(secret,''),null)
+ assert.throws(()=>decryptEpub('0'.repeat(64),encE))
 })
