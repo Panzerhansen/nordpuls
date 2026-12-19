@@ -405,7 +405,7 @@ $('copy').textContent=T.copy;$('dev').textContent=T.dev
 const ls=$('lang');ls.value=L;ls.onchange=()=>{location.href=LANGS[ls.value]+location.hash}
 ;(()=>{const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';sc.async=true;sc.text=JSON.stringify({symbols:M.sym.map(([proName,title])=>({proName,title})),showSymbolLogo:false,isTransparent:true,displayMode:'adaptive',colorTheme:'dark',locale:M.tv});$('tv').appendChild(sc)})()
 for(const [l,p] of Object.entries(LANGS)){const ln=document.createElement('link');ln.rel='alternate';ln.hreflang={no:'nb',sv:'sv',da:'da',fi:'fi'}[l];ln.href='https://nettbutikk.trendfyr.no'+p;document.head.appendChild(ln)}
-let SHOP={enabled:false};fetch('/api/shop?a=config').then(r=>r.ok?r.json():{}).then(j=>{SHOP=j||SHOP;if(SHOP.enabled){document.getElementById('demoBar').style.display=SHOP.live?'none':'';if(location.hash.startsWith('#/kasse'))route()}}).catch(()=>{})
+let SHOP={enabled:false};fetch('/api/shop?a=config').then(r=>r.ok?r.json():{}).then(j=>{SHOP=j||SHOP;if(SHOP.enabled){document.getElementById('demoBar').style.display=SHOP.live?'none':'';route()}}).catch(()=>{})
 let cart=[];const CK='tf_shop_cart_'+L;try{cart=JSON.parse(localStorage.getItem(CK)||'[]').filter(i=>find(i.id))}catch{cart=[]}
 function save(){try{localStorage.setItem(CK,JSON.stringify(cart))}catch{}renderCart()}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -492,7 +492,7 @@ function route(){
  const h=decodeURIComponent(location.hash.slice(2)),[a,b]=h.split('/')
  document.querySelectorAll('#pills a[data-k]').forEach(x=>x.classList.toggle('on',a==='kategori'?x.dataset.k===b:(!a&&x.dataset.k==='')))
  if(!a)home();else if(a==='kategori')list(b);else if(a==='sok')list(undefined,b||'');else if(a==='produkt')product(b);else if(a==='kasse')checkout();else if(a==='takk')thanks(b);else if(a==='info')info(b);else notFound()
- const t={kategori:CAT[b]?.[0],produkt:find(b)?.n,kasse:T.coH,sok:T.search}[a];document.title=t?t+' | Trendfyr '+T.shop+' (demo)':T.title
+ const t={kategori:CAT[b]?.[0],produkt:find(b)?.n,kasse:T.coH,sok:T.search}[a];document.title=t?t+' | Trendfyr '+T.shop+(SHOP.live?'':' (demo)'):(SHOP.live?T.title.replace(' (demo)',''):T.title)
  if(!route.first)window.scrollTo(0,0);route.first=0
 }
 route.first=1
