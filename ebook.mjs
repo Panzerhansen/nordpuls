@@ -187,7 +187,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     const v=await verify(req,url)
     if(v.error)return send(v.status,{error:v.error})
     if(path==='/api/ebook-confirm'){
-     const link=v.s.invoice?.hosted_invoice_url
+     const link=v.s.invoice?.hosted_invoice_url||v.s.payment_intent?.latest_charge?.receipt_url
      let epub=false;try{epub=!!openV2(deliveryKey,'epub',v2)}catch(e){console.error('ebook epub unavailable',e.name)}
      return send(200,{paid:true,epub,receipt:typeof link==='string'&&new URL(link).protocol==='https:'&&new URL(link).hostname.endsWith('.stripe.com')?link:null})
     }
