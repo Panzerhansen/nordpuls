@@ -4,7 +4,7 @@ import epubPayload from './ebook-epub-payload.mjs'
 import pdfV2Payload from './ebook-pdf2-payload.mjs'
 import v2WrappedKey from './ebook-v2-key.mjs'
 
-export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr – Teknisk analyse av aksjer (PDF)',amount:6900,currency:'nok',local:Object.freeze({sek:6900,dkk:4500,eur:590})})
+export const BOOK = Object.freeze({sku:'trendfyr-ebook-2027-v1',product:'trendfyr_ebook_2027',lookup:'trendfyr_ebook_2027_nok_69',name:'Trendfyr - Teknisk analyse av aksjer (PDF og EPUB)',amount:6900,currency:'nok',local:Object.freeze({sek:6900,dkk:4500,eur:590})})
 // Beløp (inkl. avgifter) per valuta. NOK er grunnprisen; SEK/DKK/EUR ligger som currency_options på samme Stripe-pris.
 const optionsOK=p=>Object.entries(p?.currency_options||{}).every(([c,o])=>amountFor(c)===o?.unit_amount)
 const amountFor=c=>c===BOOK.currency?BOOK.amount:(Object.hasOwn(BOOK.local,c)?BOOK.local[c]:null)
@@ -123,7 +123,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
  }
  return async(req,res,url)=>{
   const path=url.pathname
-  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-order','/api/ebook-confirm','/api/ebook-download','/api/ebook-recover','/api/ebook-wrap'].includes(path))return false
+  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-order','/api/ebook-confirm','/api/ebook-download','/api/ebook-recover'].includes(path))return false
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -154,7 +154,7 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       // E-bøker har nullsats (mval. § 6-4). En 0 %-sats gjør at kvitteringen viser MVA 0 %.
       ...(automaticTax?{'automatic_tax[enabled]':'true','billing_address_collection':'required'}:bookTaxRate?{'line_items[0][tax_rates][0]':bookTaxRate}:{}),
       'metadata[sku]':BOOK.sku,'metadata[binding]':sha(nonce),'metadata[price_id]':p.id,
-      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). Engangskjøp.',
+      'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr - Teknisk analyse av aksjer (PDF og EPUB). Engangskjøp.',
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
       'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer - norsk e-bok (PDF og EPUB), engangskjøp. Last ned på https://app.trendfyr.no/e-bok/hent med e-posten din.',
@@ -167,12 +167,6 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     res.setHeader('Set-Cookie','tfebook='+nonce+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000')
     if(publicOrder){res.writeHead(303,{Location:session.url});res.end();return true}
     return send(200,{url:session.url})
-   }
-   if(path==='/api/ebook-wrap'&&req.method==='POST'){
-    // MIDLERTIDIG: pakker inn innholdsnøkkelen til utgave 2.0. Avslører ingenting. Fjernes etter bruk.
-    const d=await body(req),ck=Buffer.from(String(d.key||''),'hex')
-    if(ck.length!==32)return send(400,{error:'key'})
-    return send(200,{wrapped:wrapContentKey(deliveryKey,ck)})
    }
    if(path==='/api/ebook-recover'&&req.method==='POST'){
     // Gjenoppretting: finn betalte kjøp med e-posten og send kjøperen til nedlastingssiden.
