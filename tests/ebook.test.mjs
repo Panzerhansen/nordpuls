@@ -48,6 +48,7 @@ test('end-to-end checkout, unpaid denial, browser binding, verified PDF download
    return Response.json({id:sid,livemode:true,url:'https://checkout.stripe.com/c/pay/cs_live_SIMULATED'})
   }
   if(p==='/v1/checkout/sessions/'+sid)return Response.json(session)
+  if(p.startsWith('/v1/checkout/sessions/cs_live_'))return new Response('{}',{status:404})
   throw Error('Unknown provider call: '+p)
  }
  const origin='https://app.trendfyr.no',handler=makeBookHandler({key:'sk_live_FAKE',deliveryKey:secret,origin,request:stripe,bookData:enc})
@@ -66,8 +67,9 @@ test('end-to-end checkout, unpaid denial, browser binding, verified PDF download
   const link='/api/ebook-download?session_id='+sid
   assert.equal((await fetch(url+link,{headers:{cookie}})).status,403)
   session.payment_status='paid';session.invoice={hosted_invoice_url:'https://invoice.stripe.com/i/xyz'}
-  assert.equal((await fetch(url+link)).status,403)
-  assert.equal((await fetch(url+link,{headers:{cookie:'tfebook='+'0'.repeat(64)}})).status,403)
+  // Betalingsreferansen alene er nok: andre nettlesere og enheter får også boka.
+  assert.equal((await fetch(url+link)).status,200)
+  assert.equal((await fetch(url+'/api/ebook-download?session_id=cs_live_WRONG12345678')).status,404)
   const result=await fetch(url+link,{headers:{cookie}})
   assert.equal(result.status,200);assert.equal(result.headers.get('content-type'),'application/pdf')
   assert.equal(Buffer.from(await result.arrayBuffer()).toString(),pdf.toString())

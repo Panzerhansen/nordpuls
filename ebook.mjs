@@ -96,22 +96,24 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
   return form?Object.fromEntries(new URLSearchParams(s)):JSON.parse(s)
  }
  async function verify(req,url){
-  const id=url.searchParams.get('session_id'),b=cookieValue(req)
-  if(!sidOK(id)||!b)return {error:'Åpne bekreftelsen i samme nettleser som du brukte ved kjøpet. Kontakt oss hvis du trenger hjelp.',status:403}
+  // Betalingsreferansen (cs_live_…, lang og tilfeldig) er nok til å hente boka. Cookien er ikke lenger et krav,
+  // slik at kjøpere som åpner lenken i en annen nettleser eller på mobilen også får boka si.
+  const id=url.searchParams.get('session_id')
+  if(!sidOK(id))return {error:'Betalingsreferansen mangler eller er ugyldig. Bruk lenken fra kjøpet, eller hent boka med e-posten din på trendfyr.no/e-bok/hent.',status:403}
   const base='checkout/sessions/'+encodeURIComponent(id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge'
   let s
   try{s=await stripe(base+'&expand[]=invoice')}catch(e){
    // Nøkler uten lesetilgang til fakturaer skal ikke stoppe leveringen: prøv uten kvitteringen.
    if(e.status!==400&&e.status!==403&&e.status!==404)throw e
    console.error('ebook confirm retry without invoice',e.status,e.stripeCode||'-')
-   s=await stripe(base)
+   try{s=await stripe(base)}catch(e2){if(e2.status===404)return {status:404,error:'Vi fant ikke dette kjøpet. Hent boka med e-posten din på app.trendfyr.no/e-bok/hent.'};throw e2}
   }
-  if(!validPaidSession(s,sha(b),configuredProduct))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
+  if(!validPaidSession(s,s?.metadata?.binding,configuredProduct))return {status:403,error:'Betalingen er ikke bekreftet, eller kjøpet kan ikke verifiseres.'}
   return {s}
  }
  return async(req,res,url)=>{
   const path=url.pathname
-  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-order','/api/ebook-confirm','/api/ebook-download'].includes(path))return false
+  if(!['/api/ebook-config','/api/ebook-checkout','/api/ebook-order','/api/ebook-confirm','/api/ebook-download','/api/ebook-recover'].includes(path))return false
   res.setHeader('Cache-Control','private, no-store')
   res.setHeader('Referrer-Policy','no-referrer')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -145,9 +147,9 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
       'payment_intent_data[receipt_email]':email,'payment_intent_data[description]':'Trendfyr – Teknisk analyse av aksjer (PDF). Engangskjøp.',
       'payment_intent_data[metadata][sku]':BOOK.sku,
       'invoice_creation[enabled]':'true',
-      'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer – norsk e-bok, PDF, engangskjøp. Leveres digitalt etter bekreftet betaling.',
-      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 MVA · Kjøp i Norge: e-bok fritatt for MVA (mval. § 6-4). Kjøp i EU: moms etter kjøperlandets sats er inkludert · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
-      'custom_text[submit][message]':'Engangskjøp. PDF lastes ned etter bekreftet betaling. Ingen abonnement.',
+      'invoice_creation[invoice_data][description]':'Teknisk analyse av aksjer - norsk e-bok (PDF og EPUB), engangskjøp. Last ned på https://app.trendfyr.no/e-bok/hent med e-posten din.',
+      'invoice_creation[invoice_data][footer]':'MV Hansen Consult, org.nr. 934 227 115 MVA · Kjøp i Norge: e-bok fritatt for MVA (mval. § 6-4). Kjøp i EU: moms etter kjøperlandets sats er inkludert · Mistet nedlastingen? Hent boka på https://app.trendfyr.no/e-bok/hent · Kontakt: marius@vestlien.no · 948 80 177. Angrerett og reklamasjon: https://trendfyr.no/index.php/vilkar/. Kontakt oss innen 14 dager hvis du ønsker å angre.',
+      'custom_text[submit][message]':'Engangskjøp. Du laster ned boka (PDF og EPUB) rett etter betalingen. Ingen abonnement.',
       success_url:origin+'/e-bok/takk?session_id={CHECKOUT_SESSION_ID}',
       cancel_url:publicOrder?publicBook+'?kjop=avbrutt#kjop':origin+'/e-bok?avbrutt=1',
      },sha(BOOK.sku+nonce+email.toLowerCase()+Math.floor(now()/600000)))
@@ -155,6 +157,19 @@ export function makeBookHandler({key=process.env.STRIPE_EBOOK_SECRET_KEY||proces
     res.setHeader('Set-Cookie','tfebook='+nonce+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000')
     if(publicOrder){res.writeHead(303,{Location:session.url});res.end();return true}
     return send(200,{url:session.url})
+   }
+   if(path==='/api/ebook-recover'&&req.method==='POST'){
+    // Gjenoppretting: finn betalte kjøp med e-posten og send kjøperen til nedlastingssiden.
+    if(!allowed(req))return send(403,{error:'Avvist'})
+    const data=await body(req),email=typeof data.email==='string'?data.email.trim().toLowerCase():''
+    if(email.length>254||!/^\S+@\S+\.\S+$/.test(email))return send(400,{error:'Skriv inn e-postadressen du brukte ved kjøpet.'})
+    const list=await stripe('checkout/sessions?'+new URLSearchParams({'customer_details[email]':email,status:'complete',limit:'20'}))
+    for(const c of list.data||[]){
+     if(c.metadata?.sku!==BOOK.sku||c.payment_status!=='paid')continue
+     const full=await stripe('checkout/sessions/'+encodeURIComponent(c.id)+'?expand[]=line_items&expand[]=payment_intent.latest_charge')
+     if(validPaidSession(full,full?.metadata?.binding,configuredProduct))return send(200,{url:'/e-bok/takk?session_id='+encodeURIComponent(full.id)})
+    }
+    return send(404,{error:'Vi fant ikke noe betalt kjøp med denne e-postadressen. Sjekk at det er den samme som du brukte i Stripe, eller kontakt marius@vestlien.no.'})
    }
    if(req.method==='GET'&&['/api/ebook-confirm','/api/ebook-download'].includes(path)){
     const v=await verify(req,url)

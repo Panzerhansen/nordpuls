@@ -67,7 +67,7 @@ export default async function handler(req,res){
  try{
  const url=new URL(req.url,origin)
  if(await ebook(req,res,url))return
- if(!process.env.VERCEL&&req.method==='GET'&&/^\/(?:personvern|vilkar|kontakt|om-trendfyr|metode|risiko|ordliste|sporsmal|e-bok(?:\/takk)?)$/.test(url.pathname)){
+ if(!process.env.VERCEL&&req.method==='GET'&&/^\/(?:personvern|vilkar|kontakt|om-trendfyr|metode|risiko|ordliste|sporsmal|e-bok(?:\/takk|\/hent)?)$/.test(url.pathname)){
   const html=readFileSync('public'+url.pathname+'.html','utf8');res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)
  }
  if(!process.env.VERCEL&&req.method==='GET'&&['/ebook-cover.webp','/ebook-smakebit.pdf'].includes(url.pathname)){
