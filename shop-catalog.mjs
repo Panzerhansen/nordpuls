@@ -49,3 +49,5 @@ export function priceCart(lang,items){
  const subtotal=lines.reduce((t,l)=>t+l.unit*l.q,0)
  return {m,lines,subtotal,shipping:subtotal>=m.free?0:m.ship}
 }
+// Klar for salg når hvert produkt i hver farge har et Gelato-produkt.
+export function catalogReady(){return Object.values(PRODUCTS).every(([cat,,colors])=>colors.every(c=>!!GELATO_UID[cat]?.[c]))}

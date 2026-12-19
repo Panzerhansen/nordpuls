@@ -5,9 +5,11 @@
 //  GELATO_API_KEY             API-nøkkel fra Gelato-dashbordet
 //  GELATO_ORDER_TYPE          'draft' (standard, ingenting produseres) eller 'order' (ekte produksjon)
 import crypto from 'node:crypto'
-import {MARKETS,PRODUCTS,COLOR_NAMES,priceCart,gelatoUid,printUrl} from '../shop-catalog.mjs'
+import {MARKETS,PRODUCTS,COLOR_NAMES,priceCart,gelatoUid,printUrl,catalogReady} from '../shop-catalog.mjs'
 const key=process.env.SHOP_STRIPE_KEY||'',whsec=process.env.SHOP_STRIPE_WEBHOOK_SECRET||'',gkey=process.env.GELATO_API_KEY||''
 const orderType=process.env.GELATO_ORDER_TYPE==='order'?'order':'draft'
+// Live-nøkkel åpner kassen først når katalogen er komplett (SHOP_FORCE_OPEN=1 overstyrer).
+const open=()=>!!key&&(key.includes('_test_')||catalogReady()||process.env.SHOP_FORCE_OPEN==='1')
 const SITE='https://nettbutikk.trendfyr.no'
 const ALLOWED=new Set([SITE,'https://app.trendfyr.no'])
 function send(res,code,body){res.statusCode=code;res.setHeader('content-type','application/json; charset=utf-8');res.setHeader('cache-control','no-store');res.end(JSON.stringify(body))}
@@ -27,7 +29,7 @@ function verify(body,header){
 async function checkout(req,res){
  const origin=req.headers.origin||''
  if(!ALLOWED.has(origin))return send(res,403,{error:'Ugyldig opprinnelse'})
- if(!key)return send(res,503,{error:'Kassen er i demomodus'})
+ if(!open())return send(res,503,{error:'Kassen er i demomodus'})
  let body;try{body=JSON.parse(await raw(req))}catch{return send(res,400,{error:'Ugyldig forespørsel'})}
  let c;try{c=priceCart(body.lang,body.items)}catch(e){return send(res,400,{error:e.message})}
  const {m,lines,subtotal,shipping}=c,cur=m.currency,minor=n=>Math.round(n*100)
@@ -74,7 +76,7 @@ export default async function handler(req,res){
  const a=new URL(req.url,'http://x').searchParams.get('a')
  if(req.method==='OPTIONS'){const o=req.headers.origin;if(ALLOWED.has(o)){res.setHeader('access-control-allow-origin',o);res.setHeader('access-control-allow-methods','GET,POST');res.setHeader('access-control-allow-headers','content-type')}res.statusCode=204;return res.end()}
  if(ALLOWED.has(req.headers.origin))res.setHeader('access-control-allow-origin',req.headers.origin)
- if(req.method==='GET'&&a==='config')return send(res,200,{enabled:!!key,live:key.includes('_live_'),gelato:!!gkey,orderType})
+ if(req.method==='GET'&&a==='config')return send(res,200,{enabled:open(),live:key.includes('_live_'),catalog:catalogReady(),gelato:!!gkey,orderType})
  if(req.method==='GET'&&a==='catalog'){
   // Kun lesing av Gelatos offentlige produktkatalog, brukes til å finne productUid.
   if(!gkey)return send(res,503,{error:'GELATO_API_KEY mangler'})
