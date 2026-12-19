@@ -52,6 +52,34 @@ body.demo header nav #tfLanguage{right:4%}
  .tf-ticker .tf-tick-lbl{display:none}
  .tf-ticker .tf-tin{padding:2px 8px}
 }
+
+/* Min side som sidepanel (DN-inspirert, Trendfyr-farger) */
+#account[data-panel]{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(460px,100vw);max-width:100vw;border-radius:0;padding:40px 36px 32px;background:#11132c;background-image:radial-gradient(at 100% 0%,#3a3e70,rgba(0,0,0,0) 55%);color:#fff;font-family:Inter,Arial,sans-serif;overflow:auto;box-shadow:-24px 0 60px rgba(0,0,0,.35);animation:mpIn .28s ease-out}
+@keyframes mpIn{from{transform:translateX(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#account[data-panel]{animation:none}}
+#account[data-panel]::backdrop{background:rgba(8,9,33,.55)}
+#account[data-panel] .mpHead{display:flex;align-items:center;gap:18px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.18)}
+#account[data-panel] .mpAva{flex:none;width:68px;height:68px;border-radius:50%;background:#fff;color:#11132c;display:flex;align-items:center;justify-content:center;font:700 22px/1 Manrope,Inter,sans-serif;letter-spacing:.02em}
+#account[data-panel] .mpWho{flex:1;min-width:0;display:grid;gap:4px}
+#account[data-panel] .mpWho strong{font:800 17px/1.3 Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+#account[data-panel] .mpStatus{color:#a4ecd9;font-size:15px}
+#account[data-panel] .mpX{flex:none;width:48px;height:48px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff;display:flex;align-items:center;justify-content:center}
+#account[data-panel] .mpX:hover{background:rgba(255,255,255,.1)!important}
+#account[data-panel] .mpStats{margin:18px 0 6px;color:#b9c1d9;font-size:14px}
+#account[data-panel] #controls.mpMenu{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:8px 0}
+#account[data-panel] .mpMenu>button{width:100%;text-align:left;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;padding:17px 0!important;font:500 21px/1.3 Inter,Arial,sans-serif!important;letter-spacing:.01em;cursor:pointer}
+#account[data-panel] .mpMenu>button:hover{color:#a4ecd9!important}
+#account[data-panel] .mpMenu>button.mpOut{margin-top:14px;padding-top:24px!important;border-top:1px solid rgba(255,255,255,.18)!important;color:#ffab81!important;font-size:18px!important}
+#account[data-panel] #feedback:empty{display:none}
+#account[data-panel] #feedback{color:#a4ecd9}
+#account[data-panel] .mpSec{margin:26px 0 12px;font:600 13px/1 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b9c1d9}
+#account[data-panel] .mpBox{background:#252a5a;border-radius:14px;padding:20px 22px}
+#account[data-panel] .mpBox form{grid-template-columns:1fr;background:transparent;padding:0;margin:0;gap:4px}
+#account[data-panel] .mpBox label{color:#dfe3f2;font-size:14px}
+#account[data-panel] .mpBox input{background:#11132c;border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:12px 14px;margin:6px 0 12px}
+#account[data-panel] .mpBox .buy{margin-top:4px}
+#account[data-panel] .mpNote{margin:22px 0 0;color:#9aa3c0;font-size:13px}
+@media (max-width:600px){#account[data-panel]{padding:28px 22px}#account[data-panel] .mpMenu>button{font-size:19px!important;padding:14px 0!important}}
 </style><style>
 td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{cursor:pointer;background:#096e60;color:white;padding:11px 15px;border-radius:8px}#load:focus-within{outline:3px solid #83bbf0}#file{position:absolute;opacity:0;width:1px;height:1px}a{color:#087568}section{margin:20px 0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}#metrics b{display:block;margin:8px 0}#metrics article{padding:16px}#metrics small{display:block}summary{cursor:pointer;color:#087568;padding:10px 0}dialog{width:min(880px,96vw)}#msg{color:#ad3636}.bar{height:6px;background:#cf5f68;border-radius:5px;overflow:hidden}.bar div{height:100%;background:#0aa283}.action{border:0;padding:0;background:none;font-weight:bold;text-align:left}.plot{height:auto}.scroll{max-height:72vh}th{position:sticky;top:0;z-index:1}iframe{width:100%;height:625px;border:none}#hint{line-height:1.65}#cards{display:flex;gap:20px;flex-wrap:wrap}#cards b{display:block;font-size:18px}#charts{margin-top:15px}@media(max-width:750px){#metrics{grid-template-columns:1fr 1fr}#metrics b{font-size:20px}main{padding:14px 3%}nav strong{width:auto}nav small{display:none}nav{gap:10px}h1{font-size:24px}#load{margin:6px 0}td:nth-child(2){max-width:138px;white-space:normal}#charts{overflow:auto}}
 #breadth,#quick{margin-bottom:18px} [hidden]{display:none!important}.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.mini button{text-align:left;padding:16px}#tools{margin-top:14px}.mini small{display:block;margin-top:6px}.mini strong{font-size:19px}.focus{color:#087568;background:#effbf7;padding:12px;border-radius:8px}#cards small{font-size:13px}.line{display:flex;overflow:hidden;height:9px;border-radius:8px;margin:15px 0}#catalog input{width:360px}#catalog article{margin:16px 0}#catalog a{font-size:13px}#quick button{font-size:13px}dialog iframe{height:425px}nav{gap:16px}@media(max-width:600px){nav{gap:10px}nav strong{width:100%}nav button{font-size:12px}#filters{display:grid;grid-template-columns:1fr 1fr}#filters>*{width:100%}table td{padding:9px 6px}#catalog td:nth-child(3){white-space:normal}.mini{grid-template-columns:1fr 1fr}.mini button{padding:10px}}#desk{margin:0 auto;padding:16px 2.2% 40px;max-width:2000px}
@@ -1242,7 +1270,7 @@ function accountUI(action='login',email=''){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
  d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Trendfyr · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
  const signup=action==='signup';
- delete d.dataset.auth;
+ delete d.dataset.auth;delete d.dataset.panel;
  if(!signed){
   d.dataset.auth=signup?'signup':'login';
   const header=document.createElement('div');header.className='authHead';
@@ -1261,20 +1289,31 @@ function accountUI(action='login',email=''){
  await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&me.email&&!me.active)return;accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
  }
  if(signed){
- $('info').textContent=me.active?me.email+(me.complimentary?' · Permanent tilgang · ':' · Aktivt abonnement · ')+fav.length+' favoritter · '+Object.keys(hold).length+' posisjoner · '+Object.keys(notes).length+' notater':me.email+' · Ingen aktiv betaling. Trendfyr er låst for denne kontoen.';
+ d.dataset.panel='1';
+ const local=me.email.split('@')[0],parts=local.split(/[._+-]+/).filter(Boolean);
+ const ini=(parts.length>1?parts[0][0]+parts[1][0]:local.slice(0,2)).toUpperCase();
+ const xs='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+ d.innerHTML='<div class="mpHead"><span class="mpAva" aria-hidden="true"></span><div class="mpWho"><strong id=accountTitle></strong><span class="mpStatus"></span></div><button type=button class="mpX" aria-label="Lukk">'+xs+'</button></div><p class="mpStats" id=info></p><div class="mpMenu" id=controls></div><p role=status id=feedback></p><div class="mpSec">Passord</div><div class="mpBox" id=mpPw></div><p class="mpNote" id=mpNote></p>';
+ d.querySelector('.mpAva').textContent=ini;
+ d.querySelector('#accountTitle').textContent=me.email;
+ d.querySelector('.mpStatus').textContent=me.active?(me.complimentary?'Permanent tilgang':'Trendfyr Premium'):'Ingen aktiv betaling';
+ d.querySelector('.mpX').onclick=()=>d.close();
+ const controls=$('controls');
+ const n=Object.keys(hold).length,k=Object.keys(notes).length;
+ $('info').textContent=me.active?fav.length+(fav.length===1?' favoritt':' favoritter')+' · '+n+(n===1?' posisjon':' posisjoner')+' · '+k+(k===1?' notat':' notater'):'Trendfyr er låst for denne kontoen.';
  if(me.active){
-  btn(controls,'Eksporter · '+market.name,exportData)
-  const scope=document.createElement('small');scope.textContent='Favoritter, posisjoner og notater lagres per marked. Tidligere felles data finnes under Norge.';controls.append(scope)
   btn(controls,'Mine favoritter',()=>{d.close();page(2)})
   btn(controls,'Min portefølje',()=>{d.close();page(3)})
   for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})
   if(me.customer)btn(controls,'Administrer abonnement',()=>submit('portal'));
+  btn(controls,'Eksporter · '+market.name,exportData)
+  $('mpNote').textContent='Favoritter, posisjoner og notater lagres per marked. Tidligere felles data finnes under Norge.'
  }
- btn(controls,'Logg ut',()=>submit('logout'));
+ btn(controls,'Logg ut',()=>submit('logout')).classList.add('mpOut');
  }
  let form=document.createElement('form');form.innerHTML=(signed?'<label>Nåværende passord<input required type=password autocomplete=current-password name=current></label>':'<label>E-post<input required type=email name=email autocomplete=username></label>')+'<label>'+(signed?'Nytt passord':'Passord')+'<input required minlength=12 maxlength=128 type=password name=password autocomplete='+(signed||action==='signup'?'new-password':'current-password')+'></label><button class=buy>'+(signed?'Endre passord':signup?'Opprett konto':'Logg inn')+'</button>';
  form.onsubmit=e=>{e.preventDefault();submit(signed?'password':action==='signup'?'signup':'login',Object.fromEntries(new FormData(form)))};
- controls.append(form);
+ (signed?$('mpPw'):controls).append(form);
  if(!signed){
   const field=form.elements.email;
   field.value=email;
