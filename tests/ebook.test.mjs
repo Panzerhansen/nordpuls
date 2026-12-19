@@ -101,7 +101,7 @@ test('public WordPress purchase form redirects directly to verified Stripe Check
  try{
   const config=await fetch(url+'/api/ebook-config',{headers:{origin:publicOrigin}})
   assert.equal(config.headers.get('access-control-allow-origin'),publicOrigin)
-  assert.deepEqual(await config.json(),{available:true})
+  assert.deepEqual(await config.json(),{available:true,edition:1,epub:false})
   const evil=await fetch(url+'/api/ebook-config',{headers:{origin:'https://evil.example'}})
   assert.equal(evil.headers.get('access-control-allow-origin'),null)
   const order=(origin,accept)=>fetch(url+'/api/ebook-order',{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({email:'public@example.com',accept}),redirect:'manual'})
