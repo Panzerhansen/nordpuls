@@ -54,3 +54,14 @@ test('fills an empty latest close from meta of the same session', ()=>{
  assert.equal(bars.at(-1)[0],'2026-12-16');assert.equal(bars.at(-1)[3],123.4)
  assert.equal(parseChart(empty(-day),{symbol:'EQNR.OL',currency:'NOK',exchange:'OSL',now}).at(-1)[0],'2026-12-15')
 })
+
+test('US listings use plain tickers, Nasdaq exchange codes and a 22:00 close', ()=>{
+ assert.equal(yahooSymbol('TSLA','us'),'TSLA')
+ assert.equal(yahooSymbol('EQNR','no'),'EQNR.OL')
+ const opts={symbol:'TSLA',currency:'USD',exchange:['NMS','NGM','NCM'],cutoffHour:23}
+ const live=parseChart(chart('TSLA',{end:'2026-12-17',currency:'USD',exchange:'NMS'}),{...opts,now:new Date('2026-12-17T20:00:00Z')})
+ assert.equal(live.at(-1)[0],'2026-12-16')
+ const closed=parseChart(chart('TSLA',{end:'2026-12-17',currency:'USD',exchange:'NMS'}),{...opts,now:new Date('2026-12-17T22:30:00Z')})
+ assert.equal(closed.at(-1)[0],'2026-12-17')
+ assert.equal(parseChart(chart('TSLA',{currency:'USD',exchange:'NYQ'}),{...opts,now}),null)
+})

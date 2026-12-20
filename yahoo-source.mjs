@@ -7,7 +7,9 @@ import {readFileSync} from 'node:fs'
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
 const catalog=JSON.parse(html.slice(html.indexOf('const markets=')+14,html.indexOf(';/*endmarkets*/')))
 // Market code -> Yahoo suffix and exchange name, as in nordic.py.
-export const YAHOO_MARKETS={no:['OL','OSL'],se:['ST','STO'],dk:['CO','CPH'],fi:['HE','HEL'],is:['IC','ICE']}
+export const YAHOO_MARKETS={no:['OL','OSL'],se:['ST','STO'],dk:['CO','CPH'],fi:['HE','HEL'],is:['IC','ICE'],us:['',['NMS','NGM','NCM']]}
+// Oslo hour from which today's bar counts as final. US sessions close at 22:00 Oslo time.
+const CUTOFF_HOUR={us:23}
 export const yahooEnabled=()=>process.env.TRENDFYR_EOD_SOURCE==='yahoo'
 export const yahooMarket=m=>Object.hasOwn(YAHOO_MARKETS,m)
 
@@ -19,12 +21,12 @@ const round=x=>Math.round(x*1e6)/1e6
 
 // Convert one Yahoo chart response into Trendfyr bars [date, high, low, close, volume, open],
 // adjusted for dividends and splits and scaled to the latest actual close.
-export function parseChart(json,{symbol,currency,exchange,now=new Date()}){
+export function parseChart(json,{symbol,currency,exchange,now=new Date(),cutoffHour=18}){
  const r=json?.chart?.result?.[0],m=r?.meta
- if(!r||!m||m.symbol!==symbol||m.currency!==currency||m.exchangeName!==exchange||m.instrumentType&&m.instrumentType!=='EQUITY')return null
+ if(!r||!m||m.symbol!==symbol||m.currency!==currency||![exchange].flat().includes(m.exchangeName)||m.instrumentType&&m.instrumentType!=='EQUITY')return null
  const q=r.indicators?.quote?.[0],adj=r.indicators?.adjclose?.[0]?.adjclose
  if(!q||!Array.isArray(r.timestamp)||!Array.isArray(adj))return null
- const today=zoneDate(now),cutoff=osloHour(now)<18,bars=new Map()
+ const today=zoneDate(now),cutoff=osloHour(now)<cutoffHour,bars=new Map()
  // Yahoo often leaves the close of the latest daily bar empty for a day while the final price
  // sits in meta. Fill it from meta when meta belongs to that same session.
  const li=r.timestamp.length-1,mt=m.regularMarketTime
@@ -56,7 +58,7 @@ export function parseChart(json,{symbol,currency,exchange,now=new Date()}){
  })
 }
 
-export const yahooSymbol=(ticker,market)=>ticker.replace(/[_.]/g,'-')+'.'+YAHOO_MARKETS[market][0]
+export const yahooSymbol=(ticker,market)=>{const t=ticker.replace(/[_.]/g,'-'),sfx=YAHOO_MARKETS[market][0];return sfx?t+'.'+sfx:t}
 
 async function fetchOne(ticker,name,market,{fetcher,now,deadline}){
  const [,exchange]=YAHOO_MARKETS[market],symbol=yahooSymbol(ticker,market)
@@ -67,7 +69,7 @@ async function fetchOne(ticker,name,market,{fetcher,now,deadline}){
    const res=await fetcher(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3y&interval=1d`,{headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'},signal:AbortSignal.timeout(Math.min(10000,remaining))})
    if(res.status===404)return null
    if(!res.ok)continue
-   const bars=parseChart(await res.json(),{symbol,currency:catalog[market].cc,exchange,now})
+   const bars=parseChart(await res.json(),{symbol,currency:catalog[market].cc,exchange,now,cutoffHour:CUTOFF_HOUR[market]??18})
    if(!bars)return null
    // Skip suspended or delisted listings.
    if((+now-Date.parse(bars.at(-1)[0]+'T00:00:00Z'))/86400000>8)return null

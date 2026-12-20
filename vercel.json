@@ -121,6 +121,14 @@
     {
       "path": "/api/prices-cron?market=no",
       "schedule": "15 6 * * 2-6"
+    },
+    {
+      "path": "/api/prices-cron?market=us",
+      "schedule": "30 22 * * 1-5"
+    },
+    {
+      "path": "/api/prices-cron?market=us",
+      "schedule": "45 6 * * 2-6"
     }
   ]
 }

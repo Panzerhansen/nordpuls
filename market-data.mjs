@@ -153,3 +153,25 @@ export async function readDemo(db,market,tickers){
  const med=marketMedian63(all),dates=[...med.keys()].sort().slice(-5)
  return {configured:true,market,asof:current.asof,med63:dates.map(d=>[d,med.get(d)]),stocks}
 }
+
+// Public score for a few listings, used by the article pages on trendfyr.no. Only the latest
+// published score and a short price summary are returned, never the full price history.
+export async function readScores(db,market,tickers){
+ if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
+ const current=await head(db,market)
+ if(!current?.snapshot)return {configured:true,unavailable:true}
+ const want=new Set(tickers.filter(t=>markets[market].tickers.has(t))),stocks=[]
+ for(let offset=0;offset<1000&&want.size;offset+=50){
+  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
+  if(!page)break
+  const data=JSON.parse(page.data)
+  for(const s of data.stocks)if(want.has(s.t)){
+   const b=s.bars,c=b.map(r=>r[3]),last=c.at(-1),avg=k=>c.length>=k?c.slice(-k).reduce((x,y)=>x+y,0)/k:null
+   stocks.push({t:s.t,n:s.n,day:b.at(-1)[0],close:last,change:c.length>1?100*(last/c.at(-2)-1):null,sma50:avg(50),sma200:avg(200),
+    high52:Math.max(...b.slice(-252).map(r=>r[1])),low52:Math.min(...b.slice(-252).map(r=>r[2])),bars:b.length,score:s.score?.total??null,version:s.score?.version??null})
+   want.delete(s.t)
+  }
+  if(!data.more)break
+ }
+ return {configured:true,market,currency:markets[market].currency,asof:current.asof,stocks}
+}
