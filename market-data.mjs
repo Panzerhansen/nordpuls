@@ -155,23 +155,34 @@ export async function readDemo(db,market,tickers){
 }
 
 // Public score for a few listings, used by the article pages on trendfyr.no. Only the latest
-// published score and a short price summary are returned, never the full price history.
-export async function readScores(db,market,tickers){
+// published score, the model's levels and a short price summary are returned, never the price history.
+// With top=N the N highest scored listings of the market are added as a short list.
+export async function readScores(db,market,tickers,{top=0}={}){
  if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
  const current=await head(db,market)
  if(!current?.snapshot)return {configured:true,unavailable:true}
- const want=new Set(tickers.filter(t=>markets[market].tickers.has(t))),stocks=[]
- for(let offset=0;offset<1000&&want.size;offset+=50){
+ const want=new Set(tickers.filter(t=>markets[market].tickers.has(t))),found=[],all=[],ranked=[]
+ for(let offset=0;offset<1000;offset+=50){
   const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
   if(!page)break
   const data=JSON.parse(page.data)
-  for(const s of data.stocks)if(want.has(s.t)){
-   const b=s.bars,c=b.map(r=>r[3]),last=c.at(-1),avg=k=>c.length>=k?c.slice(-k).reduce((x,y)=>x+y,0)/k:null
-   stocks.push({t:s.t,n:s.n,day:b.at(-1)[0],close:last,change:c.length>1?100*(last/c.at(-2)-1):null,sma50:avg(50),sma200:avg(200),
-    high52:Math.max(...b.slice(-252).map(r=>r[1])),low52:Math.min(...b.slice(-252).map(r=>r[2])),bars:b.length,score:s.score?.total??null,version:s.score?.version??null})
-   want.delete(s.t)
+  for(const s of data.stocks){
+   all.push(s.bars)
+   if(want.has(s.t))found.push(s)
+   if(top&&Number.isFinite(s.score?.total)&&s.bars.at(-1)[0]===current.asof)ranked.push({t:s.t,n:s.n,score:s.score.total})
   }
   if(!data.more)break
  }
- return {configured:true,market,currency:markets[market].currency,asof:current.asof,stocks}
+ const med=marketMedian63(all),r=x=>Number.isFinite(x)?Math.round(x*1e4)/1e4:null
+ const stocks=found.map(s=>{
+  const b=s.bars,c=b.map(x=>x[3]),last=c.at(-1),avg=k=>c.length>=k?c.slice(-k).reduce((x,y)=>x+y,0)/k:null
+  const m=b.length>=300?modelAt(b,med).model:null
+  return {t:s.t,n:s.n,day:b.at(-1)[0],close:last,change:c.length>1?r(100*(last/c.at(-2)-1)):null,sma50:r(avg(50)),sma200:r(avg(200)),
+   high52:Math.max(...b.slice(-252).map(x=>x[1])),low52:Math.min(...b.slice(-252).map(x=>x[2])),bars:b.length,
+   ret63:c.length>63?r(last/c.at(-64)-1):null,ret252:c.length>252?r(last/c.at(-253)-1):null,
+   score:s.score?.total??null,version:s.score?.version??null,
+   model:m&&{trend:m.trend,signal:m.sig,support:r(m.sup),resistance:r(m.res),rsi:r(m.rsi),atr:r(m.a),ann:r(m.ann),r2:r(m.r2),rs63:r(m.rs63),locked:m.locked,parts:m.parts.map(v=>Math.round(v*10)/10)}}
+ })
+ ranked.sort((x,y)=>y.score-x.score)
+ return {configured:true,market,currency:markets[market].currency,asof:current.asof,stocks,...(top?{top:ranked.slice(0,top)}:{})}
 }

@@ -91,13 +91,13 @@ export default async function handler(req,res){
   return send(data.stocks?.length?200:503,data)
  }
  if(req.method==='GET'&&url.pathname==='/api/score'){
-  const market=url.searchParams.get('market')||'us',tickers=[...new Set((url.searchParams.get('t')||'').toUpperCase().split(',').filter(t=>/^[A-Z0-9_]{1,12}$/.test(t)))].slice(0,10)
-  if(!knownMarket(market)||!tickers.length)return fail('Ugyldig forespørsel.')
+  const market=url.searchParams.get('market')||'us',tickers=[...new Set((url.searchParams.get('t')||'').toUpperCase().split(',').filter(t=>/^[A-Z0-9_]{1,12}$/.test(t)))].slice(0,10),top=Math.min(50,Math.max(0,parseInt(url.searchParams.get('top')||'0',10)||0))
+  if(!knownMarket(market)||!tickers.length&&!top)return fail('Ugyldig forespørsel.')
   const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
-  const data=await readScores(db,market,tickers)
+  const data=await readScores(db,market,tickers,{top})
   res.setHeader('Cache-Control','public, s-maxage=1800, stale-while-revalidate=3600')
   res.setHeader('Access-Control-Allow-Origin','https://trendfyr.no')
-  return send(data.stocks?.length?200:503,data)
+  return send(data.stocks?.length||data.top?.length?200:503,data)
  }
  if(req.method==='GET'&&url.pathname==='/api/member'){
  const redirect=()=>{res.writeHead(303,{Location:'/'});res.end()}
