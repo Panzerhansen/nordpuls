@@ -6,10 +6,10 @@ import {readFileSync} from 'node:fs'
 import {makeBookHandler} from './ebook.mjs'
 import {siteFooter,siteFooterCSS} from './info-pages.mjs'
 import {schema as marketSchema,knownMarket,refreshMarket,readPrices,sourceConfigured,readDemo,readScores} from './market-data.mjs'
+import {PLANS,planFor,planAllows} from './plans.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
 const key=process.env.STRIPE_SECRET_KEY||process.env.STRIPE_TEST_KEY
-const price=process.env.STRIPE_PRICE_ID||process.env.STRIPE_TEST_PRICE||'price_1Un3Ns1dUUf2xfAhOMGGbw4A'
 // Norsk MVA 25 % (inkludert i prisen) på abonnementet: ID til en Stripe Tax Rate, settes i Vercel.
 const taxRate=process.env.STRIPE_TAX_RATE_PREMIUM||''
 const origin=process.env.ORIGIN||'http://127.0.0.1:'+PORT
@@ -18,16 +18,19 @@ const ebook=makeBookHandler({origin})
 const memberHTML=()=>readFileSync('index.html','utf8').replace('<script type="application/json" id="snapshot">','<style>'+siteFooterCSS+'</style>'+siteFooter+'<script type="application/json" id="snapshot">')
 if(!secure&&origin!=='http://127.0.0.1:'+PORT)throw Error('HTTPS required')
 const stripeMode=key?.includes('_live_')?'live':'test'
-const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsWith('rk_live_'))&&price?.startsWith('price_'))
+const selling=!!(stripeMode==='live'&&(key?.startsWith('sk_live_')||key?.startsWith('rk_live_'))&&Object.values(PLANS).every(p=>p.price?.startsWith('price_')))
 let pending
 // Complimentary access is configured on the server, never supplied by the client.
 const complimentaryEmails=new Set((process.env.TRENDFYR_COMPLIMENTARY_EMAILS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean))
 const complimentary=user=>!!user&&complimentaryEmails.has(user.email)
-async function hasAccess(user){
- if(!user)return false
- if(complimentary(user))return true
- return !!(selling&&user.customer&&(await stripe('subscriptions?customer='+encodeURIComponent(user.customer)+'&status=active&price='+encodeURIComponent(price))).data.length)
+// Returns 'basis', 'premium' or 'ultra' for an active customer, otherwise null. Stripe is the source of truth.
+async function accessPlan(user){
+ if(!user)return null
+ if(complimentary(user))return 'ultra'
+ if(!selling||!user.customer)return null
+ return planFor(await subscriptions(user.customer))
 }
+const subscriptions=async customer=>(await stripe('subscriptions?customer='+encodeURIComponent(customer)+'&status=active&limit=100')).data
 const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
 async function storage(){
  const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market)); '+marketSchema
@@ -105,7 +108,7 @@ export default async function handler(req,res){
  if(!id)return redirect()
  const {get}=await (pending??=storage().catch(e=>{pending=null;throw e}))
  const member=await get('SELECT users.email,customer FROM users JOIN sessions USING(email) WHERE token=? AND expires>?',digest(id),Date.now())
- if(!(await hasAccess(member)))return redirect()
+ if(!(await accessPlan(member)))return redirect()
  const html=memberHTML()
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Vary':'Cookie'})
  return res.end(html)
@@ -113,7 +116,7 @@ export default async function handler(req,res){
  if(!process.env.VERCEL&&req.method==='GET'&&url.pathname==='/'){
  const html=memberHTML()
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
- return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):selling?html.replace('Forhåndsvisning · Salget har ikke åpnet','Betaling med Stripe · 199 kr/mnd'):html)
+ return res.end(selling&&stripeMode==='test'?html.replace('Månedlig abonnement · administrer på Min side','TESTBETALING · Ingen ekte trekk').replace('Til betaling ·','Til testbetaling ·'):selling?html.replace('Forhåndsvisning · Salget har ikke åpnet','Betaling med Stripe · fra 99 kr/mnd'):html)
  }
  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return send(403,{error:'Avvist'})
  if(process.env.VERCEL&&!process.env.ORIGIN)return fail('Mangler konfigurasjon')
@@ -158,15 +161,17 @@ export default async function handler(req,res){
  }
  if(!user)return fail('Logg inn først.')
  const {email,customer}=user
- const active=await hasAccess(user)
+ const plan=await accessPlan(user),active=!!plan
  if(action==='prices'){
  if(!active)return fail('Aktivt abonnement kreves.')
  const {market,offset=0,asof,snapshot}=JSON.parse(body)
  if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0)return fail('Ugyldig marked eller side')
+ if(!planAllows(plan,market))return send(403,{error:'Markedet er ikke med i abonnementet ditt.'})
  return send(200,await readPrices({run,get},{market,offset,asof,snapshot}))
  }
  if(action==='profile'){
  if(!active)return fail('Aktivt abonnement kreves.')
+ if(!planAllows(plan,region))return send(403,{error:'Markedet er ikke med i abonnementet ditt.'})
  if(owner!==email||!validProfile(data)||!Number.isSafeInteger(rev)||rev<0)return fail('Ugyldig profil')
  const saved=region!=='no'?(rev===0?
  await run('INSERT INTO market_profiles(email,market,rev,data) VALUES(?,?,1,?) ON CONFLICT(email,market) DO NOTHING',email,region,JSON.stringify(data)):
@@ -175,20 +180,29 @@ export default async function handler(req,res){
  if(!saved)return send(409,{error:'Endret på en annen enhet. Last siden på nytt før du fortsetter.'})
  return send(200,{rev:rev+1})
  }
- const profile=action!=='session'||!active?null:region==='no'?await get('SELECT rev,data FROM profiles WHERE email=?',email):await get('SELECT rev,data FROM market_profiles WHERE email=? AND market=?',email,region)
+ const profile=action!=='session'||!active||!planAllows(plan,region)?null:region==='no'?await get('SELECT rev,data FROM profiles WHERE email=?',email):await get('SELECT rev,data FROM market_profiles WHERE email=? AND market=?',email,region)
  if(action==='session'&&!active)return send(200,{email,active:false,selling,live:stripeMode==='live',customer:!!customer,data:[[],{},{}],rev:0})
- if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,complimentary:complimentary(user),selling,live:stripeMode==='live',customer:!!customer&&selling})
+ if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,plan,markets:PLANS[plan].markets,complimentary:complimentary(user),selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
- const result=await stripe('billing_portal/sessions',{customer,return_url:origin})
+ // Go straight to the plan change when plan switching is enabled in the Stripe portal, otherwise open the ordinary portal.
+ let result=null
+ if(active&&JSON.parse(body).change===true){
+ const sub=(await subscriptions(customer)).find(x=>planFor([x]))
+ if(sub)try{result=await stripe('billing_portal/sessions',{customer,return_url:origin,'flow_data[type]':'subscription_update','flow_data[subscription_update][subscription]':sub.id})}catch{result=null}
+ }
+ result??=await stripe('billing_portal/sessions',{customer,return_url:origin})
  return send(200,{url:result.url})
  }
  if(action==='checkout'&&!active){
+ const chosen=JSON.parse(body).plan
+ if(typeof chosen!=='string'||!Object.hasOwn(PLANS,chosen))return fail('Velg Basis, Premium eller Ultra.')
+ const {price,amount}=PLANS[chosen]
  const item=await stripe('prices/'+price)
- if(!item.active||item.unit_amount!==19900||item.currency!=='nok'||item.recurring?.interval!=='month'||item.recurring.interval_count!==1||item.recurring.usage_type!=='licensed')return fail('Feil prisoppsett.')
+ if(!item.active||item.unit_amount!==amount||item.currency!=='nok'||item.recurring?.interval!=='month'||item.recurring.interval_count!==1||item.recurring.usage_type!=='licensed')return fail('Feil prisoppsett.')
  const cid=customer||(await stripe('customers',{email},digest(email))).id
  if(!customer)await run('UPDATE users SET customer=? WHERE email=?',cid,email)
- const result=await stripe('checkout/sessions',{mode:'subscription',customer:cid,'line_items[0][price]':price,'line_items[0][quantity]':1,...(taxRate?{'line_items[0][tax_rates][0]':taxRate}:{}),success_url:origin+'/?account',cancel_url:origin+'/?account'},cid+'-'+Math.floor(Date.now()/1800000))
+ const result=await stripe('checkout/sessions',{mode:'subscription',customer:cid,'line_items[0][price]':price,'line_items[0][quantity]':1,...(taxRate?{'line_items[0][tax_rates][0]':taxRate}:{}),success_url:origin+'/?account',cancel_url:origin+'/?account'},cid+'-'+chosen+'-'+Math.floor(Date.now()/1800000))
  return send(200,{url:result.url})
  }
  return fail('Utilgjengelig')

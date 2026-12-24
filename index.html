@@ -197,6 +197,20 @@ td{padding:10px 7px}td small{display:block;font-size:11px;margin-top:4px}#load{c
 #gate .gFinal p{margin:0 auto 26px!important;max-width:560px!important}
 #gate .gFinal .gBtns{justify-content:center}
 #gate .gRisk{text-align:center;font-size:13px!important;color:#8c90b4!important;max-width:760px!important;margin:26px auto 0!important}
+#gate .gPlans{display:grid;grid-template-columns:1fr 1.08fr 1fr;align-items:stretch;gap:0;max-width:1060px;margin:0 auto}
+#gate .gPlan{position:relative;display:flex;flex-direction:column;background:#1b1f40;border:1px solid #363b66;border-radius:20px;padding:30px 26px;text-align:center}
+#gate .gPlan:not(.gTop3){margin:14px 0}
+#gate .gPlan.gTop3{background:#1d3a45;border:2px solid #a4ecd9;padding:44px 28px 38px;z-index:1}
+#gate .gPop{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:#a4ecd9;color:#11132c;font-size:14px;font-weight:800;border-radius:99px;padding:7px 16px;white-space:nowrap}
+#gate .gPlan h3{font:800 26px/1.2 Manrope,Inter,sans-serif;margin:0;color:#fff}
+#gate .gPlan p{margin:6px 0 0!important;max-width:none!important;color:#c4c7e0}
+#gate .gPlan .gAmt b{font:800 44px/1.1 Manrope,Inter,sans-serif;color:#fff}
+#gate .gPlan ul{list-style:none;margin:20px 0 26px;padding:0;text-align:left;color:#e3e5f5;font-size:15px;line-height:1.45}
+#gate .gPlan li{padding:7px 0 7px 26px;position:relative}
+#gate .gPlan li:before{content:"✓";position:absolute;left:2px;color:#a4ecd9;font-weight:800}
+#gate .gPlan a.gBuy{margin-top:auto;justify-content:center;padding:14px 20px;font-size:16px}
+#gate .gPlan:not(.gTop3) a.gBuy{background:transparent;color:#fff!important;border:1px solid #7f84ab;box-shadow:none}
+@media(max-width:1020px){#gate .gPlans{grid-template-columns:minmax(0,520px);justify-content:center;gap:22px}}
 #gate.gPlain .gSell,#gate.gPlain .gCardWrap,#gate.gPlain .gBuy,#gate.gPlain .gPrice,#gate.gPlain .gTicks{display:none!important}
 #gate.gPlain .gHero{grid-template-columns:minmax(0,680px);justify-content:center}
 @media(max-width:1020px){#gate .gHero{grid-template-columns:minmax(0,1fr);gap:34px}#gate .g4{grid-template-columns:repeat(2,minmax(0,1fr))}#gate .g3{grid-template-columns:minmax(0,1fr)}#gate .gStats{grid-template-columns:repeat(2,1fr)}}
@@ -282,7 +296,8 @@ Logg ut|Logga ut|Log ud|Sign out|Kirjaudu ulos
 Min side|Mitt konto|Min konto|My account|Oma tili
 Til forsiden|Till startsidan|Til forsiden|Home|Etusivu
 Kjøp i dag ↗|Köp idag ↗|Køb i dag ↗|Subscribe ↗|Tilaa nyt ↗
-199 kr per måned · Avslutt når du vil|199 NOK per månad · Avsluta när du vill|199 NOK pr. måned · Opsig når du vil|NOK 199 per month · Cancel anytime|199 NOK kuukaudessa · Peru milloin vain
+Fra 99 kr per måned · Avslutt når du vil|Från 99 NOK per månad · Avsluta när du vill|Fra 99 NOK pr. måned · Opsig når du vil|From NOK 99 per month · Cancel anytime|Alkaen 99 NOK kuukaudessa · Peru milloin vain
+Velg abonnementet som passer deg.|Välj abonnemanget som passar dig.|Vælg det abonnement, der passer dig.|Choose the plan that suits you.|Valitse sinulle sopiva tilaus.
 Se hvordan|Se hur|Se hvordan|See how|Katso miten
 Trendfyr fungerer.|Trendfyr fungerar.|Trendfyr virker.|Trendfyr works.|Trendfyr toimii.
 Prøv grafene for Equinor, DNB og Norsk Hydro.|Prova graferna för Equinor, DNB och Norsk Hydro.|Prøv graferne for Equinor, DNB og Norsk Hydro.|Explore charts for Equinor, DNB and Norsk Hydro.|Tutustu Equinorin, DNB:n ja Norsk Hydron kaavioihin.
@@ -333,7 +348,7 @@ Prøv igjen|Försök igen|Prøv igen|Retry|Yritä uudelleen`.split('\n')){let a=
 <span class=tag>TEKNISK ANALYSE &nbsp; / &nbsp; <span id="place">NORDEN</span></span>
 <h1>Se trenden.<br><i style="color:#a4ecd9">Finn nivåene.</i></h1>
 <p>Trendfyr-scoren for nordiske aksjer beregnes hver kveld etter børsslutt: momentum, fri bane, trend, relativ styrke, volum og signal, samlet i én score.</p>
-<div style="margin:24px 0 16px"><b id=quote>199 kr</b> / måned</div>
+<div style="margin:24px 0 16px">Fra <b id=quote>99 kr</b> / måned</div>
 <div class=flex><button class=buy onclick="accountUI('login')">Logg inn</button><a class="btn alt" href="https://demo.trendfyr.no/">Se gratis demo</a></div>
 <small id=saleNote>Full tilgang krever aktivt abonnement</small>
 </div>
@@ -835,8 +850,10 @@ let region=!demoHost&&Object.hasOwn(markets,params.get('marked'))?params.get('ma
 let market=markets[region],symbols=market.rows,pre=market.ex+':',currency=market.cc,marketName=market.name+' · '+currency
 let filename='Trendfyr-'+region+'.json',cacheKey=region==='no'?'oslo':region,profileKey=region==='no'?'nordpulsReal':'trendfyr-'+region
 let marketEpoch=0,marketSwitching=false
+const planHas=code=>!me?.markets||me.markets.includes(code)
 async function switchRegion(code){
  if(!Object.hasOwn(markets,code)||code===region||marketSwitching)return
+ if(me?.active&&me.markets&&!me.markets.includes(code)){$('secondary').value='';upgradeUI(code==='us'?'ultra':'premium',markets[code].name);return}
  if(!memberHost||!me?.active){
   let target=new URL(location.href);target.hash='';target.searchParams.set('marked',code)
   location.assign(target.href);return
@@ -880,7 +897,7 @@ function marketMenu(){
  for(let [code,item] of Object.entries(markets)){
  let label=item.name.split(' · ')[0];if(code==='ngm')label='NGM'
  if(['senok','seeur','ngmeur'].includes(code)){$('secondary').add(new Option(item.ex+' · '+item.cc,code,false,region===code));continue}
- let el=btn($('marketsList'),label,()=>switchRegion(code));el.setAttribute('aria-pressed',region===code);el.innerHTML+='<span>'+item.rows.length+'</span>'
+ let el=btn($('marketsList'),label,()=>switchRegion(code));el.setAttribute('aria-pressed',region===code);el.innerHTML+='<span>'+(planHas(code)?item.rows.length:'🔒 '+(code==='us'?'Ultra':'Premium'))+'</span>'
  }
  $('secondary').onchange=e=>{if(e.target.value)switchRegion(e.target.value)}
  $('place').textContent=marketName.toUpperCase()
@@ -916,7 +933,17 @@ function noteUI(){
  $('noteSave').onclick=()=>{let val=$('noteBody').value.trim();if(val)notes[t]=val;else delete notes[t];save();d.close()}
  d.showModal()
 }
+function upgradeUI(plan,what){
+ const d=$('account');delete d.dataset.auth;delete d.dataset.panel
+ d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">'+tr('Lukk','Stäng','Luk','Close','Sulje')+'</button><h2 id=accountTitle></h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>'
+ d.setAttribute('aria-labelledby','accountTitle')
+ $('accountTitle').textContent=what
+ $('info').textContent=tr('Dette er med i ','Detta ingår i ','Dette er med i ','This is included in ','Tämä sisältyy tilaukseen ')+planName(plan)+' ('+PLAN_PRICE[plan]+' '+tr('kr per måned','NOK per månad','NOK pr. måned','NOK per month','NOK kuukaudessa')+'). '+tr('Du har ','Du har ','Du har ','You have ','Sinulla on ')+planName(me.plan)+'.'
+ btn($('controls'),tr('Bytt abonnement','Byt abonnemang','Skift abonnement','Change plan','Vaihda tilaus'),async()=>{try{await syncQueue;const r=await api('portal',{change:true});if(!r.url)throw Error();location.assign(r.url)}catch{$('feedback').textContent=tr('Kunne ikke åpne Stripe. Prøv igjen.','Kunde inte öppna Stripe. Försök igen.','Kunne ikke åbne Stripe. Prøv igen.','Could not open Stripe. Try again.','Stripen avaaminen epäonnistui. Yritä uudelleen.')}})
+ if(!d.open)d.showModal()
+}
 function exportData(){
+ if(me?.plan&&me.plan!=='ultra'){upgradeUI('ultra',tr('Eksport','Export','Eksport','Export','Vienti'));return}
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({marked:region,valuta:currency,favoritter:fav,portefolje:hold,notater:notes},null,2)],{type:'application/json'}));a.download='trendfyr-profil-'+region+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function load(data){
@@ -1303,9 +1330,30 @@ const G_TXT={
   ['🧪','Historisk test','Historiskt test','Historisk test','Backtest','Historiallinen testi','Se hvordan scoren har truffet tidligere på børsen du følger.','Se hur betyget träffat historiskt.','Se, hvordan scoren har ramt historisk.','See how the score has performed historically on your exchange.','Näe, miten pisteet ovat osuneet aiemmin.'],
   ['📰','Nyheter og kalender','Nyheter och kalender','Nyheder og kalender','News and calendar','Uutiset ja kalenteri','Nyheter, nøkkeltall og kommende rapporter for selskapet du ser på.','Nyheter, nyckeltal och kommande rapporter.','Nyheder, nøgletal og kommende regnskaber.','News, financials and upcoming reports for the company you’re viewing.','Uutiset, tunnusluvut ja tulevat raportit.']],
  fin:['Klar for å se trenden?','Redo att se trenden?','Klar til at se trenden?','Ready to see the trend?','Valmis näkemään trendin?'],
- finP:['Full tilgang til alle markeder, signaler og verktøy for 199 kr i måneden. Ingen binding.','Full åtkomst till alla marknader, signaler och verktyg för 199 kr i månaden.','Fuld adgang til alle markeder, signaler og værktøjer for 199 kr om måneden.','Full access to every market, signal and tool for NOK 199 a month. No lock-in.','Täysi pääsy kaikkiin markkinoihin ja työkaluihin 199 kruunulla kuussa.'],
+ finP:['Oslo Børs fra 99 kr, hele Norden for 199 kr og Norden pluss USA for 399 kr i måneden. Ingen binding.','Oslo Börs från 99 NOK, hela Norden för 199 NOK och Norden plus USA för 399 NOK i månaden. Ingen bindning.','Oslo Børs fra 99 NOK, hele Norden for 199 NOK og Norden plus USA for 399 NOK om måneden. Ingen binding.','Oslo Børs from NOK 99, all Nordic markets for NOK 199, and the Nordics plus the US for NOK 399 a month. No lock-in.','Oslon pörssi alkaen 99 NOK, koko Pohjola 199 NOK ja Pohjola sekä USA 399 NOK kuukaudessa. Ei sitoutumista.'],
+ pK:['ABONNEMENT','ABONNEMANG','ABONNEMENT','PLANS','TILAUKSET'],
+ pH:['Velg markedene du følger','Välj marknaderna du följer','Vælg de markeder, du følger','Choose the markets you follow','Valitse seuraamasi markkinat'],
+ pP:['Fornyes månedlig. Avslutt når du vil på Min side.','Förnyas månadsvis. Avsluta när du vill under Mitt konto.','Fornyes månedligt. Opsig når du vil under Min konto.','Renews monthly. Cancel anytime in My account.','Uusiutuu kuukausittain. Peru milloin vain omalla tilillä.'],
+ pTag:['Anbefalt','Rekommenderas','Anbefalet','Recommended','Suositus'],
+ pBuy:['Velg','Välj','Vælg','Choose','Valitse'],
+ plans:{
+  basis:['Oslo Børs','Oslo Börs','Oslo Børs','Oslo Børs','Oslon pörssi'],
+  premium:['Hele Norden','Hela Norden','Hele Norden','All Nordic markets','Koko Pohjola'],
+  ultra:['Norden og USA','Norden och USA','Norden og USA','The Nordics and the US','Pohjola ja USA']},
+ feats:{
+  basis:[['Trendfyr-score hver børskveld','Støtte, motstand og signaler','TradingView-grafer','Favoritter, notater og virtuell portefølje'],['Trendfyr-betyg varje börskväll','Stöd, motstånd och signaler','TradingView-grafer','Favoriter, anteckningar och virtuell portfölj'],['Trendfyr-score hver børsaften','Støtte, modstand og signaler','TradingView-grafer','Favoritter, noter og virtuel portefølje'],['Trendfyr score every trading evening','Support, resistance and signals','TradingView charts','Favourites, notes and virtual portfolio'],['Trendfyr-pisteet joka pörssi-ilta','Tuki, vastus ja signaalit','TradingView-kaaviot','Suosikit, muistiinpanot ja virtuaalisalkku']],
+  premium:[['Alt i Basis','Norge, Sverige, Danmark, Finland og Island','Over 1 600 nordiske aksjer'],['Allt i Basis','Norge, Sverige, Danmark, Finland och Island','Över 1 600 nordiska aktier'],['Alt i Basis','Norge, Sverige, Danmark, Finland og Island','Over 1 600 nordiske aktier'],['Everything in Basis','Norway, Sweden, Denmark, Finland and Iceland','Over 1,600 Nordic stocks'],['Kaikki Basis-tilauksen sisältö','Norja, Ruotsi, Tanska, Suomi ja Islanti','Yli 1 600 pohjoismaista osaketta']],
+  ultra:[['Alt i Premium','Over 100 aksjer på Nasdaq i USA','Eksport av favoritter, portefølje og notater'],['Allt i Premium','Över 100 aktier på Nasdaq i USA','Export av favoriter, portfölj och anteckningar'],['Alt i Premium','Over 100 aktier på Nasdaq i USA','Eksport af favoritter, portefølje og noter'],['Everything in Premium','Over 100 US stocks on Nasdaq','Export of favourites, portfolio and notes'],['Kaikki Premium-tilauksen sisältö','Yli 100 osaketta Yhdysvaltain Nasdaqissa','Suosikkien, salkun ja muistiinpanojen vienti']]},
  have:['Har du konto?','Har du konto?','Har du en konto?','Have an account?','Onko sinulla tili?'],
  risk:['Trendfyr viser tekniske signaler beregnet fra historiske kurser. Det er ikke investeringsråd, og historisk avkastning er ingen garanti for fremtidig avkastning.','Trendfyr visar tekniska signaler. Det är inte investeringsråd.','Trendfyr viser tekniske signaler. Det er ikke investeringsrådgivning.','Trendfyr shows technical signals calculated from historical prices. It is not investment advice, and past returns do not guarantee future returns.','Trendfyr näyttää teknisiä signaaleja. Ne eivät ole sijoitusneuvontaa.']
+}
+const PLAN_PRICE={basis:99,premium:199,ultra:399}
+const planName=p=>p?p[0].toUpperCase()+p.slice(1):''
+const buyPlan=()=>Object.hasOwn(PLAN_PRICE,params.get('plan')||'')?params.get('plan'):null
+const planLink=p=>{const u=new URL('https://app.trendfyr.no/?checkout=1&plan='+p),l=tfLang();if(l!=='no')u.searchParams.set('lang',l);return u.href}
+function planCards(){
+ const L=gL()
+ return '<div class=gPlans>'+Object.keys(PLAN_PRICE).map(p=>'<article class="gPlan'+(p==='premium'?' gTop3':'')+'">'+(p==='premium'?'<span class=gPop>'+gT('pTag')+'</span>':'')+'<h3>'+planName(p)+'</h3><p class=gFor>'+G_TXT.plans[p][L]+'</p><p class=gAmt><b>'+PLAN_PRICE[p]+'</b> '+(L?'NOK':'kr')+' '+gT('month')+'</p><ul>'+G_TXT.feats[p][L].map(f=>'<li>'+f+'</li>').join('')+'</ul><a class=gBuy href="'+planLink(p)+'">'+gT('pBuy')+' '+planName(p)+'</a></article>').join('')+'</div>'
 }
 const gL=()=>Math.max(0,['no','sv','da','en','fi'].indexOf(tfLang()))
 const gT=k=>G_TXT[k][gL()]
@@ -1392,9 +1440,10 @@ function gSpark(s){
  return '<svg viewBox="0 0 200 56" aria-hidden="true"><path d="'+pts+'L200 56L0 56Z" fill="'+c+'" opacity=".12"/><path d="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 }
 function gSell(){
- const L=gL(),buy='<a class=gBuy href="https://app.trendfyr.no/?checkout=1">'+gT('buy')+'</a>'
+ const L=gL(),buy='<a class=gBuy href="#gPlans">'+gT('buy')+'</a>'
  const sec=(k,h,p,body)=>'<section class=gSec><span class=tag>'+gT(k)+'</span><h2>'+gT(h)+'</h2>'+(p?'<p class=gSub>'+gT(p)+'</p>':'')+body+'</section>'
  let h='<div class=gStats>'+G_TXT.stats.map(s=>'<div><b>'+s[0]+'</b><span>'+s[1+L]+'</span></div>').join('')+'</div>'
+ h+=sec('pK','pH','pP',planCards()).replace('<section class=gSec>','<section class=gSec id=gPlans>')
  h+=sec('fK','fH','fP','<div class="gBox"><div class=gFactors id=gFactors></div></div>')
  h+=sec('sK','sH','sP','<div class="gGrid g4">'+G_TXT.sig.map((s,k)=>'<div class=gBox><span class=gEff style="color:'+(k<2?'#7ff0c2':'#ff8d7a')+'">'+s[10]+'</span>'+gSigSvg(k)+'<h3>'+s[L]+'</h3><p>'+s[5+L]+'</p></div>').join('')+'</div>')
  if(!gDemo.illu)h+=sec('eK','eH','eP','<div class="gGrid g3">'+gStocks.map((s,i)=>'<button type=button class="gBox gEx" data-i='+i+'><div class=gExTop><div><span class=gKicker>OSL:'+s.t+'</span><h3>'+s.n+'</h3></div><div class=gBig style="color:'+gCol(s.o.c)+'">'+(s.o.c>0?'+':'')+s.o.c+'</div></div>'+gSpark(s)+'<dl><dt>'+gT('signal')+'</dt><dd>'+gSigName(s.o.sig)+'</dd><dt>'+gT('trend')+'</dt><dd>'+gTrendName(s.o.trend)+'</dd><dt>'+gT('sup')+'</dt><dd>'+gLv(s.o.sup)+'</dd><dt>'+gT('res')+'</dt><dd>'+gLv(s.o.res,1)+'</dd><dt>'+gT('day')+'</dt><dd class='+(s.o.d>=0?'up':'down')+'>'+(s.o.d>0?'+':'')+gN(s.o.d)+' %</dd></dl></button>').join('')+'</div>')
@@ -1408,14 +1457,15 @@ function gateSell(){
  if(gBuilt)return;gBuilt=true
  $('gH1').innerHTML=gT('h1')+'<i>'+gT('h1b')+'</i>'
  $('gLead').textContent=gT('lead')
- $('gPrice').innerHTML='<b>199 kr</b><span>'+gT('month')+'</span><em>'+gT('noBind')+'</em>'
- $('gBuy').textContent=gT('buy')
+ $('gPrice').innerHTML='<span>'+['Fra','Från','Fra','From','Alkaen'][gL()]+'</span><b>99 '+(gL()?'NOK':'kr')+'</b><span>'+gT('month')+'</span><em>'+gT('noBind')+'</em>'
+ $('gBuy').textContent=gT('buy');$('gBuy').href='#gPlans'
  $('gTicks').innerHTML=G_TXT.ticks[gL()].map(t=>'<li>'+t+'</li>').join('')
  fetch('/api/demo').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
   gStocks=gPrep(d);gDemo=d||{}
   if(!gStocks.length){gDemo=gIllustration();gStocks=gPrep(gDemo)}
   gPick=Math.max(0,gStocks.reduce((b,s,i,a)=>s.o.c>a[b].o.c?i:b,0))
   gDraw();gSell()
+  if(params.get('checkout')==='1'&&!buyPlan())$('gPlans').scrollIntoView()
  })
 }
 // Demo: Trendfyr-score for Equinor, DNB og Norsk Hydro fra siste kveldskjøring.
@@ -1448,7 +1498,7 @@ function front(t=market.examples[0]){
  if(demo){
  const expand=$('stage').querySelector('button[onclick]')
  if(expand){expand.onclick=()=>{const big=$('hero').classList.toggle('largeDemo');expand.textContent=big?'Tilbake til demo':'Vis større graf'};expand.textContent='Vis større graf'}
- $('place').textContent='DEMO';$('hero').querySelector('h1').innerHTML='Se hvordan<br><i style="color:#a4ecd9">Trendfyr fungerer.</i>';$('hero').querySelector('p').textContent='Prøv grafene for Equinor, DNB og Norsk Hydro.';$('quote').parentElement.hidden=true;$('saleNote').textContent='199 kr per måned · Avslutt når du vil';$('hero').querySelector('.flex').innerHTML='<a class="demoBuy" href="https://app.trendfyr.no/?checkout=1">Kjøp i dag ↗</a><a class="btn alt" href="https://trendfyr.no/">Til forsiden</a>';$('features').hidden=true;$('login').hidden=true;document.querySelector('#countries').hidden=true;$('hero').querySelector('p').textContent='Se Trendfyr-scoren for Equinor, DNB og Norsk Hydro, beregnet fra gårsdagens sluttkurser.';demoScore(t)}
+ $('place').textContent='DEMO';$('hero').querySelector('h1').innerHTML='Se hvordan<br><i style="color:#a4ecd9">Trendfyr fungerer.</i>';$('hero').querySelector('p').textContent='Prøv grafene for Equinor, DNB og Norsk Hydro.';$('quote').parentElement.hidden=true;$('saleNote').textContent='Fra 99 kr per måned · Avslutt når du vil';$('hero').querySelector('.flex').innerHTML='<a class="demoBuy" href="https://app.trendfyr.no/?checkout=1">Kjøp i dag ↗</a><a class="btn alt" href="https://trendfyr.no/">Til forsiden</a>';$('features').hidden=true;$('login').hidden=true;document.querySelector('#countries').hidden=true;$('hero').querySelector('p').textContent='Se Trendfyr-scoren for Equinor, DNB og Norsk Hydro, beregnet fra gårsdagens sluttkurser.';demoScore(t)}
  $('heroTV').replaceChildren();embed($('heroTV'),'advanced-chart',{symbol:pre+t,interval:'D',timezone:'Europe/Oslo',autosize:true,theme:'dark',colorTheme:'dark',hide_side_toolbar:true,allow_symbol_change:false,style:'1',withdateranges:true});
  document.querySelectorAll('nav button').forEach(b=>b.className='');window.scrollTo(0,0)
 }
@@ -1500,27 +1550,29 @@ async function api(action,fields={},scope=region){
 }
 async function session(){
  try{let before=me?.email;me=await api('session');enabled=true;
+ if(memberHost&&me?.active&&!planHas(region)){location.replace('/api/member?marked=no');return}
+ if(me?.active)marketMenu()
  if(before!==me.email||me?.active){
  syncIssue=false;$('sync').textContent=''
  if(me.email)[fav,hold,notes]=me.data;else guest()
  if(!$('desk').hidden&&!memberHost)terminal(active,moduleName);else if($('landing').hidden&&!memberHost)page(mode)
  }
- selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent='Betaling via Stripe · 199 kr/mnd';if(memberHost){
+ selling=me.selling;$('login').textContent=me.email?'Min side':'Logg inn';if(selling)$('saleNote').textContent='Betaling via Stripe · fra 99 kr/mnd';if(memberHost){
  if(me.email&&me.active){
  document.body.classList.remove('locked');$('gate').hidden=true;hideFront();$('home').hidden=false
  initMarket();openRoute()
- }else if(params.get('checkout')==='1'&&me.email){
+ }else if(params.get('checkout')==='1'&&me.email&&buyPlan()){
  $('account').close()
  lockScreen('Du sendes videre til sikker betaling.')
- try{const x=await api('checkout');if(!x.url)throw Error();location.assign(x.url)}
+ try{const x=await api('checkout',{plan:buyPlan()});if(!x.url)throw Error();location.assign(x.url)}
  catch{lockScreen('Kunne ikke åpne Stripe. Prøv igjen eller gå tilbake til forsiden.',true)}
- }else lockScreen(me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
+ }else lockScreen(params.get('checkout')==='1'?'Velg abonnementet som passer deg.':me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
  }
  }catch{enabled=false;me=null;if(memberHost)lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
 }
 function accountUI(action='login',email=''){
  let d=$('account'),buy=action==='buy',signed=!!me?.email;
- d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Trendfyr · 199 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
+ d.innerHTML='<button style="float:right" onclick="this.closest(\'dialog\').close()">Lukk</button><h2>'+(buy?'Trendfyr · fra 99 kr/mnd':signed?'Min side':action==='signup'?'Opprett konto':'Logg inn')+'</h2><p id=info></p><div id=controls></div><p role=status id=feedback></p>';
  const signup=action==='signup';
  delete d.dataset.auth;delete d.dataset.panel;
  if(!signed){
@@ -1530,6 +1582,7 @@ function accountUI(action='login',email=''){
   d.prepend(header);
   $('info').textContent=signup?'Velg et passord med minst 12 tegn.':'Bruk e-postadressen og passordet ditt for å logge inn.';
  }
+ if(!signed&&params.get('checkout')==='1'&&buyPlan()){const p=document.createElement('p');p.style.fontWeight='700';p.textContent='Trendfyr '+planName(buyPlan())+' · '+PLAN_PRICE[buyPlan()]+' '+(gL()?'NOK':'kr')+' '+gT('month');$('info').before(p)}
  d.querySelector('h2').id='accountTitle';
  d.setAttribute('aria-labelledby','accountTitle');
  if(!d.open)d.showModal();
@@ -1538,7 +1591,7 @@ function accountUI(action='login',email=''){
  const controls=$('controls');
  async function submit(a,payload={}){
  try{await syncQueue;let result=await api(a,payload);if(result.url){location.assign(result.url);return}
- await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&me.email&&!me.active)return;accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
+ await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&buyPlan()&&me.email&&!me.active)return;accountUI(buy?'buy':'login');if(a==='password')$('feedback').textContent='Passordet er endret.'}catch(e){$('feedback').textContent=e.message}
  }
  if(signed){
  d.dataset.panel='1';
@@ -1548,7 +1601,7 @@ function accountUI(action='login',email=''){
  d.innerHTML='<div class="mpHead"><span class="mpAva" aria-hidden="true"></span><div class="mpWho"><strong id=accountTitle></strong><span class="mpMail"></span><span class="mpStatus"></span></div><button type=button class="mpX" aria-label="Lukk">'+xs+'</button></div><p class="mpStats" id=info></p><div class="mpMenu" id=controls></div><p role=status id=feedback></p><div class="mpSec">Passord</div><div class="mpBox" id=mpPw></div><p class="mpNote" id=mpNote></p>';
  d.querySelector('.mpAva').textContent=ini;
  d.querySelector('#accountTitle').textContent=parts.length?parts.join(' '):local;d.querySelector('.mpMail').textContent=me.email;
- d.querySelector('.mpStatus').textContent=me.active?(me.complimentary?'Permanent tilgang':'Trendfyr Premium'):'Ingen aktiv betaling';
+ d.querySelector('.mpStatus').textContent=me.active?(me.complimentary?'Permanent tilgang':'Trendfyr '+planName(me.plan)):'Ingen aktiv betaling';
  d.querySelector('.mpX').onclick=()=>d.close();
  const controls=$('controls');
  const n=Object.keys(hold).length,k=Object.keys(notes).length;
@@ -1558,7 +1611,7 @@ function accountUI(action='login',email=''){
   btn(controls,'Min portefølje',()=>{d.close();page(3)})
   for(let t of Object.keys(notes))btn(controls,'Notat · '+t,()=>{d.close();terminal(t);noteUI()})
   if(me.customer)btn(controls,'Administrer abonnement',()=>submit('portal'));
-  btn(controls,'Eksporter · '+market.name,exportData)
+  btn(controls,'Eksporter · '+(me.plan==='ultra'?market.name:'Ultra'),exportData)
   $('mpNote').textContent='Favoritter, posisjoner og notater lagres per marked. Tidligere felles data finnes under Norge.'
  }
  btn(controls,'Logg ut',()=>submit('logout')).classList.add('mpOut');

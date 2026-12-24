@@ -3,8 +3,8 @@ import {randomUUID} from 'node:crypto'
 import {test} from 'node:test'
 // Run in an isolated process. Do not use a network or an external database.
 for(const name of ['VERCEL','DATABASE_URL','TRENDFYR_DATABASE_URL','TRENDFYR_EOD_URL','TRENDFYR_EOD_TOKEN','TRENDFYR_COMPLIMENTARY_EMAILS'])delete process.env[name]
-Object.assign(process.env,{PORT:'8713',ORIGIN:'http://127.0.0.1:8713',DB_PATH:':memory:',STRIPE_SECRET_KEY:'sk_live_local_fixture',STRIPE_PRICE_ID:'price_fixture'})
-let active=false,price=19900
+Object.assign(process.env,{PORT:'8713',ORIGIN:'http://127.0.0.1:8713',DB_PATH:':memory:',STRIPE_SECRET_KEY:'sk_live_local_fixture',STRIPE_PRICE_ID:'price_fixture',STRIPE_PRICE_BASIS:'price_basis',STRIPE_PRICE_ULTRA:'price_ultra'})
+let customerId='cus_test',active=false,price=19900,plan='price_fixture'
 const email='qa@example.invalid',password=randomUUID(),url='https://checkout.example.invalid/'
 global.fetch=async (resource,opts)=>{
  const u=new URL(resource)
@@ -12,21 +12,23 @@ global.fetch=async (resource,opts)=>{
  const path=u.pathname.slice(4)
  const routes={
  'prices/price_fixture':{active:true,unit_amount:price,currency:'nok',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},
- customers:{id:'cus_test'},subscriptions:{data:active?[{id:'sub_test'}]:[]},
+ 'prices/price_basis':{active:true,unit_amount:9900,currency:'nok',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},
+ 'prices/price_ultra':{active:true,unit_amount:39900,currency:'nok',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},
+ customers:{id:customerId},subscriptions:{data:active?[{id:'sub_test',items:{data:[{price:{id:plan}}]}}]:[]},
  'checkout/sessions':{url},'billing_portal/sessions':{url}
  }
  assert.ok(Object.hasOwn(routes,path))
  if(path==='checkout/sessions'){
- assert.equal(opts.body.get('line_items[0][price]'),'price_fixture')
- assert.equal(opts.body.get('customer'),'cus_test')
+ bought=opts.body.get('line_items[0][price]')
+ assert.equal(opts.body.get('customer'),customerId)
  }
  return {ok:true,json:async()=>routes[path]}
 }
 const {default:handler}=await import('../server.mjs')
-let cookie=''
+let cookie='',bought=''
 async function request(action,body={},status=200,token=cookie){
  let result,code
- await handler({url:'/api/'+action,method:action==='member'?'GET':'POST',body,headers:{origin:process.env.ORIGIN,'content-type':'application/json',cookie:token},socket:{remoteAddress:'local'}},{
+ await handler({url:'/api/'+action,method:action==='member'?'GET':'POST',body,headers:{origin:process.env.ORIGIN,'content-type':'application/json',cookie:token},socket:{remoteAddress:customerId}},{
  setHeader(key,val){if(key==='Set-Cookie')cookie=val.split(';')[0]},
  writeHead(n){code=n},end(value){result=action==='member'?value:JSON.parse(value)}
  })
@@ -39,8 +41,10 @@ test('Account, billing gate, independent market revisions and logout',async()=>{
  assert.equal((await request('session')).active,false)
  await request('member',{},303)
  await request('prices',{market:'no'},400)
- price=19901;await request('checkout',{},400)
- price=19900;assert.equal((await request('checkout')).url,url)
+ await request('checkout',{},400);await request('checkout',{plan:'toString'},400)
+ for(const [p,id] of [['basis','price_basis'],['ultra','price_ultra']]){await request('checkout',{plan:p});assert.equal(bought,id)}
+ price=19901;await request('checkout',{plan:'premium'},400)
+ price=19900;assert.equal((await request('checkout',{plan:'premium'})).url,url);assert.equal(bought,'price_fixture')
  active=true
  assert.match(await request('member'),/function tfModelPanel/)
  assert.equal((await request('session')).active,true)
@@ -69,6 +73,21 @@ test('Account, billing gate, independent market revisions and logout',async()=>{
  await request('member',{},303)
  await request('profile',{...save,rev:1},400)
  assert.deepEqual((await request('session')).data,[[],{},{}])
+})
+test('Plans open only their own markets',async()=>{
+ const email='plans@example.invalid',password=randomUUID()
+ customerId='cus_plans'
+ await request('signup',{email,password});await request('checkout',{plan:'basis'})
+ active=true
+ for(const [id,name,ok,no] of [['price_basis','basis',['no'],['se','us']],['price_fixture','premium',['no','se','is'],['us']],['price_ultra','ultra',['no','se','us'],[]]]){
+  plan=id
+  const s=await request('session');assert.equal(s.plan,name)
+  for(const m of ok)await request('prices',{market:m})
+  for(const m of no){await request('prices',{market:m},403);assert.ok(!s.markets.includes(m))}
+ }
+ plan='price_basis';await request('profile',{owner:email,data:[[],{},{}],rev:0,region:'se'},403)
+ plan='price_unknown';assert.equal((await request('session')).active,false);await request('prices',{market:'no'},400)
+ active=false;plan='price_fixture'
 })
 test('Scheduled refresh cannot run without its secret or configured provider',async()=>{
  const req=async authorization=>{

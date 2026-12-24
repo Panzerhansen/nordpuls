@@ -27,11 +27,11 @@ part('async function api(','async function session('),
  me=await api('session');enabled=true
  if(me.active){location.replace('/api/member'+location.search+location.hash);return}
  $('login').textContent=me.email?'Min side':'Logg inn'
- if(params.get('checkout')==='1'&&me.email){
+ if(params.get('checkout')==='1'&&me.email&&buyPlan()){
  $('account').close();lockScreen('Du sendes videre til sikker betaling.')
- try{const result=await api('checkout');if(!result.url)throw Error();location.assign(result.url)}
+ try{const result=await api('checkout',{plan:buyPlan()});if(!result.url)throw Error();location.assign(result.url)}
  catch(e){lockScreen('Kunne ikke åpne Stripe. Prøv igjen eller gå tilbake til forsiden.',true)}
- }else lockScreen(me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
+ }else lockScreen(params.get('checkout')==='1'&&!buyPlan()?'Velg abonnementet som passer deg.':me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
  }catch{enabled=false;me=null;lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
 }`,
 part('function accountUI(','function openRoute(').replace(/ if\(me.active\)\{[\s\S]*? btn\(controls,'Logg ut'/," btn(controls,'Logg ut'").replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
@@ -40,7 +40,7 @@ else{
  lockScreen('Henter kontoen din …')
  session().then(()=>{
  if(!enabled||me.active)return
- if(params.get('checkout')==='1'&&!me.email)accountUI('signup')
+ if(params.get('checkout')==='1'&&buyPlan()&&!me.email)accountUI('signup')
  else if(params.has('account'))accountUI()
  })
 }`

@@ -4,7 +4,17 @@ The application uses Stripe Checkout for the monthly subscription and Stripe Bil
 
 ## Price
 
-The live Stripe product is Trendfyr Premium, NOK 199 per month.
+Three monthly plans, defined in `plans.mjs`:
+
+| Plan | NOK/month | Price | Markets |
+|---|---|---|---|
+| Basis | 99 | `price_1UqCyu1dUUf2xfAhqwFsMgvb` | Oslo Børs |
+| Premium | 199 | `price_1Un3Ns1dUUf2xfAhOMGGbw4A` | All Nordic markets |
+| Ultra | 399 | `price_1UqCzB1dUUf2xfAhmkFjxYo2` | Nordic markets, US (Nasdaq) and export |
+
+Optional overrides: `STRIPE_PRICE_BASIS`, `STRIPE_PRICE_ID` (Premium) and `STRIPE_PRICE_ULTRA`. Buy links: `https://app.trendfyr.no/?checkout=1&plan=basis|premium|ultra`. Upgrades use the Stripe Billing Portal and require "Customers can switch plans" to be enabled there for these three prices.
+
+Trendfyr Premium:
 
 - Product: `prod_Vogl51k8hDqKGD`
 - Price: `price_1Un3Ns1dUUf2xfAhOMGGbw4A`
@@ -26,7 +36,7 @@ For a restricted key, grant only the endpoints used by this app: create customer
 
 ## Current integration boundary
 
-Checkout validates that the chosen price is active, monthly, NOK 199, and recurring. Subscription status is checked against Stripe when the account session is loaded.
+Checkout validates that the chosen price is active, monthly, recurring and matches the plan amount in `plans.mjs`. Subscription status is checked against Stripe when the account session is loaded.
 
 Production billing still needs a verified webhook endpoint for subscription lifecycle and payment-risk events before launch, plus a final full checkout/cancellation review. Do not infer successful payment from a return to the app.
 
