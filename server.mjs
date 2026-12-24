@@ -31,7 +31,9 @@ async function accessPlan(user){
  return planFor(await subscriptions(user.customer))
 }
 const subscriptions=async customer=>(await stripe('subscriptions?customer='+encodeURIComponent(customer)+'&status=active&limit=100')).data
-const databaseUrl=process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL
+// Only the production deployment may reach the database. Preview deployments run without one.
+const databaseAllowed=!process.env.VERCEL_ENV||process.env.VERCEL_ENV==='production'
+const databaseUrl=databaseAllowed?process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL:undefined
 async function storage(){
  const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market)); '+marketSchema
  if(databaseUrl){
