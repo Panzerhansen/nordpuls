@@ -133,6 +133,8 @@ header nav .tfTop :focus-visible{outline:3px solid #a4ecd9;outline-offset:2px}
 #account[data-panel] .meList{display:grid;margin:0;padding:0;list-style:none}
 #account[data-panel] .meList button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 4px;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;background:transparent;color:#fff;font:500 16px/1.3 Inter,Arial,sans-serif;text-align:left}
 #account[data-panel] .meList button::after,#account[data-panel] .mePw summary::after{content:"";flex:none;width:8px;height:8px;border:solid #9ea2c6;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#account[data-panel] .meBill{margin:0!important;padding:16px 4px!important;max-width:none!important;color:#d3d5ec!important;font:400 15px/1.5 Inter,Arial,sans-serif!important}
+#account[data-panel] #feedback a{color:#a4ecd9}
 #account[data-panel] .meList button:hover{color:#a4ecd9;background:transparent}
 #account[data-panel] .meList .mpOut{color:#ffab81}
 #account[data-panel] .meList .mpOut:hover{color:#ffc6a6}
@@ -1766,6 +1768,7 @@ function accountUI(action='login',email=''){
   row.innerHTML='<div><b>'+planName(p)+'</b><p class=meDim>'+where[p][L]+', '+PLAN_PRICE[p]+' '+T('month')+'</p></div>'
   const b=btn(row,T('choose')+planName(p),()=>submit('checkout',{plan:p},b));b.className='acGo';$('meMain').append(row)
  }
+ if(!me.active&&me.customer)for(const l of lists)btn(l,['Betaling og kvitteringer','Betalning och kvitton','Betaling og kvitteringer','Payment and receipts','Maksu ja kuitit'][L],()=>submit('portal'))
  for(const l of d.querySelectorAll('.meOut'))btn(l,T('out'),()=>submit('logout')).className='mpOut'
  for(const form of d.querySelectorAll('.mePw form')){wire(form);form.onsubmit=e=>{e.preventDefault();submit('password',Object.fromEntries(new FormData(form)),form.querySelector('.acGo'))}}
 }
@@ -1878,7 +1881,21 @@ function memberDash(d,submit,lists){
  const keys=Object.keys(notes)
  if(keys.length){s=add(T('Notater','Anteckningar','Noter','Notes','Muistiinpanot'),'<div class=meNotes></div>');for(const t of keys)btn(s.lastChild,t,go(()=>{terminal(t);noteUI()}))}
  for(const l of lists){
-  if(me.customer)btn(l,T('Administrer abonnement','Hantera abonnemang','Administrer abonnement','Manage subscription','Hallinnoi tilausta'),()=>submit('portal'))
+  const b=me.billing
+  if(b){
+   const day=b.date?new Date(b.date*1000).toLocaleDateString(gLoc(),{day:'numeric',month:'long',year:'numeric'}):''
+   const p=document.createElement('p');p.className='meBill'
+   p.textContent=b.ending
+    ?T('Abonnementet er sagt opp.','Abonnemanget är uppsagt.','Abonnementet er opsagt.','Your subscription is cancelled.','Tilaus on irtisanottu.')+(day?' '+T('Du har tilgang til ','Du har åtkomst till ','Du har adgang til ','You have access until ','Käyttöoikeus päättyy ')+day+'.':'')
+    :planName(b.plan)+', '+PLAN_PRICE[b.plan]+' '+T('kr per måned.','NOK per månad.','NOK pr. måned.','NOK per month.','NOK kuukaudessa.')+(day?' '+T('Fornyes ','Förnyas ','Fornyes ','Renews ','Uusiutuu ')+day+'.':'')
+   l.append(p)
+  }
+  if(b?.ending)btn(l,T('Behold abonnementet','Behåll abonnemanget','Behold abonnementet','Keep subscription','Jatka tilausta'),()=>submit('portal'))
+  if(me.customer)btn(l,T('Betaling og kvitteringer','Betalning och kvitton','Betaling og kvitteringer','Payment and receipts','Maksu ja kuitit'),()=>submit('portal'))
+  if(b&&!b.ending)btn(l,T('Avslutt abonnementet','Avsluta abonnemanget','Opsig abonnementet','Cancel subscription','Irtisano tilaus'),async()=>{
+   try{await syncQueue;const r=await api('portal',{cancel:true});if(!r.url)throw Error();location.assign(r.url)}
+   catch{const f=$('feedback');f.textContent=T('Abonnementet er ikke avsluttet. Prøv igjen, eller skriv til oss: ','Abonnemanget är inte avslutat. Försök igen, eller skriv till oss: ','Abonnementet er ikke opsagt. Prøv igen, eller skriv til os: ','Your subscription is not cancelled. Try again, or write to us: ','Tilausta ei ole irtisanottu. Yritä uudelleen tai kirjoita meille: ');const a=document.createElement('a');a.href='https://trendfyr.no/kontakt/';a.textContent='trendfyr.no/kontakt';f.append(a);f.scrollIntoView({block:'center'})}
+  })
   btn(l,me.plan==='ultra'?T('Eksporter data','Exportera data','Eksportér data','Export data','Vie tiedot'):T('Eksport følger med Ultra','Export ingår i Ultra','Eksport følger med Ultra','Export is included in Ultra','Vienti sisältyy Ultraan'),exportData)
  }
 }

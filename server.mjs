@@ -30,6 +30,13 @@ async function accessPlan(user){
  if(!selling||!user.customer)return null
  return planFor(await subscriptions(user.customer))
 }
+// The subscription behind the customer's plan, with the date it renews or ends.
+async function billing(customer){
+ const list=await subscriptions(customer),plan=planFor(list),sub=plan&&list.find(x=>planFor([x])===plan)
+ if(!sub)return null
+ const period=sub.items?.data?.[0]?.current_period_end??sub.current_period_end??null
+ return {id:sub.id,plan,ending:!!(sub.cancel_at||sub.cancel_at_period_end),date:sub.cancel_at||period}
+}
 const subscriptions=async customer=>(await stripe('subscriptions?customer='+encodeURIComponent(customer)+'&status=active&limit=100')).data
 // Only the production deployment may reach the database. Preview deployments run without one.
 const databaseAllowed=!process.env.VERCEL_ENV||process.env.VERCEL_ENV==='production'
@@ -184,16 +191,25 @@ export default async function handler(req,res){
  }
  const profile=action!=='session'||!active||!planAllows(plan,region)?null:region==='no'?await get('SELECT rev,data FROM profiles WHERE email=?',email):await get('SELECT rev,data FROM market_profiles WHERE email=? AND market=?',email,region)
  if(action==='session'&&!active)return send(200,{email,active:false,selling,live:stripeMode==='live',customer:!!customer,data:[[],{},{}],rev:0})
- if(action==='session')return send(200,{email,rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,plan,markets:PLANS[plan].markets,complimentary:complimentary(user),selling,live:stripeMode==='live',customer:!!customer&&selling})
+ const paid=action==='session'&&selling&&customer?await billing(customer).catch(()=>null):null
+ if(action==='session')return send(200,{email,billing:paid&&{plan:paid.plan,ending:paid.ending,date:paid.date},rev:profile?.rev||0,data:profile?JSON.parse(profile.data):[[],{},{}],active,plan,markets:PLANS[plan].markets,complimentary:complimentary(user),selling,live:stripeMode==='live',customer:!!customer&&selling})
  if(!selling)return fail('Betaling er stengt.')
  if(action==='portal'&&customer){
+ const back=origin+'/?account'
+ // Straight to Stripe's cancellation page. Never fall back to the ordinary portal here: the customer must not think it worked.
+ if(JSON.parse(body).cancel===true){
+ const sub=await billing(customer)
+ if(!sub)return fail('Fant ikke noe aktivt abonnement.')
+ const result=await stripe('billing_portal/sessions',{customer,return_url:back,'flow_data[type]':'subscription_cancel','flow_data[subscription_cancel][subscription]':sub.id,'flow_data[after_completion][type]':'redirect','flow_data[after_completion][redirect][return_url]':back})
+ return send(200,{url:result.url})
+ }
  // Go straight to the plan change when plan switching is enabled in the Stripe portal, otherwise open the ordinary portal.
  let result=null
  if(active&&JSON.parse(body).change===true){
  const sub=(await subscriptions(customer)).find(x=>planFor([x]))
- if(sub)try{result=await stripe('billing_portal/sessions',{customer,return_url:origin,'flow_data[type]':'subscription_update','flow_data[subscription_update][subscription]':sub.id})}catch{result=null}
+ if(sub)try{result=await stripe('billing_portal/sessions',{customer,return_url:back,'flow_data[type]':'subscription_update','flow_data[subscription_update][subscription]':sub.id})}catch{result=null}
  }
- result??=await stripe('billing_portal/sessions',{customer,return_url:origin})
+ result??=await stripe('billing_portal/sessions',{customer,return_url:back})
  return send(200,{url:result.url})
  }
  if(action==='checkout'&&!active){
