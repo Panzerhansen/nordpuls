@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {siteFooter,siteFooterCSS,buildInfoPages} from './info-pages.mjs'
+import {soonHTML,soonCSS,soonJS} from './coming-soon.mjs'
 const s=readFileSync('index.html','utf8')
 // Innlogging, ny konto og kjøp på app.trendfyr.no er satt på pause til databasen har mer kapasitet.
 // Sett til false for å åpne igjen.
@@ -9,7 +10,7 @@ function part(start,end){
  if(i<0||j<0)throw Error('Missing public template '+start)
  return s.slice(i,j)
 }
-const html=part('<!doctype html>','<div id=features>')+'<div hidden id=features></div></section><dialog id=account></dialog>'
+const html=part('<!doctype html>','<div id=features>')+(LOGIN_PAUSED?'<style>'+soonCSS+'</style>'+soonHTML:'')+'<div hidden id=features></div></section><dialog id=account></dialog>'
 const marketIds=Object.keys(JSON.parse(part('const markets=',';/*endmarkets*/').slice('const markets='.length)))
 const js=[
 `const $=id=>document.getElementById(id),params=new URLSearchParams(location.search)
@@ -39,12 +40,11 @@ part('async function api(','async function session('),
 }`,
 part('function accountUI(','function openRoute(').replace(/ if\(me.active\)\{[\s\S]*? btn\(controls,'Logg ut'/," btn(controls,'Logg ut'").replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
 `const loginPaused=${LOGIN_PAUSED}
+${LOGIN_PAUSED?soonJS:''}
 function pausedScreen(){
- document.body.classList.add('locked')
- for(const id of ['hero','features','login','register','gateAction','gLead','gateMessage'])$(id).hidden=true
- $('gate').classList?.toggle('gPlain',true)
- $('gH1').textContent='Åpner snart for salg'
- $('landing').hidden=false;$('gate').hidden=false
+ document.body.classList.add('locked');document.body.classList.add('soon')
+ for(const id of ['hero','features','login','gate'])$(id).hidden=true
+ $('landing').hidden=false;$('soon').hidden=false;soonScene()
 }
 if(demoHost){document.body.classList.add('demo');front()}
 else if(loginPaused)pausedScreen()

@@ -9,15 +9,15 @@ import vm from 'node:vm'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const work=mkdtempSync(join(tmpdir(),'trendfyr-public-'))
-let js,pausedJs
+let js,pausedJs,pausedHtml
 try{
- for(const file of ['build.mjs','index.html','info-pages.mjs'])copyFileSync(join(root,file),join(work,file))
+ for(const file of ['build.mjs','index.html','info-pages.mjs','coming-soon.mjs'])copyFileSync(join(root,file),join(work,file))
  const build=LOGIN_PAUSED=>{
   execFileSync(process.execPath,['build.mjs'],{cwd:work,env:{...process.env,LOGIN_PAUSED}})
   const html=readFileSync(join(work,'public/index.html'),'utf8')
   return html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'))
  }
- js=build('0');pausedJs=build('1')
+ js=build('0');pausedJs=build('1');pausedHtml=readFileSync(join(work,'public/index.html'),'utf8')
 }finally{rmSync(work,{recursive:true,force:true})}
 async function open(search,session,code=js){
  const elements=new Map(),requests=[],redirects=[]
@@ -70,7 +70,8 @@ test('paused login shows only the coming soon message and never contacts the bac
   const r=await open(query,()=>{throw Error('must not be called')},pausedJs)
   assert.equal(r.requests.length,0)
   assert.deepEqual(r.redirects,[])
-  assert.equal(r.elements.get('gH1').textContent,'Åpner snart for salg')
-  for(const id of ['login','register','gateAction'])assert.equal(r.elements.get(id).hidden,true)
+  assert.equal(r.elements.get('soon').hidden,false)
+  for(const id of ['login','gate'])assert.equal(r.elements.get(id).hidden,true)
  }
+ assert.ok(pausedHtml.includes('<h1>Åpner snart for salg</h1>'))
 })
