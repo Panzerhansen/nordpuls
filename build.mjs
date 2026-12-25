@@ -51,7 +51,8 @@ if(demoHost){document.body.classList.add('demo');front()}
 else if(loginPaused)pausedScreen()
 else{
  lockScreen('Henter kontoen din …')
- session().then(()=>{
+ if(typeof tfReset!=='undefined'&&tfReset){enabled=true;me={};accountUI('reset')}
+ else session().then(()=>{
  if(!enabled||me.active)return
  if(params.get('checkout')==='1'&&buyPlan()&&!me.email)accountUI('signup')
  else if(params.has('account'))accountUI()

@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs'
 import {makeBookHandler} from './ebook.mjs'
 import {siteFooter,siteFooterCSS} from './info-pages.mjs'
 import {schema as marketSchema,knownMarket,refreshMarket,readPrices,sourceConfigured,readDemo,readScores} from './market-data.mjs'
+import {mailReady,sendReset} from './reset-mail.mjs'
 import {PLANS,planFor,planAllows} from './plans.mjs'
 process.umask(0o077)
 const {PORT=8713}=process.env
@@ -42,7 +43,7 @@ const subscriptions=async customer=>(await stripe('subscriptions?customer='+enco
 const databaseAllowed=!process.env.VERCEL_ENV||process.env.VERCEL_ENV==='production'
 const databaseUrl=databaseAllowed?process.env.DATABASE_URL||process.env.TRENDFYR_DATABASE_URL:undefined
 async function storage(){
- const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market)); '+marketSchema
+ const schema='CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,salt TEXT,hash BYTEA,customer TEXT UNIQUE); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires BIGINT); CREATE TABLE IF NOT EXISTS resets(token TEXT PRIMARY KEY,email TEXT NOT NULL,created BIGINT NOT NULL,expires BIGINT NOT NULL); CREATE TABLE IF NOT EXISTS profiles(email TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL); CREATE TABLE IF NOT EXISTS market_profiles(email TEXT NOT NULL,market TEXT NOT NULL,rev INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(email,market)); '+marketSchema
  if(databaseUrl){
  const {Pool}=await import('pg')
  const pool=new Pool({connectionString:databaseUrl,max:3,connectionTimeoutMillis:5000})
@@ -144,6 +145,43 @@ export default async function handler(req,res){
  const ip=process.env.VERCEL?req.headers['x-real-ip']:req.socket.remoteAddress
  attempts.set(ip,(attempts.get(ip)||0)+1)
  if(attempts.get(ip)>40)return send(429,{error:'Vent ett minutt.'})
+ async function start(email){
+ const id=rand()
+ await run('DELETE FROM sessions WHERE token=?',token)
+ await run('INSERT INTO sessions VALUES(?,?,?)',digest(id),email,Date.now()+86400000)
+ cookie(id,86400);return send(200,{})
+ }
+ // Forgotten password. The answer and its timing are the same whether or not the account exists.
+ if(action==='forgot'){
+ const email=String(addr||'').trim().toLowerCase()
+ if(!email||email.length>254||!/^\S+@\S+\.\S+$/.test(email))return fail('Bruk en gyldig e-postadresse.')
+ if(!mailReady())return send(503,{error:'E-post er ikke satt opp.'})
+ const work=async()=>{
+ const now=Date.now()
+ await run('DELETE FROM resets WHERE expires<=?',now)
+ if(!await get('SELECT email FROM users WHERE email=?',email))return
+ if(await get('SELECT token FROM resets WHERE email=? AND created>?',email,now-120000))return
+ const secret=rand()
+ await run('INSERT INTO resets VALUES(?,?,?,?)',digest(secret),email,now,now+3600000)
+ try{await sendReset(email,origin+'/#reset='+secret,JSON.parse(body).lang)}
+ catch(e){console.error('Reset mail failed:',e.message);await run('DELETE FROM resets WHERE token=?',digest(secret))}
+ }
+ await Promise.all([work(),new Promise(r=>setTimeout(r,1500))])
+ return send(200,{})
+ }
+ if(action==='reset'){
+ const secret=JSON.parse(body).token,old='Lenken er brukt eller utløpt.'
+ if(typeof secret!=='string'||!/^[a-f0-9]{64}$/.test(secret))return fail(old)
+ if(typeof password!=='string'||password.length<12||password.length>128)return fail('Bruk 12–128 tegn i passordet.')
+ const row=await get('SELECT email FROM resets WHERE token=? AND expires>?',digest(secret),Date.now())
+ if(!row)return fail(old)
+ const salt=rand(),hash=await derive(password,salt)
+ if(!await run('DELETE FROM resets WHERE token=?',digest(secret)))return fail(old)
+ await run('UPDATE users SET salt=?,hash=? WHERE email=?',salt,hash,row.email)
+ await run('DELETE FROM resets WHERE email=?',row.email)
+ await run('DELETE FROM sessions WHERE email=?',row.email)
+ return start(row.email)
+ }
  if(['login','signup','password'].includes(action)){
  const change=action==='password',email=change?user?.email:String(addr||'').trim().toLowerCase()
  if(!email||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||password.length<12||password.length>128)return fail('Bruk gyldig e-post og 12–128 tegn i passordet.')
@@ -161,12 +199,10 @@ export default async function handler(req,res){
  if(change){
  await run('UPDATE users SET salt=?,hash=? WHERE email=?',salt,fresh,email)
  await run('DELETE FROM sessions WHERE email=?',email)
+ await run('DELETE FROM resets WHERE email=?',email)
  }
  }
- const id=rand()
- await run('DELETE FROM sessions WHERE token=?',token)
- await run('INSERT INTO sessions VALUES(?,?,?)',digest(id),email,Date.now()+86400000)
- cookie(id,86400);return send(200,{})
+ return start(email)
  }
  if(!user)return fail('Logg inn først.')
  const {email,customer}=user
