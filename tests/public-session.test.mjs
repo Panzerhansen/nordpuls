@@ -9,14 +9,17 @@ import vm from 'node:vm'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const work=mkdtempSync(join(tmpdir(),'trendfyr-public-'))
-let js
+let js,pausedJs
 try{
  for(const file of ['build.mjs','index.html','info-pages.mjs'])copyFileSync(join(root,file),join(work,file))
- execFileSync(process.execPath,['build.mjs'],{cwd:work})
- const html=readFileSync(join(work,'public/index.html'),'utf8')
- js=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'))
+ const build=LOGIN_PAUSED=>{
+  execFileSync(process.execPath,['build.mjs'],{cwd:work,env:{...process.env,LOGIN_PAUSED}})
+  const html=readFileSync(join(work,'public/index.html'),'utf8')
+  return html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'))
+ }
+ js=build('0');pausedJs=build('1')
 }finally{rmSync(work,{recursive:true,force:true})}
-async function open(search,session){
+async function open(search,session,code=js){
  const elements=new Map(),requests=[],redirects=[]
  const el=id=>{
   if(!elements.has(id))elements.set(id,{hidden:false,textContent:'',close(){}})
@@ -32,7 +35,7 @@ async function open(search,session){
    return {ok:true,headers:{get:()=> 'application/json'},json:async()=>data}
   }
  }
- vm.runInNewContext(js,context)
+ vm.runInNewContext(code,context)
  await new Promise(setImmediate)
  return {elements,requests,redirects}
 }
@@ -61,4 +64,13 @@ test('session error keeps protected member area locked and restores retry',async
  await r.elements.get('gateAction').onclick()
  assert.equal(r.requests.length,2)
  assert.equal(r.elements.get('gateAction').textContent,'Logg inn')
+})
+test('paused login shows only the coming soon message and never contacts the backend',async()=>{
+ for(const query of ['','?account','?checkout=1&plan=premium']){
+  const r=await open(query,()=>{throw Error('must not be called')},pausedJs)
+  assert.equal(r.requests.length,0)
+  assert.deepEqual(r.redirects,[])
+  assert.equal(r.elements.get('gH1').textContent,'Åpner snart for salg')
+  for(const id of ['login','register','gateAction'])assert.equal(r.elements.get(id).hidden,true)
+ }
 })

@@ -1,6 +1,9 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {siteFooter,siteFooterCSS,buildInfoPages} from './info-pages.mjs'
 const s=readFileSync('index.html','utf8')
+// Innlogging, ny konto og kjøp på app.trendfyr.no er satt på pause til databasen har mer kapasitet.
+// Sett til false for å åpne igjen.
+const LOGIN_PAUSED=process.env.LOGIN_PAUSED?process.env.LOGIN_PAUSED==='1':true
 function part(start,end){
  const i=s.indexOf(start),j=s.indexOf(end,i+1)
  if(i<0||j<0)throw Error('Missing public template '+start)
@@ -35,7 +38,16 @@ part('async function api(','async function session('),
  }catch{enabled=false;me=null;lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
 }`,
 part('function accountUI(','function openRoute(').replace(/ if\(me.active\)\{[\s\S]*? btn\(controls,'Logg ut'/," btn(controls,'Logg ut'").replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
-`if(demoHost){document.body.classList.add('demo');front()}
+`const loginPaused=${LOGIN_PAUSED}
+function pausedScreen(){
+ document.body.classList.add('locked')
+ for(const id of ['hero','features','login','register','gateAction','gLead','gateMessage'])$(id).hidden=true
+ $('gate').classList?.toggle('gPlain',true)
+ $('gH1').textContent='Åpner snart for salg'
+ $('landing').hidden=false;$('gate').hidden=false
+}
+if(demoHost){document.body.classList.add('demo');front()}
+else if(loginPaused)pausedScreen()
 else{
  lockScreen('Henter kontoen din …')
  session().then(()=>{
