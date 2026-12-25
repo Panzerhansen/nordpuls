@@ -39,7 +39,7 @@ part('async function api(','async function session('),
  }else lockScreen(params.get('checkout')==='1'&&!buyPlan()?'Velg abonnementet som passer deg.':me.email?'Du trenger et aktivt abonnement for å bruke Trendfyr.':'Logg inn for å åpne Trendfyr.')
  }catch{enabled=false;me=null;lockScreen('Kunne ikke hente kontoen din. Prøv igjen.',true)}
 }`,
-part('function accountUI(','function openRoute(').replace(/ if\(me.active\)\{[\s\S]*? btn\(controls,'Logg ut'/," btn(controls,'Logg ut'").replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
+part('function accountUI(','function openRoute(').replace("await session();if(a===","await session();if(me?.active)return;if(a==="),
 `const loginPaused=${LOGIN_PAUSED}
 ${LOGIN_PAUSED?soonJS+'\n'+menuJS:''}
 function pausedScreen(){
