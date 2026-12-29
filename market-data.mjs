@@ -9,7 +9,8 @@ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
 const catalog=JSON.parse(html.slice(html.indexOf('const markets=')+14,html.indexOf(';/*endmarkets*/')))
 const markets=Object.fromEntries(Object.entries(catalog).map(([key,v])=>[key,{currency:v.cc,tickers:new Set(v.rows.map(r=>r[0]))}]))
 export const schema=`CREATE TABLE IF NOT EXISTS price_heads(market TEXT PRIMARY KEY,snapshot TEXT,asof TEXT,count INTEGER NOT NULL,checked BIGINT NOT NULL,failed INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS price_pages(snapshot TEXT NOT NULL,market TEXT NOT NULL,offset_num INTEGER NOT NULL,created BIGINT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,offset_num));`
+CREATE TABLE IF NOT EXISTS price_pages(snapshot TEXT NOT NULL,market TEXT NOT NULL,offset_num INTEGER NOT NULL,created BIGINT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,offset_num));
+CREATE TABLE IF NOT EXISTS price_summaries(snapshot TEXT NOT NULL,name TEXT NOT NULL,created BIGINT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(snapshot,name));`
 const HOUR=3600000, RETENTION=48*HOUR
 const inflight=new Map()
 export const knownMarket=m=>typeof m==='string'&&Object.hasOwn(markets,m)
@@ -24,8 +25,8 @@ export function validDate(d){
 }
 const osloDate=now=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
 const finitePositive=x=>Number.isFinite(x)&&x>0
-function scoreOf(bars,asof,med){
- const model=bars.at(-1)[0]===asof?modelAt(bars,med).model:null
+const scoreOf=(bars,asof,med)=>scoreFrom(bars.at(-1)[0]===asof?modelAt(bars,med).model:null)
+function scoreFrom(model){
  return {version:MODEL_VERSION,total:model?.c??null,parts:model?.parts?.map(v=>Math.round(v*10)/10)??null}
 }
 export function validatePage(file,market,offset,expectedDate,now=new Date()){
@@ -83,15 +84,72 @@ export async function collectSnapshot(market,{url,token,fetcher=fetch,now=new Da
  if(!asof||latestCount<seen.size*.85||previous?.asof&&asof<previous.asof||previous?.count&&seen.size<previous.count*.9)throw Error('Incomplete or older snapshot')
  // Relative strength needs the whole market, so final scores are set once all pages are in.
  const med=marketMedian63(pages.flatMap(({page})=>page.stocks.map(s=>s.bars)))
+ const summary=summarize(market,pages.flatMap(({page})=>page.stocks),asof,med)
  const prepared=pages.map(({offset,page})=>{
-  for(const stock of page.stocks)stock.score=scoreOf(stock.bars,asof,med)
   const data=JSON.stringify(page)
   if(Buffer.byteLength(data)>3950000)throw Error('Prepared page too large')
   totalBytes+=Buffer.byteLength(data)
   if(totalBytes>60000000)throw Error('Snapshot too large')
   return {offset,data}
  })
- return {asof,count:seen.size,pages:prepared}
+ return {asof,count:seen.size,pages:prepared,summary}
+}
+// Public endpoints read these small rows instead of the full price history, which is several MB per market.
+// Rows per snapshot: 't:TICKER' (score summary), 'demo:TICKER' (bars for the public demo) and 'meta'.
+// 'meta' is written last, so its presence means that the summary is complete.
+export const DEMO_TICKERS={no:['EQNR','DNB','NHY']}
+const TOP_MAX=50
+// Sets the final score on each listing and returns the summary rows, in one pass over the model.
+function summarize(market,stocks,asof,med){
+ const r=x=>Number.isFinite(x)?Math.round(x*1e4)/1e4:null,rows=[],ranked=[]
+ stocks.forEach((s,i)=>{
+  const b=s.bars,c=b.map(x=>x[3]),last=c.at(-1),avg=k=>c.length>=k?c.slice(-k).reduce((x,y)=>x+y,0)/k:null
+  const fresh=b.at(-1)[0]===asof,full=modelAt(b,med).model,m=b.length>=300?full:null
+  s.score=scoreFrom(fresh?full:null)
+  if(fresh&&Number.isFinite(s.score.total))ranked.push({t:s.t,n:s.n,score:s.score.total})
+  rows.push(['t:'+s.t,{i,stock:{t:s.t,n:s.n,day:b.at(-1)[0],close:last,change:c.length>1?r(100*(last/c.at(-2)-1)):null,sma50:r(avg(50)),sma200:r(avg(200)),
+   high52:Math.max(...b.slice(-252).map(x=>x[1])),low52:Math.min(...b.slice(-252).map(x=>x[2])),bars:b.length,
+   ret63:c.length>63?r(last/c.at(-64)-1):null,ret252:c.length>252?r(last/c.at(-253)-1):null,
+   score:s.score.total,version:s.score.version,
+   model:m&&{trend:m.trend,signal:m.sig,support:r(m.sup),resistance:r(m.res),rsi:r(m.rsi),atr:r(m.a),ann:r(m.ann),r2:r(m.r2),rs63:r(m.rs63),locked:m.locked,parts:m.parts.map(v=>Math.round(v*10)/10)}}}])
+  if(DEMO_TICKERS[market]?.includes(s.t))rows.push(['demo:'+s.t,{i,stock:{t:s.t,n:s.n,bars:b.slice(-800)}}])
+ })
+ ranked.sort((x,y)=>y.score-x.score)
+ const med63=[...med.keys()].sort().slice(-5).map(d=>[d,med.get(d)])
+ rows.push(['meta',{med63,top:ranked.slice(0,TOP_MAX)}])
+ return rows
+}
+async function storeSummary(db,snapshot,created,rows){
+ const insert=async part=>db.run('INSERT INTO price_summaries(snapshot,name,created,data) VALUES '+part.map(()=>'(?,?,?,?)').join(',')+' ON CONFLICT(snapshot,name) DO NOTHING',...part.flatMap(([name,data])=>[snapshot,name,created,JSON.stringify(data)]))
+ const listings=rows.slice(0,-1)
+ for(let i=0;i<listings.length;i+=100)await insert(listings.slice(i,i+100))
+ await insert(rows.slice(-1))
+}
+const summaryJobs=new Map()
+// Snapshots published before summaries existed get theirs on first use, with one full read.
+async function buildSummary(db,market,current){
+ const stocks=[]
+ for(let offset=0;offset<1000;offset+=50){
+  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
+  if(!page)break
+  const data=JSON.parse(page.data)
+  stocks.push(...data.stocks)
+  if(!data.more)break
+ }
+ const rows=summarize(market,stocks,current.asof,marketMedian63(stocks.map(s=>s.bars)))
+ await storeSummary(db,current.snapshot,Date.now(),rows)
+}
+async function summaryReader(db,market,current){
+ const read=async name=>{const row=await db.get('SELECT data FROM price_summaries WHERE snapshot=? AND name=?',current.snapshot,name);return row?JSON.parse(row.data):null}
+ let meta=await read('meta')
+ if(!meta){
+  const id=current.snapshot
+  if(!summaryJobs.has(id))summaryJobs.set(id,buildSummary(db,market,current).finally(()=>summaryJobs.delete(id)))
+  await summaryJobs.get(id)
+  meta=await read('meta')
+ }
+ const list=async names=>(await Promise.all(names.map(read))).filter(Boolean).sort((a,b)=>a.i-b.i).map(x=>x.stock)
+ return {meta,list}
 }
 const head=(db,market)=>db.get('SELECT * FROM price_heads WHERE market=?',market)
 async function refresh(db,market,force){
@@ -101,12 +159,15 @@ async function refresh(db,market,force){
   const result=await collectSnapshot(market,useYahoo(market)?{url:'https://yahoo.trendfyr.invalid/eod',fetcher:yahooPageFetcher(market),previous}:{url:process.env.TRENDFYR_EOD_URL,token:process.env.TRENDFYR_EOD_TOKEN,previous})
   const snapshot=randomUUID()
   for(const page of result.pages)await db.run('INSERT INTO price_pages(snapshot,market,offset_num,created,data) VALUES(?,?,?,?,?)',snapshot,market,page.offset,started,page.data)
+  // A missing summary is rebuilt on first use, so it must never stop a price update.
+  try{await storeSummary(db,snapshot,started,result.summary)}catch{/* rebuilt by summaryReader */}
   // Publish only once all pages are stored. Concurrent refreshes cannot roll dates back.
   await db.run(`INSERT INTO price_heads(market,snapshot,asof,count,checked,failed) VALUES(?,?,?,?,?,0)
    ON CONFLICT(market) DO UPDATE SET snapshot=excluded.snapshot,asof=excluded.asof,count=excluded.count,checked=excluded.checked,failed=0
    WHERE (price_heads.asof IS NULL OR excluded.asof>=price_heads.asof) AND excluded.checked>=price_heads.checked AND excluded.count>=price_heads.count*0.9`,market,snapshot,result.asof,result.count,started)
   // Keep older immutable pages briefly for readers paging through the previous version.
-  try{await db.run('DELETE FROM price_pages WHERE created<? AND snapshot NOT IN (SELECT snapshot FROM price_heads WHERE snapshot IS NOT NULL)',started-RETENTION)}catch{/* retry on the next refresh */}
+  try{await db.run('DELETE FROM price_pages WHERE created<? AND snapshot NOT IN (SELECT snapshot FROM price_heads WHERE snapshot IS NOT NULL)',started-RETENTION)
+   await db.run('DELETE FROM price_summaries WHERE created<? AND snapshot NOT IN (SELECT snapshot FROM price_heads WHERE snapshot IS NOT NULL)',started-RETENTION)}catch{/* retry on the next refresh */}
  }catch{
   // Never replace a valid snapshot with an incomplete or failed response.
   await db.run(`INSERT INTO price_heads(market,snapshot,asof,count,checked,failed) VALUES(?,NULL,NULL,0,?,1)
@@ -138,51 +199,22 @@ export async function readPrices(db,{market,offset=0,asof,snapshot}){
 }
 
 // Public demo: a few listings from the latest published snapshot, with the market median needed for relative strength.
-export async function readDemo(db,market,tickers){
+export async function readDemo(db,market){
  if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
  const current=await head(db,market)
  if(!current?.snapshot)return {configured:true,unavailable:true}
- const stocks=[],all=[]
- for(let offset=0;offset<1000;offset+=50){
-  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
-  if(!page)break
-  const data=JSON.parse(page.data)
-  for(const s of data.stocks){all.push(s.bars);if(tickers.includes(s.t))stocks.push({t:s.t,n:s.n,bars:s.bars.slice(-800)})}
-  if(!data.more)break
- }
- const med=marketMedian63(all),dates=[...med.keys()].sort().slice(-5)
- return {configured:true,market,asof:current.asof,med63:dates.map(d=>[d,med.get(d)]),stocks}
+ const {meta,list}=await summaryReader(db,market,current)
+ return {configured:true,market,asof:current.asof,med63:meta.med63,stocks:await list((DEMO_TICKERS[market]||[]).map(t=>'demo:'+t))}
 }
 
 // Public score for a few listings, used by the article pages on trendfyr.no. Only the latest
 // published score, the model's levels and a short price summary are returned, never the price history.
-// With top=N the N highest scored listings of the market are added as a short list.
+// With top=N (at most 50) the N highest scored listings of the market are added as a short list.
 export async function readScores(db,market,tickers,{top=0}={}){
  if(!knownMarket(market)||!sourceConfigured(market))return {configured:false}
  const current=await head(db,market)
  if(!current?.snapshot)return {configured:true,unavailable:true}
- const want=new Set(tickers.filter(t=>markets[market].tickers.has(t))),found=[],all=[],ranked=[]
- for(let offset=0;offset<1000;offset+=50){
-  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',current.snapshot,market,offset)
-  if(!page)break
-  const data=JSON.parse(page.data)
-  for(const s of data.stocks){
-   all.push(s.bars)
-   if(want.has(s.t))found.push(s)
-   if(top&&Number.isFinite(s.score?.total)&&s.bars.at(-1)[0]===current.asof)ranked.push({t:s.t,n:s.n,score:s.score.total})
-  }
-  if(!data.more)break
- }
- const med=marketMedian63(all),r=x=>Number.isFinite(x)?Math.round(x*1e4)/1e4:null
- const stocks=found.map(s=>{
-  const b=s.bars,c=b.map(x=>x[3]),last=c.at(-1),avg=k=>c.length>=k?c.slice(-k).reduce((x,y)=>x+y,0)/k:null
-  const m=b.length>=300?modelAt(b,med).model:null
-  return {t:s.t,n:s.n,day:b.at(-1)[0],close:last,change:c.length>1?r(100*(last/c.at(-2)-1)):null,sma50:r(avg(50)),sma200:r(avg(200)),
-   high52:Math.max(...b.slice(-252).map(x=>x[1])),low52:Math.min(...b.slice(-252).map(x=>x[2])),bars:b.length,
-   ret63:c.length>63?r(last/c.at(-64)-1):null,ret252:c.length>252?r(last/c.at(-253)-1):null,
-   score:s.score?.total??null,version:s.score?.version??null,
-   model:m&&{trend:m.trend,signal:m.sig,support:r(m.sup),resistance:r(m.res),rsi:r(m.rsi),atr:r(m.a),ann:r(m.ann),r2:r(m.r2),rs63:r(m.rs63),locked:m.locked,parts:m.parts.map(v=>Math.round(v*10)/10)}}
- })
- ranked.sort((x,y)=>y.score-x.score)
- return {configured:true,market,currency:markets[market].currency,asof:current.asof,stocks,...(top?{top:ranked.slice(0,top)}:{})}
+ const {meta,list}=await summaryReader(db,market,current)
+ const stocks=await list([...new Set(tickers)].filter(t=>markets[market].tickers.has(t)).map(t=>'t:'+t))
+ return {configured:true,market,currency:markets[market].currency,asof:current.asof,stocks,...(top?{top:meta.top.slice(0,top)}:{})}
 }

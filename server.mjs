@@ -98,7 +98,7 @@ export default async function handler(req,res){
  }
  if(req.method==='GET'&&url.pathname==='/api/demo'){
   const db=await (pending??=storage().catch(e=>{pending=null;throw e}))
-  const data=await readDemo(db,'no',['EQNR','DNB','NHY'])
+  const data=await readDemo(db,'no')
   res.setHeader('Cache-Control','public, s-maxage=1800, stale-while-revalidate=3600')
   res.setHeader('Access-Control-Allow-Origin','https://demo.trendfyr.no')
   return send(data.stocks?.length?200:503,data)
