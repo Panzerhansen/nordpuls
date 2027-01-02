@@ -209,10 +209,10 @@ export default async function handler(req,res){
  const plan=await accessPlan(user),active=!!plan
  if(action==='prices'){
  if(!active)return fail('Aktivt abonnement kreves.')
- const {market,offset=0,asof,snapshot}=JSON.parse(body)
+ const {market,offset=0,asof,snapshot,known}=JSON.parse(body)
  if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0)return fail('Ugyldig marked eller side')
  if(!planAllows(plan,market))return send(403,{error:'Markedet er ikke med i abonnementet ditt.'})
- return send(200,await readPrices({run,get},{market,offset,asof,snapshot}))
+ return send(200,await readPrices({run,get},{market,offset,asof,snapshot,known}))
  }
  if(action==='profile'){
  if(!active)return fail('Aktivt abonnement kreves.')

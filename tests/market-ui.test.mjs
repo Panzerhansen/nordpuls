@@ -72,8 +72,52 @@ test('A pending old-market price response cannot modify the newly selected marke
  const c={memberHost:true,me:{email:'fixture@example.invalid',active:true},autoFile:null,document:{hidden:false},region:'no',currency:'NOK',marketEpoch:0,db:[],latest:'',api:()=>new Promise(r=>resolve=r),tr:no=>no,$:()=>stamp,load:()=>{loaded=true},date:d=>d,stale:()=>false}
  vm.createContext(c);vm.runInContext(source,c)
  const job=vm.runInContext('updatePrices(true)',c)
+ while(!resolve)await new Promise(r=>setImmediate(r)) // the stored copy is read first
  c.marketEpoch=1;c.region='se';c.currency='SEK';stamp.textContent='Sweden'
  resolve({configured:true,market:'no',currency:'NOK',asof:'2025-12-15',snapshot:'old',stocks:[],more:false})
  await job
  assert.equal(loaded,false);assert.equal(stamp.textContent,'Sweden')
+})
+
+function feedFixture(server){
+ const source=piece('let feedBusy=false','let autoFile=null'),store=new Map(),loads=[],calls=[]
+ const c={memberHost:true,me:{email:'fixture@example.invalid',active:true},autoFile:null,document:{hidden:false},region:'no',currency:'NOK',marketEpoch:0,db:[],latest:'',moduleName:'',active:'',tr:no=>no,date:d=>d,stale:()=>false,
+  api:async(_a,p)=>{calls.push(JSON.parse(JSON.stringify(p)));return server(p)},
+  storeDB:async action=>action({get:k=>store.get(k),put:(v,k)=>{store.set(k,structuredClone(v))}}),
+  load:f=>{loads.push(f);c.db=f.stocks;c.latest=f.stocks[0].bars.at(-1)[0]}}
+ const stamp=el(),desk=el();desk.hidden=true
+ c.$=id=>id==='desk'?desk:stamp
+ vm.createContext(c);vm.runInContext(source,c)
+ return {c,store,loads,calls,stamp,update:(force=true)=>vm.runInContext('updatePrices('+force+')',c)}
+}
+const feedPage=(offset,snapshot='v1',asof='2026-12-30')=>({configured:true,market:'no',currency:'NOK',asof,snapshot,more:!offset,stocks:[{t:'S'+offset,n:'S',bars:[[asof,2,1,1.5,10]]}]})
+const feedServer=state=>p=>!p.offset&&p.known===state.version?{configured:true,unchanged:true,market:'no',currency:'NOK',asof:state.asof,snapshot:state.version}:feedPage(p.offset,state.version,state.asof)
+test('Prices are downloaded once and reused until the version changes',async()=>{
+ const state={version:'v1',asof:'2026-12-30'},a=feedFixture(feedServer(state))
+ await a.update()
+ assert.equal(a.calls.length,2);assert.equal(a.loads.length,1)
+ await a.update()
+ assert.equal(a.calls.length,3);assert.equal(a.calls[2].known,'v1');assert.equal(a.loads.length,1)
+ // Reopening the app: one short confirmation, then the stored copy.
+ const b=feedFixture(feedServer(state));for(const [k,v] of a.store)b.store.set(k,v)
+ await b.update(false)
+ assert.equal(b.calls.length,1);assert.equal(b.loads[0].stocks.length,2);assert.match(b.stamp.textContent,/2026-12-30/)
+ // New prices: a full download that replaces the stored copy.
+ state.version='v2';state.asof='2026-12-31';await b.update()
+ assert.equal(b.calls.length,3);assert.equal(b.c.latest,'2026-12-31');assert.equal(b.store.get('feed:no').snapshot,'v2')
+})
+test('A stored copy is never shown without confirmation from the server',async()=>{
+ for(const server of [()=>{throw Error('no access')},()=>({configured:true,unchanged:true,market:'no',currency:'NOK',asof:'2026-12-30',snapshot:'other'}),()=>({configured:true,unchanged:true,market:'se',currency:'SEK',asof:'2026-12-30',snapshot:'v1'})]){
+  const x=feedFixture(server);x.store.set('feed:no',{snapshot:'v1',stocks:feedPage(0).stocks})
+  await x.update();assert.equal(x.loads.length,0)
+ }
+})
+test('Blocked or damaged storage and a changed view fall back to a full download',async()=>{
+ const state={version:'v1',asof:'2026-12-30'},x=feedFixture(feedServer(state))
+ x.c.storeDB=async()=>{throw Error('blocked')}
+ await x.update();assert.equal(x.loads.length,1);assert.equal(x.calls.length,2)
+ const y=feedFixture(feedServer(state));y.store.set('feed:no',{snapshot:'v1',stocks:[]})
+ await y.update();assert.equal(y.loads[0].stocks.length,2)
+ y.c.latest='2026-12-01';await y.update()
+ assert.equal(y.loads.length,2);assert.equal(y.loads[1].stocks.length,2)
 })
