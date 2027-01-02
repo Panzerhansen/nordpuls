@@ -1,6 +1,6 @@
 // Licensed EOD adapter. All pages are validated before publishing a snapshot.
 // No provider data is bundled with the application.
-import {randomUUID} from 'node:crypto'
+import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {modelAt,marketMedian63,MODEL_VERSION} from './model-core.mjs'
 import {yahooEnabled,yahooMarket,yahooPageFetcher} from './yahoo-source.mjs'
@@ -152,13 +152,19 @@ async function summaryReader(db,market,current){
  return {meta,list}
 }
 const head=(db,market)=>db.get('SELECT * FROM price_heads WHERE market=?',market)
+// The version follows from the content, so a refresh with the same prices keeps the version members already have.
+const versionOf=pages=>{const h=createHash('sha256');for(const p of pages)h.update(p.offset+':'+p.data+'\n');return h.digest('hex').slice(0,32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}
 async function refresh(db,market,force){
  const started=Date.now(),previous=await head(db,market)
  if(!force&&previous&&started-Number(previous.checked)<HOUR)return previous
  try{
   const result=await collectSnapshot(market,useYahoo(market)?{url:'https://yahoo.trendfyr.invalid/eod',fetcher:yahooPageFetcher(market),previous}:{url:process.env.TRENDFYR_EOD_URL,token:process.env.TRENDFYR_EOD_TOKEN,previous})
-  const snapshot=randomUUID()
-  for(const page of result.pages)await db.run('INSERT INTO price_pages(snapshot,market,offset_num,created,data) VALUES(?,?,?,?,?)',snapshot,market,page.offset,started,page.data)
+  const snapshot=versionOf(result.pages)
+  if(snapshot===previous?.snapshot){
+   await db.run('UPDATE price_heads SET checked=?,failed=0 WHERE market=? AND snapshot=? AND checked<=?',started,market,snapshot,started)
+   return head(db,market)
+  }
+  for(const page of result.pages)await db.run('INSERT INTO price_pages(snapshot,market,offset_num,created,data) VALUES(?,?,?,?,?) ON CONFLICT(snapshot,offset_num) DO UPDATE SET created=excluded.created',snapshot,market,page.offset,started,page.data)
   // A missing summary is rebuilt on first use, so it must never stop a price update.
   try{await storeSummary(db,snapshot,started,result.summary)}catch{/* rebuilt by summaryReader */}
   // Publish only once all pages are stored. Concurrent refreshes cannot roll dates back.
@@ -183,13 +189,15 @@ export async function refreshMarket(db,market,force=false){
  inflight.set(market,job)
  return job
 }
-export async function readPrices(db,{market,offset=0,asof,snapshot}){
+export async function readPrices(db,{market,offset=0,asof,snapshot,known}){
  if(!knownMarket(market)||!Number.isInteger(offset)||offset<0||offset>=1000||offset%50!==0||offset&&(!validDate(asof)||typeof snapshot!=='string'||!/^[a-f0-9-]{36}$/.test(snapshot)))throw Error('Invalid price request')
  if(!sourceConfigured(market))return {configured:false}
  // The Yahoo test source is refreshed by the daily cron. Readers only trigger a fetch when no snapshot exists yet.
  const stored=offset||useYahoo(market)?await head(db,market):null
  const current=offset||stored?.snapshot?stored:await refreshMarket(db,market)
  if(!current?.snapshot){if(offset)throw Error('Snapshot unavailable');return {configured:true,unavailable:true}}
+ // A member who already has this version gets a short confirmation instead of the first page.
+ if(!offset&&known===current.snapshot)return {configured:true,unchanged:true,market,currency:markets[market].currency,asof:current.asof,snapshot:current.snapshot,refreshFailed:!!current.failed}
  const version=offset?snapshot:current.snapshot
  const page=await db.get('SELECT data FROM price_pages WHERE snapshot=? AND market=? AND offset_num=?',version,market,offset)
  if(!page)throw Error('Snapshot page no longer available')

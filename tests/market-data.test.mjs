@@ -99,8 +99,14 @@ test('Published versions are atomic, shared, pinned during paging and retained a
   assert.ok(demo.med63.length>0&&demo.stocks[0].bars.length<=800)
   assert.equal(p0.stocks.length,50)
   assert.equal(p0.more,true)
+  // Members who have the current version get no price data, all others get the first page.
+  assert.deepEqual(await readPrices(storage,{market:'no',known:p0.snapshot}),{configured:true,unchanged:true,market:'no',currency:'NOK',asof:end,snapshot:p0.snapshot,refreshFailed:false})
+  for(const known of ['other',null,{},undefined])assert.equal((await readPrices(storage,{market:'no',known})).stocks.length,50)
+  // A refresh with identical prices keeps the version.
+  assert.equal((await refreshMarket(storage,'no',true)).snapshot,p0.snapshot)
   revision=1;last=next
   await refreshMarket(storage,'no',true)
+  assert.equal((await readPrices(storage,{market:'no',known:p0.snapshot})).unchanged,undefined)
   const newer=await readPrices(storage,{market:'no'})
   assert.equal(newer.asof,next)
   assert.notEqual(newer.snapshot,p0.snapshot)

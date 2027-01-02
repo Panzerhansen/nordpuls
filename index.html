@@ -815,6 +815,11 @@ for(let z of pattern(b))el('p',z.name+' · '+date(x.day)+' · Brudd '+num(z.neck
  el('hr','');btn(div,'Metode',info)
 }
 let feedBusy=false,feedLast=0,feedVersion=null
+// The last confirmed prices are kept in the browser, so they are downloaded again only when they have changed.
+// A stored copy is never shown before the server has confirmed both the access and the version.
+async function readFeed(code){try{const x=await storeDB(s=>s.get('feed:'+code));return typeof x?.snapshot==='string'&&Array.isArray(x.stocks)&&x.stocks.length?x:null}catch{return null}}
+function keepFeed(code,snapshot,stocks){storeDB(s=>s.put({snapshot,stocks},'feed:'+code)).catch(()=>{/* no storage: download next time */})}
+function dropFeeds(){storeDB(s=>s.delete(IDBKeyRange.bound('feed:','feed:\uffff'))).catch(()=>{})}
 async function updatePrices(force=false){
  if(!memberHost||!me?.active||autoFile||document.hidden||feedBusy||!force&&Date.now()-feedLast<3600000)return
  feedBusy=true;feedLast=Date.now()
@@ -823,14 +828,23 @@ async function updatePrices(force=false){
  try{
  message('Sjekker kurskilden …','Kontrollerar kurskällan …','Kontrollerer kurskilden …','Checking data source …','Tarkistetaan kurssilähdettä …')
  let file={market:region,currency,stocks:[]},asof,snapshot,failed=false
+ const shown=db.length?feedVersion:null,saved=shown?null:await readFeed(scope)
+ let known=shown||saved?.snapshot
  for(let offset=0;offset<1000;offset+=50){
- let batch=await api('prices',{market:scope,offset,asof,snapshot},scope)
+ if(epoch!==marketEpoch)return
+ let batch=await api('prices',{market:scope,offset,asof,snapshot,known:offset?undefined:known},scope)
  if(epoch!==marketEpoch||autoFile||me?.email!==owner||!me?.active)return
  if(!batch.configured){message('Ingen sentral kurskilde tilkoblet. Åpne eller følg en kursfil.','Ingen central kurskälla ansluten. Öppna eller följ en kursfil.','Ingen central kurskilde tilsluttet. Åbn eller følg en kursfil.','No central price source connected. Open or monitor a price file.','Keskitettyä kurssilähdettä ei ole yhdistetty. Avaa tai seuraa kurssitiedostoa.');return}
  if(batch.unavailable)throw Error()
  if(batch.market!==region||batch.currency!==currency||asof&&asof!==batch.asof||snapshot&&snapshot!==batch.snapshot||typeof batch.snapshot!=='string')throw Error()
  asof=batch.asof;snapshot=batch.snapshot;failed=failed||batch.refreshFailed
- if(!force&&snapshot===feedVersion&&latest===asof&&db.length){showStatus();return}
+ if(batch.unchanged){
+ if(offset||snapshot!==known)throw Error()
+ if(shown&&latest===asof){showStatus();return}
+ if(saved){file.stocks=saved.stocks;break}
+ // The view no longer matches the version it was loaded from: fetch it in full.
+ known=asof=snapshot=undefined;offset=-50;continue
+ }
  file.stocks.push(...batch.stocks)
  if(!batch.more)break
  if(offset===950)throw Error()
@@ -839,6 +853,7 @@ async function updatePrices(force=false){
  if(last!==asof||latest&&last<latest||file.stocks.length<db.length*.9||file.stocks.some(x=>!x.bars.length||x.bars.some(r=>r[3]<r[2]||r[3]>r[1])))throw Error()
  const reopen=!$('desk').hidden,view=moduleName,cur=active
  load(file);feedVersion=snapshot
+ if(file.stocks!==saved?.stocks)keepFeed(scope,snapshot,file.stocks)
  if(reopen)terminal(cur,view)
  showStatus()
  function showStatus(){
@@ -1155,9 +1170,10 @@ function storeDB(action){
 }
 async function cache(data){
  const epoch=marketEpoch,key=cacheKey
+ feedVersion=null // the view now shows the member's own file
  try{await storeDB(s=>s.put(data,key));if(epoch===marketEpoch)$('stored').textContent='Lagret i denne nettleseren · velg ny kursfil for å oppdatere'}catch{if(epoch===marketEpoch)$('stored').textContent='Kun tilgjengelig i denne fanen. Nettleseren tillot ikke lagring.'}
 }
-async function forget(){const epoch=marketEpoch,key=cacheKey;try{await storeDB(s=>s.delete(key));if(epoch!==marketEpoch)return;db=[];latest='';feedVersion=null;feedLast=0;$('app').hidden=true;page(mode);updatePrices(true)}catch{if(epoch===marketEpoch)$('msg').textContent='Fikk ikke slettet lokalt lagret kursfil.'}}
+async function forget(){const epoch=marketEpoch,key=cacheKey,code=region;try{await storeDB(s=>{s.delete('feed:'+code);return s.delete(key)});if(epoch!==marketEpoch)return;db=[];latest='';feedVersion=null;feedLast=0;$('app').hidden=true;page(mode);updatePrices(true)}catch{if(epoch===marketEpoch)$('msg').textContent='Fikk ikke slettet lokalt lagret kursfil.'}}
 function directory(i){
  $('catalog').hidden=false;$('app').hidden=true
  $('market').hidden=true;$('welcome').hidden=i!==0
@@ -1726,7 +1742,7 @@ function accountUI(action='login',email=''){
  say('')
  try{await syncQueue;let result=await api(a,payload);if(result.url){location.assign(result.url);return}
  sky?.cheer()
- await session();if(a==='logout'){d.close();return}if(params.get('checkout')==='1'&&buyPlan()&&me.email&&!me.active)return;accountUI('login');if(a==='password')say(T('done'),true)}catch(e){if(button){button.disabled=false;button.textContent=label}say(a==='signup'&&/^Kontroller/.test(e.message)?T('taken'):e.message)}
+ await session();if(a==='logout'){dropFeeds();d.close();return}if(params.get('checkout')==='1'&&buyPlan()&&me.email&&!me.active)return;accountUI('login');if(a==='password')say(T('done'),true)}catch(e){if(button){button.disabled=false;button.textContent=label}say(a==='signup'&&/^Kontroller/.test(e.message)?T('taken'):e.message)}
  }
  function wire(form){
  form.querySelectorAll('.acEye').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,show=i.type==='password';i.type=show?'text':'password';b.textContent=T(show?'hide':'show');b.setAttribute('aria-pressed',show);i.focus()})
